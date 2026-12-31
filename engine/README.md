@@ -30,15 +30,22 @@ if (result.move) console.log(iccs(result.move), result.score, result.depth)
 
 ## 第二阶段搜索
 
-`analyze`、网页高级档和提示默认启用下列三项。初级和中级保留带随机扰动的原有搜索方式。可向 `analyze` 传入 `{ depth: 5, pvs: false, nullMove: false, lmr: false }` 关闭三项，保留增量评估，作为同版本对照。
+`analyze`、网页高级档和提示默认启用下列三项。初级和中级保留带随机扰动的原有搜索方式。可向 `analyze` 传入 `{ depth: 5, pvs: false, nullMove: false, lmr: false }` 关闭三项，保留增量评估和防守延伸，作为同版本对照。
 
 | 选项 | 工作方式 | 统计字段 |
 | --- | --- | --- |
 | `pvs` | 主要变例搜索。首着按当前窗口搜索，后续着法先用零窗口试探，可能改变最佳着法时再用完整窗口确认 | `pvsProbes`、`pvsResearches` |
-| `nullMove` | 空步剪枝。仅在己方有车、盘上至少 16 子、仍有合法走法且静态分足够时试探，禁止连续空步 | `nullProbes`、`nullCutoffs` |
-| `lmr` | 后期着法降深。仅从排序第 5 着起考虑，走后静态分需低于 α 超过一个兵。吃子、将军、杀手着法、置换表推荐着法保留原深度。降一层试探后超过 α 则恢复深度重搜 | `reductions`、`reductionResearches` |
+| `nullMove` | 空步剪枝。仅在己方有车、盘上至少 16 子、仍有合法走法且静态分达到 β 加 70 分时试探，禁止连续空步 | `nullProbes`、`nullCutoffs` |
+| `lmr` | 后期着法降深。仅从排序第 5 着起考虑，走后静态分需低于 α 超过 105 分。吃子、将军、杀手着法、置换表推荐着法保留原深度。降一层试探后超过 α 则恢复深度重搜 | `reductions`、`reductionResearches` |
 
 空步和降深仅在剩余至少 3 层的零窗口节点使用。被将军或窗口处于杀棋分区间时均跳过。两者有可能遗漏战术，复盘可同时关闭 `nullMove` 和 `lmr` 做对照。
+
+本轮调参将 `nullMargin` 从 0 提至 70，`lmrMargin` 从 70 提至 105。两者接受非负整数。默认开启的 `defenseExtension` 在常规搜索最后一层检查防守。如果只剩一种走法，或将帅没有合法走法且满足下列任一条件，搜索多看对方一手。
+
+- 全部合法走法不超过 12 种。
+- 将帅已离开己方底线。
+
+每条变化最多延伸一次，额外节点不读写常规置换表，仍受时间和节点预算限制。`defenseExtensions` 统计触发次数。初、中级档默认关闭。用 `{ nullMargin: 0, lmrMargin: 70, defenseExtension: false }` 可复现第二阶段的设置。
 
 搜索时只更新起止格、受影响的马腿与连兵、子数和马炮数量差。撤销走子恢复原分。导出的 `evaluate` 保留完整棋盘计算，供外部调用和增量一致性测试。
 

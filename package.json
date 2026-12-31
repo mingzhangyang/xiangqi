@@ -6,6 +6,8 @@
   "scripts": {
     "engine": "node engine/cli.ts",
     "bench": "node tools/bench.ts",
+    "pruning": "node tools/pruning.ts",
+    "holdout": "node tools/holdout.ts",
     "arena": "node tools/arena.ts",
     "test": "node --test --test-isolation=none tests/*.test.ts",
     "dev": "vite",

@@ -1,0 +1,96 @@
+{
+  "tested": 205,
+  "forced": 67,
+  "phase2Misses": 11,
+  "candidateMisses": 2,
+  "misses": [
+    {
+      "game": 6,
+      "ply": 59,
+      "old": "e9f9",
+      "candidate": "h1f2",
+      "oldLoss": true,
+      "newLoss": false
+    },
+    {
+      "game": 8,
+      "ply": 134,
+      "old": "d2e1",
+      "candidate": "f1e1",
+      "oldLoss": true,
+      "newLoss": false
+    },
+    {
+      "game": 12,
+      "ply": 83,
+      "old": "g0f0",
+      "candidate": "i7g5",
+      "oldLoss": true,
+      "newLoss": false
+    },
+    {
+      "game": 15,
+      "ply": 96,
+      "old": "a6b6",
+      "candidate": "e0f0",
+      "oldLoss": true,
+      "newLoss": false
+    },
+    {
+      "game": 20,
+      "ply": 122,
+      "old": "e1d1",
+      "candidate": "e1e0",
+      "oldLoss": true,
+      "newLoss": false
+    },
+    {
+      "game": 27,
+      "ply": 128,
+      "old": "e0e1",
+      "candidate": "e0e1",
+      "oldLoss": true,
+      "newLoss": true
+    },
+    {
+      "game": 33,
+      "ply": 85,
+      "old": "e4f4",
+      "candidate": "d8d9",
+      "oldLoss": true,
+      "newLoss": false
+    },
+    {
+      "game": 35,
+      "ply": 93,
+      "old": "c3b5",
+      "candidate": "i7g9",
+      "oldLoss": true,
+      "newLoss": false
+    },
+    {
+      "game": 37,
+      "ply": 65,
+      "old": "e7g5",
+      "candidate": "f1e1",
+      "oldLoss": true,
+      "newLoss": false
+    },
+    {
+      "game": 42,
+      "ply": 60,
+      "old": "e5f5",
+      "candidate": "e0e1",
+      "oldLoss": true,
+      "newLoss": false
+    },
+    {
+      "game": 45,
+      "ply": 132,
+      "old": "e1e0",
+      "candidate": "e6f6",
+      "oldLoss": true,
+      "newLoss": true
+    }
+  ]
+}

@@ -1,4 +1,14 @@
-import { analyze, defense, iccs, parseFen, play, type Board, type Limits } from '../engine/index.ts'
+import {
+  analyze,
+  defense,
+  iccs,
+  parseFen,
+  play,
+  solve,
+  type Board,
+  type Limits,
+} from '../engine/index.ts'
+import { records, replay, type Archive } from './corpus.ts'
 import { puzzles } from '../src/puzzles.ts'
 
 const rotate = (b: Board) =>
@@ -19,7 +29,7 @@ const cases = [
 ]
 
 // The search must find a move. Only the independent puzzle solver judges it.
-export function tactics(features: Pick<Limits, 'pvs' | 'lmr' | 'nullMove'> = {}) {
+export function tactics(features: SearchFeatures = {}) {
   return cases.flatMap(({ title, board, limit }) =>
     [1, -1].map((side) => {
       const start = side === 1 ? board : rotate(board)
@@ -29,4 +39,53 @@ export function tactics(features: Pick<Limits, 'pvs' | 'lmr' | 'nullMove'> = {})
       return { title, side, limit, move: move && iccs(move), depth, score, nodes, passed }
     }),
   )
+}
+
+type SearchFeatures = Pick<
+  Limits,
+  'pvs' | 'nullMove' | 'lmr' | 'defenseExtension' | 'nullMargin' | 'lmrMargin'
+>
+
+// Historical positions with both losing and surviving defenses. Game numbers
+// start at one and ply counts the moves already played, including the opening.
+const defenses: [Archive, number, number][] = [
+  ['7688e76', 2, 67],
+  ['7688e76', 2, 71],
+  ['7688e76', 3, 58],
+  ['7688e76', 4, 69],
+  ['7688e76', 5, 67],
+  ['7688e76', 6, 158],
+  ['7688e76', 7, 24],
+  ['7688e76', 8, 32],
+  ['d9172c5', 5, 57],
+  ['d9172c5', 7, 51],
+  ['d9172c5', 7, 53],
+  ['d9172c5', 8, 36],
+]
+
+export function defensiveTactics(features: SearchFeatures = {}) {
+  const history = { '7688e76': records('7688e76'), d9172c5: records('d9172c5') }
+  return defenses.flatMap(([source, game, ply]) => {
+    const position = replay(history[source][game - 1], ply)
+    return [false, true].map((rotated) => {
+      const board = rotated ? rotate(position.board) : position.board
+      const side = rotated ? -position.side : position.side
+      const { move, nodes, score, defenseExtensions } = analyze(board, side, { depth: 3, ...features })
+      if (!move) throw new Error('Expected a legal defense')
+      // After our move, normalize the attacker to Red for the exhaustive solver.
+      const next = play(board, move)
+      const refutation = solve(side === 1 ? rotate(next) : next, 2)
+      return {
+        source,
+        game,
+        ply,
+        side,
+        move: iccs(move),
+        nodes,
+        score,
+        defenseExtensions,
+        passed: !refutation,
+      }
+    })
+  })
 }

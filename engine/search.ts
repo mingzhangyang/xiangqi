@@ -1,4 +1,4 @@
-import { P, type Board, type Move, checked, hasMove, moves } from './rules.ts'
+import { K, P, type Board, type Move, checked, hasMove, moves } from './rules.ts'
 import { SearchPosition, price } from './evaluation.ts'
 
 export type Limits = {
@@ -10,6 +10,9 @@ export type Limits = {
   pvs?: boolean
   nullMove?: boolean
   lmr?: boolean
+  nullMargin?: number
+  lmrMargin?: number
+  defenseExtension?: boolean
 }
 export type Analysis = {
   move: Move | undefined
@@ -25,6 +28,7 @@ export type Analysis = {
   nullCutoffs: number
   reductions: number
   reductionResearches: number
+  defenseExtensions: number
   elapsedMs: number
   nps: number
   stopped: boolean
@@ -75,6 +79,9 @@ function run(board: Board, side: number, limits: Limits, level: number): Analysi
     pvs = level >= 2,
     nullMove = level >= 2,
     lmr = level >= 2,
+    nullMargin = price[P],
+    lmrMargin = price[P] * 1.5,
+    defenseExtension = level >= 2,
   } = limits
   if (
     !Number.isInteger(maxDepth) ||
@@ -84,7 +91,11 @@ function run(board: Board, side: number, limits: Limits, level: number): Analysi
     !(maxNodes >= 0) ||
     (maxNodes !== Infinity && !Number.isSafeInteger(maxNodes)) ||
     !Number.isSafeInteger(tableSize) ||
-    tableSize < 0
+    tableSize < 0 ||
+    !Number.isSafeInteger(nullMargin) ||
+    nullMargin < 0 ||
+    !Number.isSafeInteger(lmrMargin) ||
+    lmrMargin < 0
   )
     throw new RangeError('Invalid search limits')
   if (board.length !== 90 || Math.abs(side) !== 1) throw new RangeError('Invalid position')
@@ -108,6 +119,7 @@ function run(board: Board, side: number, limits: Limits, level: number): Analysi
     nullCutoffs: 0,
     reductions: 0,
     reductionResearches: 0,
+    defenseExtensions: 0,
   }
   const priorities = new Int32Array(8100)
   function order(list: Move[], s: number, ply: number, best?: Move) {
@@ -158,12 +170,13 @@ function run(board: Board, side: number, limits: Limits, level: number): Analysi
     beta: number,
     ply: number,
     allowNull = true,
+    extended = false,
   ): number {
     if (nodes >= maxNodes || ((nodes & 127) === 0 && performance.now() >= deadline)) throw abort
     nodes++
     const low = alpha
     // Full position + turn avoids collisions. Quiescence has a separate horizon.
-    const key = depth > 0 && tableSize ? String.fromCharCode(s, ...b) : ''
+    const key = depth > 0 && tableSize && !extended ? String.fromCharCode(s, ...b) : ''
     const entry = key ? table.get(key) : undefined
     if (entry && entry.depth >= depth) {
       ttHits++
@@ -190,7 +203,7 @@ function run(board: Board, side: number, limits: Limits, level: number): Analysi
       nullMove &&
       allowNull &&
       position.hasNullMoveMaterial(s) &&
-      position.score(s) >= beta
+      position.score(s) >= beta + nullMargin
     ) {
       if (!hasMove(b, s)) return -mate + ply
       stats.nullProbes++
@@ -202,22 +215,34 @@ function run(board: Board, side: number, limits: Limits, level: number): Analysi
     }
     const list = order(moves(b, s, -1, quiet), s, ply, entry?.move)
     if (!list.length) return quiet ? alpha : -mate + ply
+    // Extend forced replies and trapped generals at the horizon. An exposed
+    // general off its back rank can be in danger even with many other moves.
+    let extend = false
+    if (defenseExtension && depth === 1 && !extended) {
+      const king = b.indexOf(s * K)
+      const exposed = s > 0 ? king < 81 : king >= 9
+      extend =
+        list.length === 1 || ((list.length <= 12 || exposed) && !list.some((m) => m.from === king))
+    }
+    if (extend) stats.defenseExtensions++
     let best = list[0]
     for (let i = 0; i < list.length; i++) {
       const m = list[i]
       const captured = position.make(m)
-      // Reduce only quiet moves still more than a pawn below alpha after the move.
+      // Reduce only quiet moves that remain below alpha by more than the safety margin.
       // Keep checks, escapes, captures, hash and killer moves at full depth.
       const reduce =
         selective &&
         lmr &&
-        position.score(s) + price[P] < alpha &&
+        position.score(s) + lmrMargin < alpha &&
         i >= 4 &&
         !captured &&
         !same(m, killers[ply]) &&
         !same(m, entry?.move) &&
         !checked(b, -s)
-      const v = child(s, depth, alpha, beta, ply, i > 0, reduce)
+      const v = extend
+        ? -negamax(-s, 1, -beta, -alpha, ply + 1, false, true)
+        : child(s, depth, alpha, beta, ply, i > 0, reduce)
       position.undo(m, captured)
       if (v > alpha) {
         alpha = v

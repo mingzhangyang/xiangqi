@@ -22,3 +22,28 @@ export const openings = [
 ]
 
 export const positions = [{ name: '初始局面', board: initial, side: 1 }, ...openings]
+
+// Keep the original five search benchmarks stable. Only the arena uses this larger book.
+export const matchOpenings = [
+  ...openings,
+  { name: '列炮', ...line('h2e2 h9g7 h0g2 b7e7 i0h0 b9c7 b0c2 a9b9') },
+  { name: '中炮对反宫马', ...line('h2e2 h9g7 h0g2 b7d7 i0h0 b9c7 g3g4 i9h9') },
+  { name: '中炮对单提马', ...line('h2e2 b9c7 h0g2 h9i7 i0h0 i9h9 b0c2 c6c5') },
+  { name: '中炮过河车', ...line('h2e2 h9g7 h0g2 i9h9 i0h0 b9c7 h0h6 g6g5 c3c4 h7i7') },
+  { name: '中炮巡河车', ...line('h2e2 h9g7 h0g2 i9h9 i0h0 b9c7 h0h4 c6c5 b0c2') },
+  { name: '五七炮', ...line('h2e2 h9g7 h0g2 i9h9 i0h0 b9c7 b2c2 g6g5 b0a2') },
+  { name: '五六炮', ...line('h2e2 h9g7 h0g2 i9h9 i0h0 b9c7 b2d2 c6c5 b0c2') },
+  { name: '顺炮横车', ...line('h2e2 h7e7 h0g2 h9g7 i0i1 i9h9 i1f1 b9c7') },
+  { name: '起马对挺卒', ...line('h0g2 g6g5 c3c4 b9c7 b0c2 h9g7 i0h0 i9i8') },
+  { name: '起马对中炮', ...line('h0g2 h7e7 c3c4 h9g7 b0c2 i9h9 c0e2 b9c7') },
+  { name: '起马对起马', ...line('b0c2 h9g7 g3g4 c6c5 h0g2 b9c7 a0a1 i9i8') },
+  { name: '飞相对挺卒', ...line('c0e2 c6c5 b0c2 b9c7 h0g2 h9g7 g3g4') },
+  { name: '飞相对飞象', ...line('g0e2 c9e7 h0g2 b9c7 c3c4 g6g5 b0c2') },
+  { name: '飞相对过宫炮', ...line('c0e2 h7d7 h0g2 b9c7 c3c4 h9g7 i0h0') },
+  { name: '仙人指路对挺卒', ...line('g3g4 c6c5 h0g2 b9c7 b2e2 h9g7 b0c2 i9i8') },
+  { name: '仙人指路对中炮', ...line('c3c4 h7e7 b0c2 h9g7 h0g2 i9h9 c0e2') },
+  { name: '仙人指路对飞象', ...line('g3g4 g9e7 b2e2 h9g7 h0g2 b9c7 b0c2') },
+  { name: '过宫炮对中炮', ...line('h2d2 h7e7 h0g2 h9g7 c3c4 i9h9 b0c2') },
+  { name: '士角炮', ...line('b2d2 h9g7 b0c2 g6g5 h0g2 b9c7 i0h0') },
+  { name: '仕角开局', ...line('d0e1 h7e7 h0g2 h9g7 g0e2 b9c7 c3c4') },
+]

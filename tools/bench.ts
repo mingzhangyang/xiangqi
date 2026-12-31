@@ -1,7 +1,7 @@
 import { parseArgs } from 'node:util'
 import { analyze, iccs } from '../engine/index.ts'
 import { positions } from './positions.ts'
-import { tactics } from './tactics.ts'
+import { defensiveTactics, tactics } from './tactics.ts'
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -9,9 +9,15 @@ const { values, positionals } = parseArgs({
     'no-pvs': { type: 'boolean' },
     'no-null-move': { type: 'boolean' },
     'no-lmr': { type: 'boolean' },
+    'no-defense-extension': { type: 'boolean' },
   },
 })
-const features = { pvs: !values['no-pvs'], nullMove: !values['no-null-move'], lmr: !values['no-lmr'] }
+const features = {
+  pvs: !values['no-pvs'],
+  nullMove: !values['no-null-move'],
+  lmr: !values['no-lmr'],
+  defenseExtension: !values['no-defense-extension'],
+}
 const depth = Number(positionals[0] ?? 4)
 const runs = Number(positionals[1] ?? 3)
 if (!Number.isSafeInteger(runs) || runs < 1 || runs % 2 === 0)
@@ -30,6 +36,8 @@ const samples = Array.from({ length: runs }, measure)
 const sorted = samples.slice().sort((a, b) => a.elapsedMs - b.elapsedMs)
 const median = sorted[Math.floor(runs / 2)]
 const tactical = tactics(features)
+const defenses = defensiveTactics(features)
+const defended = defenses.filter((t) => t.passed).length
 const passed = tactical.filter((t) => t.passed).length
 console.log(
   JSON.stringify(
@@ -43,9 +51,12 @@ console.log(
       passed,
       total: tactical.length,
       tactical,
+      defended,
+      defenseTotal: defenses.length,
+      defenses,
     },
     null,
     2,
   ),
 )
-if (passed !== tactical.length) process.exitCode = 1
+if (passed !== tactical.length || defended !== defenses.length) process.exitCode = 1

@@ -1,0 +1,415 @@
+{
+  "node": "v24.22.3",
+  "summary": [
+    {
+      "profile": "phase2",
+      "limits": {
+        "nullMargin": 0,
+        "lmrMargin": 70,
+        "defenseExtension": false
+      },
+      "nodes": 5081692,
+      "differences": 8,
+      "attacks": 18,
+      "defenses": 18
+    },
+    {
+      "profile": "extension",
+      "limits": {
+        "nullMargin": 0,
+        "lmrMargin": 70,
+        "defenseExtension": true
+      },
+      "nodes": 5427150,
+      "differences": 12,
+      "attacks": 18,
+      "defenses": 24
+    },
+    {
+      "profile": "small",
+      "limits": {
+        "nullMargin": 15,
+        "lmrMargin": 105,
+        "defenseExtension": true
+      },
+      "nodes": 5990618,
+      "differences": 5,
+      "attacks": 18,
+      "defenses": 24
+    },
+    {
+      "profile": "medium",
+      "limits": {
+        "nullMargin": 35,
+        "lmrMargin": 105,
+        "defenseExtension": true
+      },
+      "nodes": 6303737,
+      "differences": 3,
+      "attacks": 18,
+      "defenses": 24
+    },
+    {
+      "profile": "candidate",
+      "limits": {
+        "defenseExtension": true
+      },
+      "nodes": 6610574,
+      "differences": 0,
+      "attacks": 18,
+      "defenses": 24
+    }
+  ],
+  "reports": [
+    {
+      "source": "7688e76",
+      "depth": 4,
+      "stride": 3,
+      "count": 184,
+      "results": [
+        {
+          "profile": "phase2",
+          "nodes": 1614501,
+          "referenceNodes": 2078646,
+          "differences": [
+            {
+              "game": 1,
+              "ply": 45,
+              "move": "c5e5",
+              "score": 102,
+              "expectedMove": "c5d5",
+              "expectedScore": 106
+            },
+            {
+              "game": 1,
+              "ply": 51,
+              "move": "e5f5",
+              "score": 110,
+              "expectedMove": "e4d4",
+              "expectedScore": 130
+            }
+          ]
+        },
+        {
+          "profile": "extension",
+          "nodes": 1734071,
+          "referenceNodes": 2235609,
+          "differences": [
+            {
+              "game": 1,
+              "ply": 45,
+              "move": "c5e5",
+              "score": 102,
+              "expectedMove": "c5d5",
+              "expectedScore": 106
+            },
+            {
+              "game": 1,
+              "ply": 51,
+              "move": "e5f5",
+              "score": 110,
+              "expectedMove": "e4d4",
+              "expectedScore": 130
+            },
+            {
+              "game": 1,
+              "ply": 72,
+              "move": "a5e5",
+              "score": -300,
+              "expectedMove": "g0h2",
+              "expectedScore": -294
+            },
+            {
+              "game": 3,
+              "ply": 41,
+              "move": "d8d1",
+              "score": 426,
+              "expectedMove": "h5g3",
+              "expectedScore": 434
+            }
+          ]
+        },
+        {
+          "profile": "small",
+          "nodes": 1873610,
+          "referenceNodes": 2235609,
+          "differences": [
+            {
+              "game": 3,
+              "ply": 41,
+              "move": "d8d1",
+              "score": 426,
+              "expectedMove": "h5g3",
+              "expectedScore": 434
+            }
+          ]
+        },
+        {
+          "profile": "medium",
+          "nodes": 1951002,
+          "referenceNodes": 2235609,
+          "differences": [
+            {
+              "game": 3,
+              "ply": 41,
+              "move": "d8d1",
+              "score": 426,
+              "expectedMove": "h5g3",
+              "expectedScore": 434
+            }
+          ]
+        },
+        {
+          "profile": "candidate",
+          "nodes": 2042389,
+          "referenceNodes": 2235609,
+          "differences": []
+        }
+      ]
+    },
+    {
+      "source": "d9172c5",
+      "depth": 4,
+      "stride": 3,
+      "count": 244,
+      "results": [
+        {
+          "profile": "phase2",
+          "nodes": 1834875,
+          "referenceNodes": 2211238,
+          "differences": [
+            {
+              "game": 2,
+              "ply": 70,
+              "move": "f5d6",
+              "score": 215,
+              "expectedMove": "f5e3",
+              "expectedScore": 216
+            },
+            {
+              "game": 4,
+              "ply": 33,
+              "move": "i9i7",
+              "score": 67,
+              "expectedMove": "a8c8",
+              "expectedScore": 85
+            }
+          ]
+        },
+        {
+          "profile": "extension",
+          "nodes": 1926660,
+          "referenceNodes": 2319103,
+          "differences": [
+            {
+              "game": 1,
+              "ply": 12,
+              "move": "e4e5",
+              "score": 67,
+              "expectedMove": "c4c5",
+              "expectedScore": 91
+            },
+            {
+              "game": 4,
+              "ply": 33,
+              "move": "i9i7",
+              "score": 67,
+              "expectedMove": "a8c8",
+              "expectedScore": 85
+            },
+            {
+              "game": 6,
+              "ply": 29,
+              "move": "g4g0",
+              "score": 50,
+              "expectedMove": "e4e5",
+              "expectedScore": 90
+            }
+          ]
+        },
+        {
+          "profile": "small",
+          "nodes": 2046708,
+          "referenceNodes": 2319103,
+          "differences": [
+            {
+              "game": 1,
+              "ply": 12,
+              "move": "e4e5",
+              "score": 67,
+              "expectedMove": "c4c5",
+              "expectedScore": 91
+            },
+            {
+              "game": 6,
+              "ply": 29,
+              "move": "g4g0",
+              "score": 50,
+              "expectedMove": "e4e5",
+              "expectedScore": 90
+            }
+          ]
+        },
+        {
+          "profile": "medium",
+          "nodes": 2107831,
+          "referenceNodes": 2319103,
+          "differences": [
+            {
+              "game": 6,
+              "ply": 29,
+              "move": "g4g0",
+              "score": 50,
+              "expectedMove": "e4e5",
+              "expectedScore": 90
+            }
+          ]
+        },
+        {
+          "profile": "candidate",
+          "nodes": 2154204,
+          "referenceNodes": 2319103,
+          "differences": []
+        }
+      ]
+    },
+    {
+      "source": "7688e76",
+      "depth": 5,
+      "stride": 10,
+      "count": 55,
+      "results": [
+        {
+          "profile": "phase2",
+          "nodes": 1632316,
+          "referenceNodes": 2978207,
+          "differences": [
+            {
+              "game": 1,
+              "ply": 50,
+              "move": "c6e6",
+              "score": -115,
+              "expectedMove": "a0a2",
+              "expectedScore": -122
+            },
+            {
+              "game": 3,
+              "ply": 12,
+              "move": "h2i2",
+              "score": 2,
+              "expectedMove": "i0i1",
+              "expectedScore": 22
+            },
+            {
+              "game": 5,
+              "ply": 44,
+              "move": "b4b3",
+              "score": 120,
+              "expectedMove": "b4c4",
+              "expectedScore": 123
+            },
+            {
+              "game": 6,
+              "ply": 65,
+              "move": "d5d3",
+              "score": 569,
+              "expectedMove": "c2c3",
+              "expectedScore": 571
+            }
+          ]
+        },
+        {
+          "profile": "extension",
+          "nodes": 1766419,
+          "referenceNodes": 3152234,
+          "differences": [
+            {
+              "game": 1,
+              "ply": 30,
+              "move": "d5e5",
+              "score": -38,
+              "expectedMove": "a2c3",
+              "expectedScore": -42
+            },
+            {
+              "game": 1,
+              "ply": 50,
+              "move": "c6e6",
+              "score": -115,
+              "expectedMove": "a0a2",
+              "expectedScore": -122
+            },
+            {
+              "game": 3,
+              "ply": 12,
+              "move": "h2i2",
+              "score": 2,
+              "expectedMove": "i0i1",
+              "expectedScore": 22
+            },
+            {
+              "game": 5,
+              "ply": 44,
+              "move": "b4b3",
+              "score": 120,
+              "expectedMove": "b4c4",
+              "expectedScore": 123
+            },
+            {
+              "game": 6,
+              "ply": 65,
+              "move": "d5d3",
+              "score": 569,
+              "expectedMove": "c2c3",
+              "expectedScore": 571
+            }
+          ]
+        },
+        {
+          "profile": "small",
+          "nodes": 2070300,
+          "referenceNodes": 3152234,
+          "differences": [
+            {
+              "game": 5,
+              "ply": 44,
+              "move": "b4d4",
+              "score": 122,
+              "expectedMove": "b4c4",
+              "expectedScore": 123
+            },
+            {
+              "game": 6,
+              "ply": 65,
+              "move": "d5d3",
+              "score": 569,
+              "expectedMove": "c2c3",
+              "expectedScore": 571
+            }
+          ]
+        },
+        {
+          "profile": "medium",
+          "nodes": 2244904,
+          "referenceNodes": 3152234,
+          "differences": [
+            {
+              "game": 6,
+              "ply": 65,
+              "move": "d5d3",
+              "score": 569,
+              "expectedMove": "c2c3",
+              "expectedScore": 571
+            }
+          ]
+        },
+        {
+          "profile": "candidate",
+          "nodes": 2413981,
+          "referenceNodes": 3152234,
+          "differences": []
+        }
+      ]
+    }
+  ]
+}
