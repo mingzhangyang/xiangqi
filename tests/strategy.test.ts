@@ -151,8 +151,8 @@ test('an exposed general with few options needs an extra ply even against quiet 
   ]) {
     const { board, side } = replay(games[game - 1], ply)
     assert.equal(side, -1)
-    const first = analyze(board, side, { depth: 3, defenseMode: 'checks' })
-    const revised = analyze(board, side, { depth: 3 })
+    const first = analyze(board, side, { depth: 3, defenseMode: 'checks', mateGuard: false })
+    const revised = analyze(board, side, { depth: 3, mateGuard: false })
     assert.ok(first.move && revised.move)
     assert.ok(solve(play(board, first.move), 2))
     assert.equal(solve(play(board, revised.move), 2), undefined)

@@ -78,7 +78,13 @@ const attacks = Array.from({ length: 90 }, (_, k) => {
     knights.push({ from, leg: from - offset })
     for (const s of [-1, 1]) step(s * H, a + dx, b + dy, k + offset)
   }
-  return { rays, knights, steps }
+  // If the general is safe, vacating a ray or a horse leg, moving
+  // the general, or adding a cannon screen can expose it to attack.
+  const sensitive = new Uint8Array(90)
+  sensitive[k] = 1
+  for (const ray of rays) for (const i of ray) sensitive[i] = 1
+  for (const { leg } of knights) sensitive[leg] = 1
+  return { rays, knights, steps, sensitive }
 })
 
 // Invert the same step tables used by move generation for target-only exchanges.
@@ -117,7 +123,9 @@ function attacked(board: Board, s: number, k: number) {
   const { rays, knights } = attacks[k]
   for (let d = 0; d < rays.length; d++) {
     let screen = false
-    for (const i of rays[d]) {
+    const ray = rays[d]
+    for (let j = 0; j < ray.length; j++) {
+      const i = ray[j]
       const p = -s * board[i]
       if (!p) continue
       if (screen) {
@@ -134,7 +142,10 @@ function attacked(board: Board, s: number, k: number) {
     (x(k) < 8 && board[k + 1] === -s * P)
   )
     return true
-  for (const { from, leg } of knights) if (board[from] === -s * H && !board[leg]) return true
+  for (let j = 0; j < knights.length; j++) {
+    const knight = knights[j]
+    if (board[knight.from] === -s * H && !board[knight.leg]) return true
+  }
   return false
 }
 export function moves(board: Board, s: number, only = -1, captures = false) {
@@ -149,9 +160,14 @@ export function hasMove(board: Board, s: number) {
 function generate(board: Board, s: number, only: number, captures: boolean, first: boolean) {
   const result: Move[] = []
   const king = board.indexOf(s * K)
+  const sensitive = !first && only < 0 && !attacked(board, s, king) ? attacks[king].sensitive : undefined
   function add(from: number, to: number) {
     const old = board[to]
     if (old * s > 0 || old === -s * K || (captures && !old)) return false
+    if (sensitive && !sensitive[from] && (old || !sensitive[to])) {
+      result.push({ from, to })
+      return false
+    }
     board[to] = board[from]
     board[from] = 0
     const legal = !attacked(board, s, from === king ? to : king)
@@ -164,9 +180,12 @@ function generate(board: Board, s: number, only: number, captures: boolean, firs
     const p = board[f] * s
     if (!(p > 0)) continue
     if (p === R || p === C) {
-      for (const ray of attacks[f].rays) {
+      const rays = attacks[f].rays
+      for (let d = 0; d < 4; d++) {
+        const ray = rays[d]
         let screen = false
-        for (const t of ray) {
+        for (let j = 0; j < ray.length; j++) {
+          const t = ray[j]
           if (!board[t]) {
             if (!screen && !captures && add(f, t)) return result
           } else if (p === R || screen) {
@@ -176,8 +195,11 @@ function generate(board: Board, s: number, only: number, captures: boolean, firs
         }
       }
     } else {
-      for (const { to, block } of attacks[f].steps[board[f] + 7])
-        if ((block < 0 || !board[block]) && add(f, to)) return result
+      const steps = attacks[f].steps[board[f] + 7]
+      for (let j = 0; j < steps.length; j++) {
+        const { to, block } = steps[j]
+        if ((!captures || board[to]) && (block < 0 || !board[block]) && add(f, to)) return result
+      }
     }
   }
   return result

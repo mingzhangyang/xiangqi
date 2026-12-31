@@ -32,7 +32,12 @@ function measure(piece: number) {
           const expected = root.outcome === 'win' ? 'loss' : root.outcome === 'loss' ? 'win' : 'draw'
           for (const profile of ['phase3', 'candidate'] as const) {
             const current = profile === 'candidate'
-            const { move, nodes } = analyze(b, side, { depth: 3, see: current, endgame: current })
+            const { move, nodes } = analyze(b, side, {
+              depth: 3,
+              mateGuard: current,
+              see: current,
+              endgame: current,
+            })
             const next = probeEndgame(play(b, move!), -side)!
             const counts = result[profile]
             counts.nodes += nodes

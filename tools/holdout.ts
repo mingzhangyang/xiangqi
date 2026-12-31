@@ -1,37 +1,41 @@
 // Evaluate defenses in a completed arena report. A miss must have an
 // alternative that avoids a forced loss in the opponent's next two moves.
 import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { analyze, iccs, moves, play, solve, type Limits, type Move } from '../engine/index.ts'
 import { replay } from './corpus.ts'
 
 const url = process.argv[2] ?? new URL('../benchmarks/arena-4198c43.json', import.meta.url)
 const depth = Number(process.argv[3] ?? 3)
 const { games } = JSON.parse(readFileSync(url, 'utf8')) as { games: { result: string; moves: string }[] }
-const profiles = {
-  phase2: {
-    strategy: false,
-    defenseMode: 'classic',
-    nullMargin: 0,
-    lmrMargin: 70,
-    defenseExtension: false,
-  },
-  pruning: { strategy: false, defenseMode: 'classic' },
-  strategyOnly: { strategy: true, defenseMode: 'classic' },
-  extensionOnly: { strategy: false, defenseMode: 'palace' },
-  firstTrial: { strategy: true, defenseMode: 'checks' },
-  phase3: { strategy: true, defenseMode: 'palace' },
-  candidate: { see: true, endgame: true },
-} satisfies Record<string, Limits>
-const counts = {
-  phase2: 0,
-  pruning: 0,
-  strategyOnly: 0,
-  extensionOnly: 0,
-  firstTrial: 0,
-  phase3: 0,
-  candidate: 0,
-}
-const names = Object.keys(profiles) as (keyof typeof profiles)[]
+// With an explicit trusted reference, run the original implementation
+// alongside this engine, with and without the new root verification.
+const reference: typeof analyze | undefined = process.argv[4]
+  ? (await import(pathToFileURL(resolve(process.argv[4])).href)).analyze
+  : undefined
+if (process.argv[4] && typeof reference !== 'function')
+  throw new Error('Reference must export analyze()')
+const profiles: Record<string, Limits> = reference
+  ? { reference: {}, unguarded: { mateGuard: false }, candidate: {} }
+  : {
+      phase2: {
+        strategy: false,
+        defenseMode: 'classic',
+        nullMargin: 0,
+        lmrMargin: 70,
+        defenseExtension: false,
+      },
+      pruning: { strategy: false, defenseMode: 'classic' },
+      strategyOnly: { strategy: true, defenseMode: 'classic' },
+      extensionOnly: { strategy: false, defenseMode: 'palace' },
+      firstTrial: { strategy: true, defenseMode: 'checks' },
+      phase3: { strategy: true, defenseMode: 'palace' },
+      unguarded: { see: true, endgame: true },
+      candidate: { see: true, endgame: true, mateGuard: true },
+    }
+const names = Object.keys(profiles)
+const counts = Object.fromEntries(names.map((name) => [name, 0]))
 const misses = []
 const played = {
   candidate: { tested: 0, misses: 0 },
@@ -60,7 +64,9 @@ for (const [i, game] of games.entries()) {
       return proof
     }
     const decisions = names.map((name) => {
-      const move = analyze(board, side, { depth, see: false, endgame: false, ...profiles[name] }).move!
+      const engine = name === 'reference' && reference ? reference : analyze
+      const defaults = reference ? {} : { mateGuard: false, see: false, endgame: false }
+      const move = engine(board, side, { depth, ...defaults, ...profiles[name] }).move!
       const reply = refutation(move)
       return { name, move: iccs(move), lost: !!reply, reply }
     })

@@ -2,6 +2,8 @@ import { K, P, type Board, type Move, checked, hasMove, moves } from './rules.ts
 import { SearchPosition, price } from './evaluation.ts'
 import { probeEndgame } from './endgame.ts'
 import { exchangeScore } from './exchange.ts'
+import { MateGuard } from './guard.ts'
+import { TranspositionTable, turnHash } from './table.ts'
 
 export type Limits = {
   depth?: number
@@ -10,6 +12,8 @@ export type Limits = {
   tableSize?: number
   previous?: readonly string[]
   endgame?: boolean
+  mateGuard?: boolean
+  timeManagement?: boolean
   see?: boolean
   strategy?: boolean
   defenseMode?: 'classic' | 'checks' | 'palace'
@@ -27,6 +31,8 @@ export type Analysis = {
   nodes: number
   qNodes: number
   ttHits: number
+  ttEntries: number
+  ttReplacements: number
   cutoffs: number
   pvsProbes: number
   pvsResearches: number
@@ -35,6 +41,10 @@ export type Analysis = {
   reductions: number
   reductionResearches: number
   endgameHits: number
+  guardNodes: number
+  guardRefutations: number
+  completedNodes: number
+  stopReason: StopReason
   seeProbes: number
   seeDemotions: number
   defenseExtensions: number
@@ -42,12 +52,7 @@ export type Analysis = {
   nps: number
   stopped: boolean
 }
-type Entry = {
-  depth: number
-  score: number
-  bound: 'exact' | 'upper' | 'lower'
-  move: Move
-}
+type StopReason = 'nodes' | 'time' | 'forecast' | null
 const mate = 100000
 const winning = mate - 500
 const same = (m: Move, other?: Move) => other && m.from === other.from && m.to === other.to
@@ -91,6 +96,8 @@ function run(board: Board, side: number, limits: Limits, level: number): Analysi
     nullMargin = price[P],
     lmrMargin = price[P] * 1.5,
     endgame = level >= 2,
+    mateGuard = level >= 2,
+    timeManagement = true,
     see = level >= 2,
     defenseExtension = level >= 2,
     defenseMode = 'palace',
@@ -115,7 +122,7 @@ function run(board: Board, side: number, limits: Limits, level: number): Analysi
   const start = performance.now(),
     deadline = start + timeMs
   const abort = Symbol()
-  const table = new Map<string, Entry>()
+  const table = new TranspositionTable(tableSize)
   const killers: Move[] = []
   const history = [new Int32Array(8100), new Int32Array(8100)]
   // Abort can unwind any ply. Only the private board is modified.
@@ -126,6 +133,8 @@ function run(board: Board, side: number, limits: Limits, level: number): Analysi
     ttHits = 0,
     cutoffs = 0
   const stats = {
+    guardNodes: 0,
+    guardRefutations: 0,
     pvsProbes: 0,
     pvsResearches: 0,
     nullProbes: 0,
@@ -160,7 +169,18 @@ function run(board: Board, side: number, limits: Limits, level: number): Analysi
         priorities[key] = priority
       } else priorities[key] = same(m, killers[ply]) ? 100000 : scores[key]
     }
-    return list.sort((a, z) => priorities[index(z)] - priorities[index(a)])
+    // Stable insertion sort preserves the generator order for ties.
+    for (let i = 1; i < list.length; i++) {
+      const m = list[i]
+      const score = priorities[index(m)]
+      let j = i
+      while (j > 0 && priorities[index(list[j - 1])] < score) {
+        list[j] = list[j - 1]
+        j--
+      }
+      list[j] = m
+    }
+    return list
   }
 
   // The board already contains the move. Scores and bounds still refer to its parent.
@@ -189,6 +209,31 @@ function run(board: Board, side: number, limits: Limits, level: number): Analysi
     return -negamax(-s, depth - 1, -beta, -alpha, ply + 1)
   }
 
+  let reason: StopReason = null
+  let pollAt = 0
+  function visit() {
+    if (nodes >= maxNodes) {
+      reason = 'nodes'
+      throw abort
+    }
+    if (nodes >= pollAt) {
+      const left = deadline - performance.now()
+      if (left <= 0) {
+        reason = 'time'
+        throw abort
+      }
+      pollAt =
+        timeMs === Infinity
+          ? Infinity
+          : nodes + (!timeManagement ? 128 : left < 0.5 ? 1 : left < 3 ? 16 : 128)
+    }
+    nodes++
+  }
+  function proofNode() {
+    visit()
+    stats.guardNodes++
+  }
+
   function negamax(
     s: number,
     depth: number,
@@ -198,8 +243,7 @@ function run(board: Board, side: number, limits: Limits, level: number): Analysi
     allowNull = true,
     extended = false,
   ): number {
-    if (nodes >= maxNodes || ((nodes & 127) === 0 && performance.now() >= deadline)) throw abort
-    nodes++
+    visit()
     if (endgame && position.pieceCount <= 3) {
       const hit = probeEndgame(b, s)
       if (hit) {
@@ -209,9 +253,12 @@ function run(board: Board, side: number, limits: Limits, level: number): Analysi
       }
     }
     const low = alpha
-    // Full position + turn avoids collisions. Quiescence has a separate horizon.
-    const key = depth > 0 && tableSize && !extended ? String.fromCharCode(s, ...b) : ''
-    const entry = key ? table.get(key) : undefined
+    // Null moves change only the side component. Keep speculative extensions
+    // and quiescence out of the regular-depth table.
+    const cacheable = depth > 0 && tableSize > 0 && !extended
+    const key = turnHash(position.hash, s)
+    const entry = cacheable ? table.probe(key, b, s) : undefined
+    const preferred = entry?.move
     if (entry && entry.depth >= depth) {
       ttHits++
       // Mate distances in the table are relative to the position, not the root.
@@ -222,9 +269,8 @@ function run(board: Board, side: number, limits: Limits, level: number): Analysi
     if (depth <= 0) {
       qNodes++
       if (quiet || depth <= -4) {
-        if (!hasMove(b, s)) return -mate + ply
         const v = position.score(s)
-        if (v >= beta || level === 0 || depth <= -4) return v
+        if (v >= beta || level === 0 || depth <= -4) return hasMove(b, s) ? v : -mate + ply
         alpha = Math.max(alpha, v)
       }
     }
@@ -247,8 +293,8 @@ function run(board: Board, side: number, limits: Limits, level: number): Analysi
         return beta
       }
     }
-    const list = order(moves(b, s, -1, quiet), s, ply, entry?.move, quiet)
-    if (!list.length) return quiet ? alpha : -mate + ply
+    const list = order(moves(b, s, -1, quiet), s, ply, preferred, quiet)
+    if (!list.length) return quiet && hasMove(b, s) ? alpha : -mate + ply
     // Extend forced replies and trapped generals at the horizon. An exposed
     // general off its back rank can be in danger even with many other moves.
     let extend = false
@@ -275,7 +321,7 @@ function run(board: Board, side: number, limits: Limits, level: number): Analysi
         i >= 4 &&
         !captured &&
         !same(m, killers[ply]) &&
-        !same(m, entry?.move) &&
+        !same(m, preferred) &&
         !checked(b, -s)
       const v = extend
         ? -negamax(-s, 1, -beta, -alpha, ply + 1, false, true)
@@ -295,13 +341,17 @@ function run(board: Board, side: number, limits: Limits, level: number): Analysi
         break
       }
     }
-    if (key && (entry || table.size < tableSize) && (!entry || depth >= entry.depth)) {
-      table.set(key, {
+    if (cacheable) {
+      const score = alpha + (Math.abs(alpha) >= winning ? Math.sign(alpha) * ply : 0)
+      table.store(
+        key,
+        b,
+        s,
         depth,
-        score: alpha + (Math.abs(alpha) >= winning ? Math.sign(alpha) * ply : 0),
-        bound: alpha >= beta ? 'lower' : alpha <= low ? 'upper' : 'exact',
-        move: best,
-      })
+        score,
+        alpha >= beta ? 'lower' : alpha <= low ? 'upper' : 'exact',
+        best,
+      )
     }
     return alpha
   }
@@ -311,29 +361,62 @@ function run(board: Board, side: number, limits: Limits, level: number): Analysi
   let move = root[0],
     score = root.length ? null : -mate
   let completed = 0,
-    stopped = false
+    completedNodes = 0
+  const guard = new MateGuard()
+  const proofs = new Map<number, number>()
+  const timed = timeMs !== Infinity
   for (let depth = 1; root.length && depth <= maxDepth; depth++) {
-    let max = -Infinity,
-      candidate = move
+    const iterationStart = timed ? performance.now() : 0
     try {
-      for (const m of order(root, side, 0, move)) {
-        const captured = position.make(m)
-        const noise = level === 0 ? Math.random() * 140 : level === 1 ? Math.random() * 14 : 0
-        const bias = solved ? 0 : noise - (previous.length && previous.includes(b.join()) ? 85 : 0)
-        const v = child(side, depth, max - bias, Infinity, 0, max !== -Infinity, false) + bias
-        position.undo(m, captured)
-        if (v > max) {
-          max = v
-          candidate = m
+      // If the best root move is refuted, its old alpha may have hidden
+      // alternatives. Repeat the layer with the proven loss scored exactly.
+      let max: number, candidate: Move
+      for (;;) {
+        max = -Infinity
+        candidate = move
+        for (const m of order(root, side, 0, move)) {
+          const captured = position.make(m)
+          const noise = level === 0 ? Math.random() * 140 : level === 1 ? Math.random() * 14 : 0
+          const bias = solved ? 0 : noise - (previous.length && previous.includes(b.join()) ? 85 : 0)
+          const loss = proofs.get(index(m))
+          const v = loss
+            ? -mate + loss
+            : child(side, depth, max - bias, Infinity, 0, max !== -Infinity, false) + bias
+          position.undo(m, captured)
+          if (v > max) {
+            max = v
+            candidate = m
+          }
         }
+        if (
+          !mateGuard ||
+          depth < 2 ||
+          depth > 3 ||
+          root.length < 2 ||
+          Math.abs(max) >= winning ||
+          proofs.has(index(candidate))
+        )
+          break
+        const loss = guard.loss(b, side, candidate, proofNode)
+        proofs.set(index(candidate), loss)
+        if (!loss) break
+        stats.guardRefutations++
       }
+      const stable = same(move, candidate)
       move = candidate
       score = max
       completed = depth
+      completedNodes = nodes
       if (solved || max >= winning) break
+      if (timeManagement && timed && stable && depth >= 3 && depth < maxDepth) {
+        const now = performance.now()
+        if (deadline - now < (now - iterationStart) * 0.5) {
+          reason = 'forecast'
+          break
+        }
+      }
     } catch (e) {
       if (e !== abort) throw e
-      stopped = true
       break
     }
   }
@@ -345,10 +428,14 @@ function run(board: Board, side: number, limits: Limits, level: number): Analysi
     nodes,
     qNodes,
     ttHits,
+    ttEntries: table.size,
+    ttReplacements: table.replacements,
     cutoffs,
     ...stats,
     elapsedMs,
     nps: elapsedMs ? Math.round((nodes * 1000) / elapsedMs) : 0,
-    stopped,
+    completedNodes,
+    stopped: reason !== null,
+    stopReason: reason,
   }
 }

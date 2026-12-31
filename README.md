@@ -17,6 +17,8 @@ npm run bench
 
 [第四阶段报告](benchmarks/phase4.md)记录静态交换评估、三子残局库和对 Fairy-Stockfish 的换色赛。运行 `node tools/endgame-bench.ts` 可核对 28,647 个有多个选择的残局。外部对手只用于测试，弈境本身仍可独立运行。
 
+[第五阶段报告](benchmarks/phase5.md)记录增量哈希、置换表替换、两步杀复查与时间管理。可用 `node tools/compare.ts <对照版本的引擎入口文件>` 比较固定深度成本、限时搜索深度和历史漏防。
+
 ## 运行完整版
 
 使用 Node.js 24 和 npm。项目使用 Node 原生 TypeScript 支持，生产服务器不需要 Vite 进程。

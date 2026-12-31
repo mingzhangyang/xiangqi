@@ -1,0 +1,1178 @@
+{
+  "baseline": "31125ca",
+  "node": "v24.22.3",
+  "timeMs": 60,
+  "runs": 6,
+  "reference": {
+    "fixed": {
+      "rows": [
+        {
+          "position": "初始局面",
+          "move": "b2c2",
+          "score": 30,
+          "nodes": 97455,
+          "qNodes": 86704,
+          "ttHits": 2135,
+          "guardNodes": 0,
+          "medianMs": 319.7617415000009
+        },
+        {
+          "position": "中炮对屏风马",
+          "move": "b2c2",
+          "score": 57,
+          "nodes": 137326,
+          "qNodes": 122626,
+          "ttHits": 5019,
+          "guardNodes": 0,
+          "medianMs": 549.1214775000008
+        },
+        {
+          "position": "仙人指路",
+          "move": "h9g7",
+          "score": 11,
+          "nodes": 92433,
+          "qNodes": 81861,
+          "ttHits": 3384,
+          "guardNodes": 0,
+          "medianMs": 380.0219474999981
+        },
+        {
+          "position": "飞相局",
+          "move": "b2b9",
+          "score": -55,
+          "nodes": 16637,
+          "qNodes": 14472,
+          "ttHits": 403,
+          "guardNodes": 0,
+          "medianMs": 55.60202099999742
+        },
+        {
+          "position": "顺炮",
+          "move": "d8d3",
+          "score": 20,
+          "nodes": 148686,
+          "qNodes": 135261,
+          "ttHits": 4115,
+          "guardNodes": 0,
+          "medianMs": 551.733587499999
+        }
+      ],
+      "timesMs": [
+        1986.321763,
+        1941.520919999999,
+        1849.0884420000002,
+        1877.0893310000029,
+        1851.3209249999927,
+        1762.2236779999948
+      ],
+      "medianMs": 1864.2051279999978,
+      "nodes": 492537
+    },
+    "openings": {
+      "depth": [
+        [
+          3,
+          2,
+          3,
+          4,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          4,
+          4,
+          3,
+          3,
+          3,
+          3,
+          3,
+          4,
+          3,
+          3,
+          4
+        ],
+        [
+          4,
+          3,
+          4,
+          4,
+          4,
+          3,
+          3,
+          3,
+          3,
+          4,
+          4,
+          4,
+          4,
+          4,
+          3,
+          3,
+          3,
+          3,
+          3,
+          4,
+          4,
+          3,
+          3,
+          4
+        ],
+        [
+          4,
+          3,
+          4,
+          4,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          4,
+          3,
+          4,
+          3,
+          3,
+          4,
+          4,
+          3,
+          4,
+          3,
+          4,
+          4,
+          3,
+          4
+        ],
+        [
+          3,
+          3,
+          4,
+          4,
+          4,
+          3,
+          3,
+          3,
+          4,
+          3,
+          4,
+          4,
+          4,
+          4,
+          3,
+          4,
+          4,
+          3,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        [
+          3,
+          3,
+          3,
+          4,
+          4,
+          3,
+          3,
+          3,
+          4,
+          3,
+          4,
+          4,
+          4,
+          4,
+          3,
+          3,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          3,
+          4
+        ],
+        [
+          3,
+          3,
+          4,
+          4,
+          4,
+          3,
+          3,
+          3,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          3,
+          3,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          3,
+          4
+        ]
+      ],
+      "count": 144,
+      "meanDepth": 3.5069444444444446,
+      "atLeastFour": 74,
+      "meanMs": 60.91459365277754,
+      "maxMs": 87.61745899999914,
+      "forecastStops": 0,
+      "refutations": 0
+    },
+    "defense": [
+      {
+        "source": "d300fab",
+        "game": 1,
+        "ply": 58,
+        "misses": 4,
+        "moves": [
+          "b2b1",
+          "b2b1",
+          "b2b1",
+          "a4a5",
+          "a4a5",
+          "b2b1"
+        ],
+        "depths": [
+          3,
+          3,
+          3,
+          4,
+          4,
+          3
+        ]
+      },
+      {
+        "source": "phase4-fairy-classic",
+        "game": 1,
+        "ply": 48,
+        "misses": 3,
+        "moves": [
+          "a0c0",
+          "a0c0",
+          "a0c0",
+          "f3h2",
+          "f3h2",
+          "f3h2"
+        ],
+        "depths": [
+          2,
+          2,
+          2,
+          3,
+          3,
+          3
+        ]
+      },
+      {
+        "source": "phase4-fairy-validation",
+        "game": 9,
+        "ply": 32,
+        "misses": 6,
+        "moves": [
+          "g3g4",
+          "g3g4",
+          "g3g4",
+          "g3g4",
+          "g3g4",
+          "g3g4"
+        ],
+        "depths": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "source": "phase4-fairy-validation",
+        "game": 26,
+        "ply": 45,
+        "misses": 6,
+        "moves": [
+          "a5a4",
+          "a5a4",
+          "a5a4",
+          "a5a4",
+          "a5a4",
+          "a5a4"
+        ],
+        "depths": [
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ]
+      },
+      {
+        "source": "phase4-fairy-validation",
+        "game": 44,
+        "ply": 58,
+        "misses": 1,
+        "moves": [
+          "g0i2",
+          "a3a4",
+          "a3a4",
+          "a3a4",
+          "a3a4",
+          "a3a4"
+        ],
+        "depths": [
+          2,
+          3,
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    ]
+  },
+  "candidate": {
+    "fixed": {
+      "rows": [
+        {
+          "position": "初始局面",
+          "move": "b2c2",
+          "score": 30,
+          "nodes": 101338,
+          "qNodes": 86705,
+          "ttHits": 2134,
+          "guardNodes": 3882,
+          "ttReplacements": 18,
+          "medianMs": 296.0407520000008
+        },
+        {
+          "position": "中炮对屏风马",
+          "move": "b2c2",
+          "score": 57,
+          "nodes": 139794,
+          "qNodes": 122629,
+          "ttHits": 5016,
+          "guardNodes": 2465,
+          "ttReplacements": 46,
+          "medianMs": 533.6058789999997
+        },
+        {
+          "position": "仙人指路",
+          "move": "h9g7",
+          "score": 11,
+          "nodes": 95666,
+          "qNodes": 81861,
+          "ttHits": 3384,
+          "guardNodes": 3233,
+          "ttReplacements": 17,
+          "medianMs": 379.5570440000024
+        },
+        {
+          "position": "飞相局",
+          "move": "b2b9",
+          "score": -55,
+          "nodes": 18330,
+          "qNodes": 14472,
+          "ttHits": 403,
+          "guardNodes": 1693,
+          "ttReplacements": 0,
+          "medianMs": 55.7751145000002
+        },
+        {
+          "position": "顺炮",
+          "move": "d8d3",
+          "score": 20,
+          "nodes": 152337,
+          "qNodes": 135332,
+          "ttHits": 4115,
+          "guardNodes": 3571,
+          "ttReplacements": 9,
+          "medianMs": 485.78683999999885
+        }
+      ],
+      "timesMs": [
+        1929.734460999999,
+        1644.2932689999998,
+        1825.6054200000035,
+        2173.228964999995,
+        1292.175218999997,
+        1713.0937590000103
+      ],
+      "medianMs": 1769.349589500007,
+      "nodes": 507465
+    },
+    "openings": {
+      "depth": [
+        [
+          3,
+          2,
+          4,
+          4,
+          4,
+          3,
+          3,
+          3,
+          4,
+          3,
+          3,
+          3,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          3,
+          4,
+          4,
+          3,
+          3
+        ],
+        [
+          4,
+          3,
+          3,
+          4,
+          4,
+          3,
+          3,
+          4,
+          3,
+          3,
+          4,
+          4,
+          4,
+          4,
+          4,
+          3,
+          4,
+          3,
+          4,
+          4,
+          4,
+          4,
+          3,
+          4
+        ],
+        [
+          4,
+          4,
+          4,
+          4,
+          4,
+          3,
+          3,
+          3,
+          4,
+          3,
+          4,
+          3,
+          4,
+          3,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          3,
+          4
+        ],
+        [
+          4,
+          3,
+          4,
+          5,
+          4,
+          3,
+          3,
+          3,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        [
+          4,
+          4,
+          4,
+          5,
+          4,
+          3,
+          4,
+          4,
+          4,
+          3,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        [
+          4,
+          4,
+          4,
+          5,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4
+        ]
+      ],
+      "count": 144,
+      "meanDepth": 3.7847222222222223,
+      "atLeastFour": 111,
+      "meanMs": 59.727518048611095,
+      "maxMs": 80.38636000000042,
+      "forecastStops": 19,
+      "refutations": 0
+    },
+    "defense": [
+      {
+        "source": "d300fab",
+        "game": 1,
+        "ply": 58,
+        "misses": 0,
+        "moves": [
+          "e1f2",
+          "a4a5",
+          "a4a5",
+          "a4a5",
+          "a4a5",
+          "a4a5"
+        ],
+        "depths": [
+          2,
+          4,
+          4,
+          4,
+          4,
+          4
+        ]
+      },
+      {
+        "source": "phase4-fairy-classic",
+        "game": 1,
+        "ply": 48,
+        "misses": 0,
+        "moves": [
+          "i5i8",
+          "i5i8",
+          "i5i8",
+          "f3h2",
+          "f3h2",
+          "f3h2"
+        ],
+        "depths": [
+          2,
+          2,
+          2,
+          4,
+          4,
+          3
+        ]
+      },
+      {
+        "source": "phase4-fairy-validation",
+        "game": 9,
+        "ply": 32,
+        "misses": 0,
+        "moves": [
+          "a0b0",
+          "a0b0",
+          "a0b0",
+          "a0b0",
+          "a0b0",
+          "a0b0"
+        ],
+        "depths": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "source": "phase4-fairy-validation",
+        "game": 26,
+        "ply": 45,
+        "misses": 0,
+        "moves": [
+          "h9h7",
+          "i7i8",
+          "i7i8",
+          "i7i8",
+          "i7i8",
+          "i7i8"
+        ],
+        "depths": [
+          2,
+          3,
+          3,
+          3,
+          3,
+          4
+        ]
+      },
+      {
+        "source": "phase4-fairy-validation",
+        "game": 44,
+        "ply": 58,
+        "misses": 0,
+        "moves": [
+          "a3a4",
+          "a3a4",
+          "a3a4",
+          "a3a4",
+          "a3a4",
+          "a3a4"
+        ],
+        "depths": [
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    ]
+  },
+  "checks": [
+    {
+      "source": "phase4-fairy-validation.json",
+      "depth": 3,
+      "tested": 249,
+      "forced": 79,
+      "counts": {
+        "reference": 3,
+        "unguarded": 3,
+        "candidate": 0
+      },
+      "played": {
+        "candidate": {
+          "tested": 219,
+          "misses": 3
+        },
+        "reference": {
+          "tested": 30,
+          "misses": 0
+        }
+      },
+      "misses": [
+        {
+          "game": 9,
+          "ply": 32,
+          "decisions": [
+            {
+              "name": "reference",
+              "move": "c0a2",
+              "lost": false,
+              "reply": null
+            },
+            {
+              "name": "unguarded",
+              "move": "c0a2",
+              "lost": false,
+              "reply": null
+            },
+            {
+              "name": "candidate",
+              "move": "c0a2",
+              "lost": false,
+              "reply": null
+            }
+          ],
+          "actual": {
+            "player": "candidate",
+            "move": "g3g4",
+            "reply": "c3b1"
+          }
+        },
+        {
+          "game": 26,
+          "ply": 45,
+          "decisions": [
+            {
+              "name": "reference",
+              "move": "a5a4",
+              "lost": true,
+              "reply": "c8d8"
+            },
+            {
+              "name": "unguarded",
+              "move": "a5a4",
+              "lost": true,
+              "reply": "c8d8"
+            },
+            {
+              "name": "candidate",
+              "move": "i7i8",
+              "lost": false,
+              "reply": null
+            }
+          ],
+          "actual": {
+            "player": "candidate",
+            "move": "a5a4",
+            "reply": "c8d8"
+          }
+        },
+        {
+          "game": 29,
+          "ply": 74,
+          "decisions": [
+            {
+              "name": "reference",
+              "move": "e2c4",
+              "lost": true,
+              "reply": "g3h1"
+            },
+            {
+              "name": "unguarded",
+              "move": "e2c4",
+              "lost": true,
+              "reply": "g3h1"
+            },
+            {
+              "name": "candidate",
+              "move": "e2g4",
+              "lost": false,
+              "reply": null
+            }
+          ],
+          "actual": {
+            "player": "candidate",
+            "move": "e2g4",
+            "reply": null
+          }
+        },
+        {
+          "game": 36,
+          "ply": 50,
+          "decisions": [
+            {
+              "name": "reference",
+              "move": "g7f9",
+              "lost": true,
+              "reply": "d4d1"
+            },
+            {
+              "name": "unguarded",
+              "move": "g7f9",
+              "lost": true,
+              "reply": "d4d1"
+            },
+            {
+              "name": "candidate",
+              "move": "c5c7",
+              "lost": false,
+              "reply": null
+            }
+          ],
+          "actual": {
+            "player": "candidate",
+            "move": "c5c7",
+            "reply": null
+          }
+        },
+        {
+          "game": 44,
+          "ply": 58,
+          "decisions": [
+            {
+              "name": "reference",
+              "move": "a3a4",
+              "lost": false,
+              "reply": null
+            },
+            {
+              "name": "unguarded",
+              "move": "a3a4",
+              "lost": false,
+              "reply": null
+            },
+            {
+              "name": "candidate",
+              "move": "a3a4",
+              "lost": false,
+              "reply": null
+            }
+          ],
+          "actual": {
+            "player": "candidate",
+            "move": "g0i2",
+            "reply": "h5h1"
+          }
+        }
+      ]
+    },
+    {
+      "source": "arena-31125ca.json",
+      "depth": 3,
+      "tested": 207,
+      "forced": 65,
+      "counts": {
+        "reference": 1,
+        "unguarded": 1,
+        "candidate": 0
+      },
+      "played": {
+        "candidate": {
+          "tested": 96,
+          "misses": 0
+        },
+        "reference": {
+          "tested": 111,
+          "misses": 4
+        }
+      },
+      "misses": [
+        {
+          "game": 12,
+          "ply": 57,
+          "decisions": [
+            {
+              "name": "reference",
+              "move": "f1e1",
+              "lost": false,
+              "reply": null
+            },
+            {
+              "name": "unguarded",
+              "move": "f1e1",
+              "lost": false,
+              "reply": null
+            },
+            {
+              "name": "candidate",
+              "move": "f1e1",
+              "lost": false,
+              "reply": null
+            }
+          ],
+          "actual": {
+            "player": "reference",
+            "move": "a6c6",
+            "reply": "d5d9"
+          }
+        },
+        {
+          "game": 26,
+          "ply": 100,
+          "decisions": [
+            {
+              "name": "reference",
+              "move": "e6e2",
+              "lost": false,
+              "reply": null
+            },
+            {
+              "name": "unguarded",
+              "move": "e6e2",
+              "lost": false,
+              "reply": null
+            },
+            {
+              "name": "candidate",
+              "move": "e6e2",
+              "lost": false,
+              "reply": null
+            }
+          ],
+          "actual": {
+            "player": "reference",
+            "move": "e6a6",
+            "reply": "c4e3"
+          }
+        },
+        {
+          "game": 27,
+          "ply": 42,
+          "decisions": [
+            {
+              "name": "reference",
+              "move": "f7d6",
+              "lost": false,
+              "reply": null
+            },
+            {
+              "name": "unguarded",
+              "move": "f7d6",
+              "lost": false,
+              "reply": null
+            },
+            {
+              "name": "candidate",
+              "move": "f7d6",
+              "lost": false,
+              "reply": null
+            }
+          ],
+          "actual": {
+            "player": "reference",
+            "move": "f7g9",
+            "reply": "e3c2"
+          }
+        },
+        {
+          "game": 28,
+          "ply": 27,
+          "decisions": [
+            {
+              "name": "reference",
+              "move": "c7e8",
+              "lost": true,
+              "reply": "d1d8"
+            },
+            {
+              "name": "unguarded",
+              "move": "c7e8",
+              "lost": true,
+              "reply": "d1d8"
+            },
+            {
+              "name": "candidate",
+              "move": "g7e8",
+              "lost": false,
+              "reply": null
+            }
+          ],
+          "actual": {
+            "player": "reference",
+            "move": "c7e8",
+            "reply": "d1d8"
+          }
+        }
+      ]
+    },
+    {
+      "source": "phase5-fairy-validation.json",
+      "depth": 3,
+      "tested": 267,
+      "forced": 85,
+      "counts": {
+        "reference": 3,
+        "unguarded": 3,
+        "candidate": 0
+      },
+      "played": {
+        "candidate": {
+          "tested": 228,
+          "misses": 0
+        },
+        "reference": {
+          "tested": 39,
+          "misses": 2
+        }
+      },
+      "misses": [
+        {
+          "game": 10,
+          "ply": 57,
+          "decisions": [
+            {
+              "name": "reference",
+              "move": "e4g5",
+              "lost": true,
+              "reply": "b7d6"
+            },
+            {
+              "name": "unguarded",
+              "move": "e4g5",
+              "lost": true,
+              "reply": "b7d6"
+            },
+            {
+              "name": "candidate",
+              "move": "c2b2",
+              "lost": false,
+              "reply": null
+            }
+          ],
+          "actual": {
+            "player": "candidate",
+            "move": "c2c6",
+            "reply": null
+          }
+        },
+        {
+          "game": 14,
+          "ply": 55,
+          "decisions": [
+            {
+              "name": "reference",
+              "move": "a3a0",
+              "lost": true,
+              "reply": "d0e1"
+            },
+            {
+              "name": "unguarded",
+              "move": "a3a0",
+              "lost": true,
+              "reply": "d0e1"
+            },
+            {
+              "name": "candidate",
+              "move": "c3e3",
+              "lost": false,
+              "reply": null
+            }
+          ],
+          "actual": {
+            "player": "candidate",
+            "move": "c3e3",
+            "reply": null
+          }
+        },
+        {
+          "game": 17,
+          "ply": 237,
+          "decisions": [
+            {
+              "name": "reference",
+              "move": "i5f5",
+              "lost": false,
+              "reply": null
+            },
+            {
+              "name": "unguarded",
+              "move": "i5f5",
+              "lost": false,
+              "reply": null
+            },
+            {
+              "name": "candidate",
+              "move": "i5f5",
+              "lost": false,
+              "reply": null
+            }
+          ],
+          "actual": {
+            "player": "reference",
+            "move": "d7e8",
+            "reply": "g9f9"
+          }
+        },
+        {
+          "game": 18,
+          "ply": 106,
+          "decisions": [
+            {
+              "name": "reference",
+              "move": "c7f7",
+              "lost": false,
+              "reply": null
+            },
+            {
+              "name": "unguarded",
+              "move": "c7f7",
+              "lost": false,
+              "reply": null
+            },
+            {
+              "name": "candidate",
+              "move": "c7f7",
+              "lost": false,
+              "reply": null
+            }
+          ],
+          "actual": {
+            "player": "reference",
+            "move": "c7c1",
+            "reply": "e2d2"
+          }
+        },
+        {
+          "game": 43,
+          "ply": 59,
+          "decisions": [
+            {
+              "name": "reference",
+              "move": "d7b7",
+              "lost": true,
+              "reply": "c5c9"
+            },
+            {
+              "name": "unguarded",
+              "move": "d7b7",
+              "lost": true,
+              "reply": "c5c9"
+            },
+            {
+              "name": "candidate",
+              "move": "d7f7",
+              "lost": false,
+              "reply": null
+            }
+          ],
+          "actual": {
+            "player": "candidate",
+            "move": "d7f7",
+            "reply": null
+          }
+        }
+      ]
+    }
+  ]
+}

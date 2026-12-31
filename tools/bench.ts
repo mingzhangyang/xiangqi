@@ -6,6 +6,7 @@ import { defensiveTactics, tactics } from './tactics.ts'
 const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: {
+    'no-mate-guard': { type: 'boolean' },
     'no-see': { type: 'boolean' },
     'no-endgame': { type: 'boolean' },
     'no-strategy': { type: 'boolean' },
@@ -20,6 +21,7 @@ const defenseMode = values['defense-mode']
 if (defenseMode !== 'classic' && defenseMode !== 'checks' && defenseMode !== 'palace')
   throw new Error('Unknown defense mode')
 const features = {
+  mateGuard: !values['no-mate-guard'],
   see: !values['no-see'],
   endgame: !values['no-endgame'],
   strategy: !values['no-strategy'],

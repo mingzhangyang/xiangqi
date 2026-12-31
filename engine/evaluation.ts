@@ -1,5 +1,6 @@
 import { type Board, type Move, H, R, C, P, x, y } from './rules.ts'
 import { LineEvaluation, positionalTerms } from './strategy.ts'
+import { boardHash, changeHash } from './table.ts'
 
 export const price = [0, 10000, 115, 120, 310, 645, 330, 70]
 
@@ -117,6 +118,7 @@ function contribution(board: Board, i: number, piece: number) {
 /** Search-local board. Only legal moves generated from this board may be played. */
 export class SearchPosition {
   readonly board: Board
+  hash: number
   private base: number
   private pieces = 0
   private balance = 0
@@ -127,6 +129,7 @@ export class SearchPosition {
   constructor(board: Board, strategy = true) {
     if (strategy) this.strategy = new LineEvaluation(board)
     this.board = board.slice()
+    this.hash = boardHash(board)
     for (const piece of board) if (piece) this.material(piece, 1)
     this.base = baseScore(board, 1) - phaseBonus(this.balance, this.pieces)
   }
@@ -155,6 +158,7 @@ export class SearchPosition {
     const b = this.board,
       piece = b[from],
       captured = b[to]
+    this.hash = changeHash(this.hash, piece, from, to, captured)
     this.saved.push(this.base)
     // Vacating the source unblocks adjacent horses. The destination changes
     // occupancy only on a non-capture. Remove the old piece before adding its replacement.
@@ -175,6 +179,7 @@ export class SearchPosition {
 
   undo(move: Move, captured: number) {
     const { from, to } = move
+    this.hash = changeHash(this.hash, this.board[to], from, to, captured)
     this.strategy?.undo(move)
     this.board[from] = this.board[to]
     this.board[to] = captured

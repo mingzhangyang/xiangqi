@@ -12,6 +12,8 @@ for (const [file, book, continuations] of [
   ['arena-d300fab', validationOpenings, false],
   ['phase4-fairy-classic', openings, false],
   ['phase4-fairy-validation', validationOpenings, false],
+  ['arena-31125ca', validationOpenings, false],
+  ['phase5-fairy-validation', validationOpenings, false],
 ] as const) {
   test(file + ' games replay to the reported results, including continuations', () => {
     const report = JSON.parse(
