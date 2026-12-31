@@ -2,6 +2,19 @@
 
 一款面向桌面和触屏浏览器的中文象棋应用。产品体验参考了 [Cloud Chess Room](https://github.com/mingzhangyang/chess) 的房间邀请、人机和复盘流程。界面、象棋规则、搜索和棋室服务均为本项目实现。
 
+## Yijing Engine · 自研象棋引擎
+
+[引擎源码与接口](engine/README.md)可独立运行，使用 Node.js 24 即可分析棋局。网页人机对弈、提示和残局挑战共用这一套实现。
+
+```sh
+node engine/cli.ts 4
+node engine/cli.ts 1 '4k4/8R/9/9/9/9/9/9/9/3K5 w'
+npm test
+npm run bench
+```
+
+[棋力测试和首轮数据](benchmarks/README.md)包括固定深度搜索、双向战术题和跨版本换色对局。性能基准、战术命中和比赛得分分别记录。
+
 ## 运行完整版
 
 使用 Node.js 24 和 npm。项目使用 Node 原生 TypeScript 支持，生产服务器不需要 Vite 进程。
@@ -36,8 +49,8 @@ npm run offline
 
 ## 实现和验证
 
-- `src/engine.ts` 实现合法走法、将军检测、记谱。开局前三层节点数为 44、1920、79666。
+- `engine/rules.ts` 实现合法走法、将军检测、记谱。开局前四层节点数为 44、1920、79666、3290240。
 - `src/game.ts` 统一前后端棋局状态与时钟。好友房由服务端检查轮次、着法和结果。
-- `src/search.ts` 和 `src/worker.ts` 实现浏览器后台迭代加深、Alpha-Beta 剪枝、局面评估、开局候选和残局求解。
+- `src/worker.ts` 在浏览器后台调用 `engine/index.ts`。`src/engine.ts` 和 `src/search.ts` 保留原有导入路径。
 - `tests/` 覆盖走法、时钟、重复、困毙、电脑应手和残局最短步数。
 - 美术为本项目生成的山水、棋手和孤舟插画，棋盘、棋子和标志由 SVG 与 CSS 绘制。题字使用 Ma Shan Zheng 的字体子集，许可见 `public/OFL.txt`。界面图标采用 Lucide。

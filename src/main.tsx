@@ -193,7 +193,7 @@ function App() {
       b: local.steps.at(-1)!.board,
       side: turn(local),
       level: local.level,
-      previous: local.steps.slice(-10).map((v) => v.board.join()),
+      previous: local.steps.slice(-11, -1).map((v) => v.board.join()),
       remaining:
         local.mode === 'puzzle'
           ? puzzles[local.puzzle!].limit - Math.floor(local.steps.length / 2)

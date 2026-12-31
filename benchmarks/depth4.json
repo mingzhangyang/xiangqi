@@ -1,0 +1,269 @@
+{
+  "node": "v24.22.3",
+  "depth": 4,
+  "runs": 3,
+  "timesMs": [
+    365.444255,
+    327.6490849999998,
+    279.60895900000037
+  ],
+  "nodes": 121382,
+  "elapsedMs": 327.6490849999998,
+  "nps": 370463,
+  "results": [
+    {
+      "name": "初始局面",
+      "side": 1,
+      "move": "b2c2",
+      "score": 0,
+      "depth": 4,
+      "nodes": 19861,
+      "qNodes": 17309,
+      "ttHits": 410,
+      "cutoffs": 4941,
+      "elapsedMs": 46.410167,
+      "nps": 427945,
+      "stopped": false
+    },
+    {
+      "name": "中炮对屏风马",
+      "side": 1,
+      "move": "b0c2",
+      "score": 4,
+      "depth": 4,
+      "nodes": 37007,
+      "qNodes": 34444,
+      "ttHits": 250,
+      "cutoffs": 9252,
+      "elapsedMs": 79.07601099999988,
+      "nps": 467993,
+      "stopped": false
+    },
+    {
+      "name": "仙人指路",
+      "side": -1,
+      "move": "h7h3",
+      "score": 53,
+      "depth": 4,
+      "nodes": 12278,
+      "qNodes": 10628,
+      "ttHits": 322,
+      "cutoffs": 2479,
+      "elapsedMs": 31.047022999999854,
+      "nps": 395465,
+      "stopped": false
+    },
+    {
+      "name": "飞相局",
+      "side": 1,
+      "move": "b2b9",
+      "score": -55,
+      "depth": 4,
+      "nodes": 4149,
+      "qNodes": 3481,
+      "ttHits": 84,
+      "cutoffs": 750,
+      "elapsedMs": 10.210640000000012,
+      "nps": 406341,
+      "stopped": false
+    },
+    {
+      "name": "顺炮",
+      "side": -1,
+      "move": "d8d4",
+      "score": -21,
+      "depth": 4,
+      "nodes": 48087,
+      "qNodes": 45353,
+      "ttHits": 233,
+      "cutoffs": 15271,
+      "elapsedMs": 160.90524400000004,
+      "nps": 298853,
+      "stopped": false
+    }
+  ],
+  "passed": 18,
+  "total": 18,
+  "tactical": [
+    {
+      "title": "双车错",
+      "side": 1,
+      "limit": 1,
+      "move": "i6i9",
+      "depth": 1,
+      "score": 99999,
+      "nodes": 61,
+      "passed": true
+    },
+    {
+      "title": "双车错",
+      "side": -1,
+      "limit": 1,
+      "move": "a3a0",
+      "depth": 1,
+      "score": 99999,
+      "nodes": 38,
+      "passed": true
+    },
+    {
+      "title": "重炮叠影",
+      "side": 1,
+      "limit": 1,
+      "move": "b1e1",
+      "depth": 1,
+      "score": 99999,
+      "nodes": 36,
+      "passed": true
+    },
+    {
+      "title": "重炮叠影",
+      "side": -1,
+      "limit": 1,
+      "move": "h8e8",
+      "depth": 1,
+      "score": 99999,
+      "nodes": 29,
+      "passed": true
+    },
+    {
+      "title": "马后炮",
+      "side": 1,
+      "limit": 1,
+      "move": "h4e4",
+      "depth": 1,
+      "score": 99999,
+      "nodes": 29,
+      "passed": true
+    },
+    {
+      "title": "马后炮",
+      "side": -1,
+      "limit": 1,
+      "move": "b5e5",
+      "depth": 1,
+      "score": 99999,
+      "nodes": 28,
+      "passed": true
+    },
+    {
+      "title": "铁门栓",
+      "side": 1,
+      "limit": 2,
+      "move": "d5c7",
+      "depth": 3,
+      "score": 99997,
+      "nodes": 2388,
+      "passed": true
+    },
+    {
+      "title": "铁门栓",
+      "side": -1,
+      "limit": 2,
+      "move": "f4g2",
+      "depth": 3,
+      "score": 99997,
+      "nodes": 2364,
+      "passed": true
+    },
+    {
+      "title": "长驱直入",
+      "side": 1,
+      "limit": 2,
+      "move": "h6g8",
+      "depth": 3,
+      "score": 99997,
+      "nodes": 1633,
+      "passed": true
+    },
+    {
+      "title": "长驱直入",
+      "side": -1,
+      "limit": 2,
+      "move": "b3c1",
+      "depth": 3,
+      "score": 99997,
+      "nodes": 2210,
+      "passed": true
+    },
+    {
+      "title": "卧槽惊雷",
+      "side": 1,
+      "limit": 3,
+      "move": "i7g8",
+      "depth": 3,
+      "score": 99995,
+      "nodes": 1028,
+      "passed": true
+    },
+    {
+      "title": "卧槽惊雷",
+      "side": -1,
+      "limit": 3,
+      "move": "a2c1",
+      "depth": 3,
+      "score": 99995,
+      "nodes": 1007,
+      "passed": true
+    },
+    {
+      "title": "单车困毙",
+      "side": 1,
+      "limit": 1,
+      "move": "i8f8",
+      "depth": 1,
+      "score": 99999,
+      "nodes": 20,
+      "passed": true
+    },
+    {
+      "title": "单车困毙",
+      "side": -1,
+      "limit": 1,
+      "move": "a1d1",
+      "depth": 1,
+      "score": 99999,
+      "nodes": 20,
+      "passed": true
+    },
+    {
+      "title": "顺炮 · 双车",
+      "side": 1,
+      "limit": 3,
+      "move": "c3f3",
+      "depth": 4,
+      "score": 99995,
+      "nodes": 6268,
+      "passed": true
+    },
+    {
+      "title": "顺炮 · 双车",
+      "side": -1,
+      "limit": 3,
+      "move": "g6d6",
+      "depth": 4,
+      "score": 99995,
+      "nodes": 5663,
+      "passed": true
+    },
+    {
+      "title": "顺炮 · 应将反杀",
+      "side": 1,
+      "limit": 3,
+      "move": "c2e1",
+      "depth": 4,
+      "score": 99995,
+      "nodes": 2087,
+      "passed": true
+    },
+    {
+      "title": "顺炮 · 应将反杀",
+      "side": -1,
+      "limit": 3,
+      "move": "g7e8",
+      "depth": 4,
+      "score": 99995,
+      "nodes": 1991,
+      "passed": true
+    }
+  ]
+}

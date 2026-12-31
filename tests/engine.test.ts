@@ -9,8 +9,8 @@ function perft(board: number[], side: number, depth: number): number {
 }
 test('standard opening perft', () => {
   assert.deepEqual(
-    [1, 2, 3].map((d) => perft(initial, 1, d)),
-    [44, 1920, 79666],
+    [1, 2, 3, 4].map((d) => perft(initial, 1, d)),
+    [44, 1920, 79666, 3290240],
   )
   assert.equal(notation(initial, { from: 70, to: 67 }), '炮二平五')
 })

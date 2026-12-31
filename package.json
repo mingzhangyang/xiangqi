@@ -4,12 +4,15 @@
   "description": "弈境 · 中国象棋",
   "main": "index.js",
   "scripts": {
+    "engine": "node engine/cli.ts",
+    "bench": "node tools/bench.ts",
+    "arena": "node tools/arena.ts",
     "test": "node --test --test-isolation=none tests/*.test.ts",
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "start": "node server.ts",
     "offline": "npm run build && node offline.mjs",
-    "format": "prettier --write src tests server.ts offline.mjs"
+    "format": "prettier --write engine tools src tests server.ts offline.mjs"
   },
   "keywords": [],
   "author": "",

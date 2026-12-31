@@ -57,6 +57,7 @@ test('cannon screen capture and notation', () => {
 test('AI returns a legal move without mutating the position', () => {
   const b = initial.slice()
   const best = search(b, 1, 1, [], 90)
+  assert.ok(best)
   assert.deepEqual(b, initial)
   assert(moves(b, 1).some((m) => m.to === best.to && m.from === best.from))
 })
