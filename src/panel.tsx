@@ -1,0 +1,277 @@
+import { useEffect, useRef } from 'react'
+import {
+  Swords,
+  ChevronDown,
+  Clock3,
+  ScrollText,
+  ChevronFirst,
+  ChevronLeft,
+  ChevronRight,
+  ChevronLast,
+  Download,
+  Undo2,
+  Lightbulb,
+  FlipVertical2,
+  Flag,
+  Plus,
+  Play,
+  Pause,
+  Link2,
+  RotateCcw,
+  ArrowLeft,
+  Target,
+} from 'lucide-react'
+import { type Game, clock, formatTime, turn, levels, modes } from './game.ts'
+import { sideName } from './engine.ts'
+import { puzzles } from './puzzles.ts'
+import { download } from './util.ts'
+import type { Room } from './room.ts'
+
+export function Duel({
+  g,
+  flip,
+  now,
+  open,
+  room,
+  review,
+}: {
+  g: Game
+  flip: boolean
+  now: number
+  open: () => void
+  room?: Room
+  review: boolean
+}) {
+  const times = clock(g, now)
+  const puzzle = g.mode === 'puzzle',
+    human = room?.side ?? g.side
+  function player(side: number) {
+    const mine = human === side,
+      ai = !mine && ['ai', 'puzzle'].includes(g.mode)
+    const active = turn(g) === side && !g.result && !review
+    const waiting = room && !mine && !room.online
+    const time = times[side === 1 ? 0 : 1]
+    return (
+      <div className={'player ' + (active ? 'active' : '')}>
+        <div className={'portrait ' + (mine ? 'hero' : 'rival')} />
+        <div className="identity">
+          <div className="name">
+            {g.mode === 'local'
+              ? sideName(side) + '棋手'
+              : ai
+                ? '玄策'
+                : mine
+                  ? '我'
+                  : !room || room.joined
+                    ? '好友'
+                    : '待入座'}
+            {ai && <small>AI{!puzzle && ' · ' + levels[g.level]}</small>}
+          </div>
+          <div className="side">
+            <i className={side > 0 ? 'red' : 'black'} />
+            {sideName(side)}
+            {waiting ? ' · 离线' : ''}
+          </div>
+        </div>
+        <div className={'timer ' + (g.minutes && time <= 30000 ? 'low' : '')}>
+          {active && <b />}
+          {formatTime(time)}
+        </div>
+      </div>
+    )
+  }
+  return (
+    <section className="duel panel">
+      <div className="section-head">
+        <button className="mode" onClick={open}>
+          {puzzle ? <Target /> : <Swords />}
+          {puzzle ? puzzles[g.puzzle!].title : modes[g.mode]}
+          {!review && <ChevronDown size={16} />}
+        </button>
+        <span className="limit">
+          {puzzle ? (
+            puzzles[g.puzzle!].limit + ' 步杀'
+          ) : (
+            <>
+              <Clock3 size={16} />
+              {g.minutes ? g.minutes + ' 分钟' : '不限时'}
+            </>
+          )}
+        </span>
+      </div>
+      {player(flip ? 1 : -1)}
+      <div className="vs">
+        <i />
+        VS
+        <i />
+      </div>
+      {player(flip ? -1 : 1)}
+    </section>
+  )
+}
+interface HistoryProps {
+  g: Game
+  index: number
+  go: (i: number) => void
+  playing: boolean
+  toggle: () => void
+}
+export function History({ g, index, go, playing, toggle }: HistoryProps) {
+  const list = useRef<HTMLDivElement>(null)
+  const last = g.steps.length - 1
+  useEffect(() => {
+    if (!list.current) return
+    const el = list.current.querySelector<HTMLElement>('.current')
+    if (el) list.current.scrollTop = el.offsetTop - list.current.clientHeight / 2 + 16
+    else list.current.scrollTop = 0
+  }, [index])
+  function step(i: number) {
+    return g.steps[i] ? (
+      <button onClick={() => go(i)} className={index === i ? 'current' : ''}>
+        {g.steps[i].label}
+      </button>
+    ) : (
+      <span />
+    )
+  }
+  return (
+    <section className="history panel">
+      <div className="section-head">
+        <h3>
+          <ScrollText />
+          棋谱记录
+        </h3>
+        <span className="count">{last ? '第 ' + index + ' / ' + last + ' 手' : '共 0 手'}</span>
+        <button
+          aria-label="导出棋谱"
+          title="导出棋谱"
+          className="icon"
+          onClick={() => download(g)}
+          disabled={!last}
+        >
+          <Download size={18} />
+        </button>
+      </div>
+      {last ? (
+        <div className="steps" ref={list}>
+          {g.steps.map((_, i) =>
+            i % 2 ? (
+              <div key={i}>
+                <small>{(i + 1) / 2}.</small>
+                {step(i)}
+                {step(i + 1)}
+              </div>
+            ) : null,
+          )}
+        </div>
+      ) : (
+        <div className="empty">
+          <div />
+          <span>
+            {g.mode === 'puzzle'
+              ? '红方先行，限 ' + puzzles[g.puzzle!].limit + ' 步取胜'
+              : g.mode === 'room'
+                ? '好友入座后，红方先行'
+                : '红方先行，静待落子'}
+          </span>
+        </div>
+      )}
+      <div className="replay">
+        <button aria-label="回到开局" disabled={!index} onClick={() => go(0)}>
+          <ChevronFirst />
+        </button>
+        <button aria-label="上一步" disabled={!index} onClick={() => go(index - 1)}>
+          <ChevronLeft />
+        </button>
+        <button aria-label={playing ? '暂停回放' : '自动回放'} disabled={!last} onClick={toggle}>
+          {playing ? <Pause /> : <Play />}
+        </button>
+        <button aria-label="下一步" disabled={index === last} onClick={() => go(index + 1)}>
+          <ChevronRight />
+        </button>
+        <button aria-label="最新局面" disabled={index === last} onClick={() => go(last)}>
+          <ChevronLast />
+        </button>
+      </div>
+    </section>
+  )
+}
+
+interface ActionsProps {
+  disableUndo: boolean
+  disableHint: boolean
+  over: boolean
+  room: boolean
+  review: boolean
+  back: boolean
+  puzzle: boolean
+  run: (action: string) => void
+}
+export function Actions({
+  disableUndo,
+  disableHint,
+  over,
+  room,
+  review,
+  back,
+  puzzle,
+  run,
+}: ActionsProps) {
+  return (
+    <div className="actions">
+      <div className="tool-row panel">
+        {room ? (
+          <button onClick={() => run('invite')}>
+            <Link2 />
+            邀请
+          </button>
+        ) : (
+          <button disabled={disableUndo} onClick={() => run('undo')}>
+            <Undo2 />
+            悔棋
+          </button>
+        )}
+        <button disabled={disableHint} onClick={() => run('hint')}>
+          <Lightbulb />
+          提示
+        </button>
+        <button onClick={() => run('flip')}>
+          <FlipVertical2 />
+          翻转
+        </button>
+        {puzzle ? (
+          <button disabled={review} onClick={() => run('reset')}>
+            <RotateCcw />
+            重试
+          </button>
+        ) : (
+          <button disabled={over || review} onClick={() => run('resign')}>
+            <Flag />
+            认输
+          </button>
+        )}
+      </div>
+      <button
+        className="gold new"
+        onClick={() => run(review ? 'exit' : back ? 'latest' : puzzle ? 'puzzles' : 'new')}
+      >
+        {review || back ? (
+          <>
+            <ArrowLeft />
+            {review ? '退出复盘' : '返回对局'}
+          </>
+        ) : puzzle ? (
+          <>
+            <Target />
+            选择残局
+          </>
+        ) : (
+          <>
+            <Plus />
+            新对局
+          </>
+        )}
+      </button>
+    </div>
+  )
+}
