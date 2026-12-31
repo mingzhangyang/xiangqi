@@ -1,4 +1,5 @@
 import { type Board, type Move, H, R, C, P, x, y } from './rules.ts'
+import { LineEvaluation, positionalTerms } from './strategy.ts'
 
 export const price = [0, 10000, 115, 120, 310, 645, 330, 70]
 
@@ -34,7 +35,7 @@ const legs = Array.from({ length: 90 }, (_, i) => {
 })
 
 /** Static score for side to move. Positive favors that side. */
-export function evaluate(board: Board, side: number) {
+function baseScore(board: Board, side: number) {
   let score = 0,
     pieces = 0,
     balance = 0
@@ -58,6 +59,28 @@ export function evaluate(board: Board, side: number) {
   }
   // Fewer screens and more open legs gradually favor horses over cannons.
   return side * (score + phaseBonus(balance, pieces)) || 0
+}
+
+/** Each component and the total are positive when favorable to side. */
+export function explainEvaluation(board: Board, side: number) {
+  const base = baseScore(board, side)
+  const terms = positionalTerms(board)
+  const safety = side * terms.safety || 0,
+    coordination = side * terms.coordination || 0
+  const threats = side * terms.threats || 0,
+    mobility = side * terms.mobility || 0
+  return {
+    base,
+    safety,
+    coordination,
+    threats,
+    mobility,
+    total: base + safety + coordination + threats + mobility,
+  }
+}
+
+export function evaluate(board: Board, side: number, strategy = true) {
+  return strategy ? explainEvaluation(board, side).total : baseScore(board, side)
 }
 
 // For each occupied square, find every horse whose leg it would block.
@@ -99,10 +122,13 @@ export class SearchPosition {
   private balance = 0
   private saved: number[] = []
 
-  constructor(board: Board) {
+  private readonly strategy?: LineEvaluation
+
+  constructor(board: Board, strategy = true) {
+    if (strategy) this.strategy = new LineEvaluation(board)
     this.board = board.slice()
     for (const piece of board) if (piece) this.material(piece, 1)
-    this.base = evaluate(board, 1) - phaseBonus(this.balance, this.pieces)
+    this.base = baseScore(board, 1) - phaseBonus(this.balance, this.pieces)
   }
 
   private material(piece: number, delta: number) {
@@ -112,7 +138,7 @@ export class SearchPosition {
   }
 
   score(side: number) {
-    return side * (this.base + phaseBonus(this.balance, this.pieces)) || 0
+    return side * (this.base + phaseBonus(this.balance, this.pieces) + (this.strategy?.score ?? 0)) || 0
   }
 
   // Keep null moves out of sparse positions and pawn-only defenses.
@@ -120,7 +146,8 @@ export class SearchPosition {
     return this.pieces >= 16 && this.board.includes(side * R)
   }
 
-  make({ from, to }: Move) {
+  make(move: Move) {
+    const { from, to } = move
     const b = this.board,
       piece = b[from],
       captured = b[to]
@@ -138,10 +165,13 @@ export class SearchPosition {
     }
     b[to] = piece
     this.base += contribution(b, to, piece)
+    this.strategy?.update(b, move, captured)
     return captured
   }
 
-  undo({ from, to }: Move, captured: number) {
+  undo(move: Move, captured: number) {
+    const { from, to } = move
+    this.strategy?.undo(move)
     this.board[from] = this.board[to]
     this.board[to] = captured
     if (captured) this.material(captured, 1)

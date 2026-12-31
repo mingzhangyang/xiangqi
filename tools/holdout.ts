@@ -1,12 +1,28 @@
-// Test unseen defenses from the expanded arena, keeping the original ply cap.
-// A move counts as a miss only if another legal move survives the same threat.
+// Evaluate defenses in a completed arena report. A miss must have an
+// alternative that avoids a forced loss in the opponent's next two moves.
 import { readFileSync } from 'node:fs'
-import { analyze, iccs, moves, play, solve, type Move } from '../engine/index.ts'
+import { analyze, iccs, moves, play, solve, type Limits, type Move } from '../engine/index.ts'
 import { replay } from './corpus.ts'
 
-const url = new URL('../benchmarks/arena-4198c43.json', import.meta.url)
+const url = process.argv[2] ?? new URL('../benchmarks/arena-4198c43.json', import.meta.url)
+const depth = Number(process.argv[3] ?? 3)
 const { games } = JSON.parse(readFileSync(url, 'utf8')) as { games: { result: string; moves: string }[] }
-const before = { nullMargin: 0, lmrMargin: 70, defenseExtension: false }
+const profiles = {
+  phase2: {
+    strategy: false,
+    defenseMode: 'classic',
+    nullMargin: 0,
+    lmrMargin: 70,
+    defenseExtension: false,
+  },
+  pruning: { strategy: false, defenseMode: 'classic' },
+  strategyOnly: { strategy: true, defenseMode: 'classic' },
+  extensionOnly: { strategy: false, defenseMode: 'palace' },
+  firstTrial: { strategy: true, defenseMode: 'checks' },
+  candidate: { strategy: true, defenseMode: 'palace' },
+} satisfies Record<string, Limits>
+const counts = { phase2: 0, pruning: 0, strategyOnly: 0, extensionOnly: 0, firstTrial: 0, candidate: 0 }
+const names = Object.keys(profiles) as (keyof typeof profiles)[]
 const misses = []
 let tested = 0,
   forced = 0
@@ -16,33 +32,33 @@ for (const [i, game] of games.entries()) {
   for (let remaining = 2; remaining <= 16 && remaining < tokens.length; remaining += 2) {
     const ply = tokens.length - remaining
     const { board, side } = replay(tokens, ply)
-    const loses = (m: Move) => {
+    const verdicts = new Map<string, string | null>()
+    const refutation = (m: Move) => {
+      const key = iccs(m)
+      const cached = verdicts.get(key)
+      if (cached !== undefined) return cached
       const next = play(board, m)
-      return !!solve(side === 1 ? next.reverse().map((p) => -p) : next, 2)
+      const reply = solve(side === 1 ? next.reverse().map((p) => -p) : next, 2)
+      // Return the winning reply in the original game's orientation.
+      const proof = reply
+        ? iccs(side === 1 ? { from: 89 - reply.from, to: 89 - reply.to } : reply)
+        : null
+      verdicts.set(key, proof)
+      return proof
     }
-    const old = analyze(board, side, { depth: 3, ...before }).move!
-    const candidate = analyze(board, side, { depth: 3 }).move!
-    const oldLoss = loses(old)
-    const newLoss = iccs(old) === iccs(candidate) ? oldLoss : loses(candidate)
-    if (oldLoss && newLoss && moves(board, side).every(loses)) {
+    const decisions = names.map((name) => {
+      const move = analyze(board, side, { depth, ...profiles[name] }).move!
+      const reply = refutation(move)
+      return { name, move: iccs(move), lost: !!reply, reply }
+    })
+    const failed = decisions.filter((d) => d.lost)
+    if (failed.length === names.length && moves(board, side).every(refutation)) {
       forced++
       continue
     }
     tested++
-    if (oldLoss || newLoss)
-      misses.push({ game: i + 1, ply, old: iccs(old), candidate: iccs(candidate), oldLoss, newLoss })
+    for (const d of failed) counts[d.name]++
+    if (failed.length) misses.push({ game: i + 1, ply, decisions })
   }
 }
-console.log(
-  JSON.stringify(
-    {
-      tested,
-      forced,
-      phase2Misses: misses.filter((m) => m.oldLoss).length,
-      candidateMisses: misses.filter((m) => m.newLoss).length,
-      misses,
-    },
-    null,
-    2,
-  ),
-)
+console.log(JSON.stringify({ depth, tested, forced, counts, misses }, null, 2))

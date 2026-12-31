@@ -4,6 +4,8 @@ import { analyze, iccs, type Limits } from '../engine/index.ts'
 import { records, replay, type Archive } from './corpus.ts'
 import { defensiveTactics, tactics } from './tactics.ts'
 
+// Freeze the evaluation and horizon policy from the pruning experiments.
+const legacy = { strategy: false, defenseMode: 'classic' as const }
 const profiles: Record<string, Limits> = {
   phase2: { nullMargin: 0, lmrMargin: 70, defenseExtension: false },
   extension: { nullMargin: 0, lmrMargin: 70, defenseExtension: true },
@@ -28,7 +30,7 @@ function sample(source: Archive, depth: number, stride: number) {
   })
   function search(limits: Limits) {
     return cases.map(({ board, side }) => {
-      const { move, score, nodes } = analyze(board, side, { depth, ...limits })
+      const { move, score, nodes } = analyze(board, side, { depth, ...legacy, ...limits })
       return { move: iccs(move!), score, nodes }
     })
   }
@@ -54,8 +56,8 @@ function sample(source: Archive, depth: number, stride: number) {
 const reports = suites.map(([source, depth, stride]) => sample(source, depth, stride))
 const summary = Object.entries(profiles).map(([profile, limits]) => {
   const rows = reports.map((r) => r.results.find((s) => s.profile === profile)!)
-  const attacks = tactics(limits),
-    defenses = defensiveTactics(limits)
+  const attacks = tactics({ ...legacy, ...limits }),
+    defenses = defensiveTactics({ ...legacy, ...limits })
   return {
     profile,
     limits,

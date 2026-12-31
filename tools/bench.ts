@@ -6,18 +6,25 @@ import { defensiveTactics, tactics } from './tactics.ts'
 const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: {
+    'no-strategy': { type: 'boolean' },
+    'defense-mode': { type: 'string', default: 'palace' },
     'no-pvs': { type: 'boolean' },
     'no-null-move': { type: 'boolean' },
     'no-lmr': { type: 'boolean' },
     'no-defense-extension': { type: 'boolean' },
   },
 })
+const defenseMode = values['defense-mode']
+if (defenseMode !== 'classic' && defenseMode !== 'checks' && defenseMode !== 'palace')
+  throw new Error('Unknown defense mode')
 const features = {
+  strategy: !values['no-strategy'],
+  defenseMode,
   pvs: !values['no-pvs'],
   nullMove: !values['no-null-move'],
   lmr: !values['no-lmr'],
   defenseExtension: !values['no-defense-extension'],
-}
+} as const
 const depth = Number(positionals[0] ?? 4)
 const runs = Number(positionals[1] ?? 3)
 if (!Number.isSafeInteger(runs) || runs < 1 || runs % 2 === 0)

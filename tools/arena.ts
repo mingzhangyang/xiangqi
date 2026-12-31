@@ -4,22 +4,23 @@ import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { search, initial, iccs, type Move } from '../engine/index.ts'
 import { create, defaults, makeMove, turn } from '../src/game.ts'
-import { openings, matchOpenings } from './positions.ts'
+import { openings, matchOpenings, validationOpenings } from './positions.ts'
 import { pairedScore } from './pairs.ts'
 
 const [reference, time = '60', limit = '240', suite = 'classic', jobs = '1'] = process.argv.slice(2)
-const book = suite === 'extended' ? matchOpenings : openings
+const book =
+  suite === 'validation' ? validationOpenings : suite === 'extended' ? matchOpenings : openings
 const workers = Number(jobs)
 const timeMs = Number(time),
   maxPlies = Number(limit)
 if (
   !reference ||
-  !['classic', 'extended'].includes(suite) ||
+  !['classic', 'extended', 'validation'].includes(suite) ||
   workers > book.length ||
   ![timeMs, maxPlies, workers].every((n) => Number.isSafeInteger(n) && n > 0)
 )
   throw new Error(
-    'Usage: node tools/arena.ts <reference-module> [ms-per-move] [max-plies-after-opening] [classic|extended] [workers]',
+    'Usage: node tools/arena.ts <reference-module> [ms-per-move] [max-plies-after-opening] [classic|extended|validation] [workers]',
   )
 const totals = { win: 0, draw: 0, loss: 0, unfinished: 0 }
 type GameRecord = ReturnType<typeof playGame>

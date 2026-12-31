@@ -3,42 +3,63 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { create, defaults, makeMove } from '../src/game.ts'
 import { pairedScore } from '../tools/pairs.ts'
-import { line, matchOpenings } from '../tools/positions.ts'
+import { line, matchOpenings, validationOpenings } from '../tools/positions.ts'
 
-test('all recorded games replay to the reported result, including continuations', () => {
-  const report = JSON.parse(
-    readFileSync(new URL('../benchmarks/arena-4198c43.json', import.meta.url), 'utf8'),
-  )
-  const extension = JSON.parse(
-    readFileSync(new URL('../benchmarks/continuations.json', import.meta.url), 'utf8'),
-  )
-  assert.equal(report.games.length, 2 * matchOpenings.length)
-  assert.deepEqual(pairedScore(report.games), report.paired)
-  assert.equal(extension.continued.length, report.totals.unfinished)
-  const totals = { win: 0, loss: 0, draw: 0, unfinished: 0 }
-  for (const g of report.games) {
-    const opening = matchOpenings.find((o) => o.name === g.opening)!
-    const prefix = line(g.moves).history
-    assert.deepEqual(prefix.slice(0, opening.history.length), opening.history)
-    assert.equal(prefix.length - opening.history.length, g.candidateMoves + g.referenceMoves)
-    const extra = extension.continued.find(
-      (r: typeof g) => r.opening === g.opening && r.color === g.color,
+for (const [file, book, continuations] of [
+  ['arena-4198c43', matchOpenings, true],
+  ['arena-739e932', matchOpenings, false],
+  ['phase3-validation', validationOpenings, false],
+] as const) {
+  test(file + ' games replay to the reported results, including continuations', () => {
+    const report = JSON.parse(
+      readFileSync(new URL('../benchmarks/' + file + '.json', import.meta.url), 'utf8'),
     )
-    assert.equal(!!extra, g.result === 'unfinished')
-    if (extra) assert.equal(g.candidateMoves + g.referenceMoves, report.maxPlies)
-    let state = create({ ...defaults, mode: 'local', minutes: 0 })
-    for (const move of extra ? line(g.moves + ' ' + extra.extra).history : prefix) {
-      const next = makeMove(state, move)
-      assert.notEqual(next, state)
-      state = next
+    const extension = continuations
+      ? JSON.parse(readFileSync(new URL('../benchmarks/continuations.json', import.meta.url), 'utf8'))
+      : { ...report, continued: [] }
+    assert.equal(report.games.length, 2 * book.length)
+    assert.deepEqual(pairedScore(report.games), report.paired)
+    assert.equal(extension.continued.length, report.totals.unfinished)
+    const totals = { win: 0, loss: 0, draw: 0, unfinished: 0 }
+    for (const g of report.games) {
+      const opening = book.find((o) => o.name === g.opening)!
+      const prefix = line(g.moves).history
+      assert.deepEqual(prefix.slice(0, opening.history.length), opening.history)
+      assert.equal(prefix.length - opening.history.length, g.candidateMoves + g.referenceMoves)
+      const extra = extension.continued.find(
+        (r: typeof g) => r.opening === g.opening && r.color === g.color,
+      )
+      assert.equal(!!extra, g.result === 'unfinished')
+      if (extra) assert.equal(g.candidateMoves + g.referenceMoves, report.maxPlies)
+      let state = create({ ...defaults, mode: 'local', minutes: 0 })
+      for (const move of extra ? line(g.moves + ' ' + extra.extra).history : prefix) {
+        const next = makeMove(state, move)
+        assert.notEqual(next, state)
+        state = next
+      }
+      assert.ok(state.result)
+      assert.equal(state.result.reason, (extra ?? g).reason)
+      const outcome =
+        state.result.winner === 0 ? 'draw' : state.result.winner === g.color ? 'win' : 'loss'
+      assert.equal(outcome, (extra ?? g).result)
+      g.result = outcome
+      totals[outcome]++
     }
-    assert.ok(state.result)
-    assert.equal(state.result.reason, (extra ?? g).reason)
-    const outcome = state.result.winner === 0 ? 'draw' : state.result.winner === g.color ? 'win' : 'loss'
-    assert.equal(outcome, (extra ?? g).result)
-    g.result = outcome
-    totals[outcome]++
+    assert.deepEqual(totals, extension.totals)
+    assert.deepEqual(pairedScore(report.games), extension.paired)
+  })
+}
+
+test('validation starts from distinct positions even under file reflection', () => {
+  const seen = new Set<string>()
+  const remember = (b: number[]) => {
+    seen.add(b.join())
+    seen.add(b.map((_, i) => b[i + 8 - 2 * (i % 9)]).join())
   }
-  assert.deepEqual(totals, extension.totals)
-  assert.deepEqual(pairedScore(report.games), extension.paired)
+  for (const { board } of matchOpenings) remember(board)
+  assert.equal(validationOpenings.length, 24)
+  for (const { board } of validationOpenings) {
+    assert.ok(!seen.has(board.join()))
+    remember(board)
+  }
 })

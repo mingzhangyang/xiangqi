@@ -28,7 +28,24 @@ if (result.move) console.log(iccs(result.move), result.score, result.depth)
 - `nodes` 统计全部迭代中的递归访问，含未完成层和静态搜索，不计根。另报静态搜索节点 `qNodes`、深度足够的置换表命中 `ttHits`、走子后发生的 β 截断 `cutoffs`、耗时 `elapsedMs` 和每秒节点 `nps`。
 - `search(board, side, level, previous, budget)` 保留应用棋力档位与毫秒预算，0 和 1 档含随机扰动，2 档用于实战测试，3 档用于提示。`previous` 为当前局面之前的棋盘 `join()` 字符串数组，根节点对重复局面扣 85 分。网页传最近十个。正式判和由棋局层处理。
 
-## 第二阶段搜索
+## 第三阶段局面评估
+
+`explainEvaluation(board, side)` 返回当前棋盘的静态分解。命令行的 `staticEvaluation` 也显示这些字段。正数有利于指定一方。作为分值参考，兵的基础子力分为 70。搜索后选出的首着及其分数分别见 `bestmove` 和 `score`。
+
+| 字段 | 计分依据 |
+| --- | --- |
+| `base` | 子力、位置表、蹩马腿、过河连兵和随剩余子数变化的马炮价值 |
+| `safety` | 将帅离开底线和中路的风险，中路士象掩护，深入敌宫附近的马兵，以及车炮照将、牵制和空头炮 |
+| `coordination` | 车、炮沿有效线路保护己方车、马、炮 |
+| `threats` | 车、炮对敌方其他棋子的直接攻击，按目标子力区分 |
+| `mobility` | 车沿横线和纵线直达的空格数，每格 2 分 |
+| `total` | 以上五项之和，与 `evaluate(board, side)` 一致 |
+
+静态攻防按线路和炮架计算。受牵制的子有时无法实际回吃，是否能兑现威胁由搜索判断。用 `evaluate(board, side, false)` 仅计算基础项。在 `analyze` 中使用 `{ strategy: false, defenseMode: 'classic' }` 可对照上一版 `739e932`。
+
+搜索时缓存全盘 10 条横线和 9 条纵线的分数，每步重新计算起止格涉及的 3 或 4 条线，并更新受影响的子力、马腿、连兵和九宫相关分值。撤销走子时从栈中恢复。对外的静态分解独立从每个车、炮沿四个方向扫描，可用于核对增量计算。
+
+## 搜索与防守延伸
 
 `analyze`、网页高级档和提示默认启用下列三项。初级和中级保留带随机扰动的原有搜索方式。可向 `analyze` 传入 `{ depth: 5, pvs: false, nullMove: false, lmr: false }` 关闭三项，保留增量评估和防守延伸，作为同版本对照。
 
@@ -40,14 +57,17 @@ if (result.move) console.log(iccs(result.move), result.score, result.depth)
 
 空步和降深仅在剩余至少 3 层的零窗口节点使用。被将军或窗口处于杀棋分区间时均跳过。两者有可能遗漏战术，复盘可同时关闭 `nullMove` 和 `lmr` 做对照。
 
-本轮调参将 `nullMargin` 从 0 提至 70，`lmrMargin` 从 70 提至 105。两者接受非负整数。默认开启的 `defenseExtension` 在常规搜索最后一层检查防守。如果只剩一种走法，或将帅没有合法走法且满足下列任一条件，搜索多看对方一手。
+空步剪枝和后期着法降深的余量分别为 `nullMargin` 和 `lmrMargin`，均接受非负整数。复现第二阶段提交 `4198c43` 的设置可传 `{ strategy: false, nullMargin: 0, lmrMargin: 70, defenseExtension: false }`。
 
-- 全部合法走法不超过 12 种。
-- 将帅已离开己方底线。
+常规搜索最后一层会检查是否需要多看对方一手。用 `defenseMode` 选择触发条件。
 
-每条变化最多延伸一次，额外节点不读写常规置换表，仍受时间和节点预算限制。`defenseExtensions` 统计触发次数。初、中级档默认关闭。用 `{ nullMargin: 0, lmrMargin: 70, defenseExtension: false }` 可复现第二阶段的设置。
+| 模式 | 延伸条件 |
+| --- | --- |
+| `classic` | 只剩一种合法走法，或将帅无法走动且满足「全局合法走法不超过 12 种」和「将帅已离开己方底线」中的至少一项 |
+| `checks` | 保留上述条件，另在被将军且恰有两种合法应将时延伸 |
+| `palace`（默认） | 保留上述条件，另在将帅离开己方底线且全局合法走法不超过 12 种时延伸，即使将帅能动也适用 |
 
-搜索时只更新起止格、受影响的马腿与连兵、子数和马炮数量差。撤销走子恢复原分。导出的 `evaluate` 保留完整棋盘计算，供外部调用和增量一致性测试。
+每条变化最多延伸一次，额外节点不读写常规置换表，仍受时间和节点预算限制。`defenseExtensions` 统计触发次数。`defenseExtension: false` 关闭全部防守延伸，初、中级档默认关闭。详见[第三阶段实测与漏防实例](../benchmarks/phase3.md)。
 
 ## 模块边界
 
@@ -56,6 +76,7 @@ if (result.move) console.log(iccs(result.move), result.score, result.depth)
 | rules.ts | 预计算射线、马腿、象眼和九宫走法，生成合法着法、检查将军和困毙、中文记谱 |
 | search.ts | 迭代加深、Negamax 与 Alpha-Beta、最多 4 层静态延伸、原地走子与撤销、置换表、杀手着法和历史排序 |
 | evaluation.ts | 位置分表、蹩马腿、过河连兵和随剩余子数变化的马炮价值 |
+| strategy.ts | 九宫安全、车炮攻防线路、子力协同与车的活动范围 |
 | opening.ts | 网页的首回合候选着法 |
 | solver.ts | 限步强制取胜与防守反驳，供残局和战术验算使用 |
 | fen.ts | 解析 FEN 和输出 ICCS 坐标 |

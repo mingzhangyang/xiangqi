@@ -8,7 +8,7 @@ import {
   type Board,
   type Limits,
 } from '../engine/index.ts'
-import { records, replay, type Archive } from './corpus.ts'
+import { records, replay } from './corpus.ts'
 import { puzzles } from '../src/puzzles.ts'
 
 const rotate = (b: Board) =>
@@ -43,12 +43,19 @@ export function tactics(features: SearchFeatures = {}) {
 
 type SearchFeatures = Pick<
   Limits,
-  'pvs' | 'nullMove' | 'lmr' | 'defenseExtension' | 'nullMargin' | 'lmrMargin'
+  | 'strategy'
+  | 'defenseMode'
+  | 'pvs'
+  | 'nullMove'
+  | 'lmr'
+  | 'defenseExtension'
+  | 'nullMargin'
+  | 'lmrMargin'
 >
 
 // Historical positions with both losing and surviving defenses. Game numbers
 // start at one and ply counts the moves already played, including the opening.
-const defenses: [Archive, number, number][] = [
+const defenses = [
   ['7688e76', 2, 67],
   ['7688e76', 2, 71],
   ['7688e76', 3, 58],
@@ -61,7 +68,7 @@ const defenses: [Archive, number, number][] = [
   ['d9172c5', 7, 51],
   ['d9172c5', 7, 53],
   ['d9172c5', 8, 36],
-]
+] as const
 
 export function defensiveTactics(features: SearchFeatures = {}) {
   const history = { '7688e76': records('7688e76'), d9172c5: records('d9172c5') }

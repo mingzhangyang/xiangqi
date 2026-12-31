@@ -7,6 +7,8 @@ export type Limits = {
   maxNodes?: number
   tableSize?: number
   previous?: readonly string[]
+  strategy?: boolean
+  defenseMode?: 'classic' | 'checks' | 'palace'
   pvs?: boolean
   nullMove?: boolean
   lmr?: boolean
@@ -82,8 +84,10 @@ function run(board: Board, side: number, limits: Limits, level: number): Analysi
     nullMargin = price[P],
     lmrMargin = price[P] * 1.5,
     defenseExtension = level >= 2,
+    defenseMode = 'palace',
   } = limits
   if (
+    !['classic', 'checks', 'palace'].includes(defenseMode) ||
     !Number.isInteger(maxDepth) ||
     maxDepth < 1 ||
     maxDepth > 64 ||
@@ -106,7 +110,7 @@ function run(board: Board, side: number, limits: Limits, level: number): Analysi
   const killers: Move[] = []
   const history = [new Int32Array(8100), new Int32Array(8100)]
   // Abort can unwind any ply. Only the private board is modified.
-  const position = new SearchPosition(board)
+  const position = new SearchPosition(board, limits.strategy)
   const b = position.board
   let nodes = 0,
     qNodes = 0,
@@ -222,7 +226,10 @@ function run(board: Board, side: number, limits: Limits, level: number): Analysi
       const king = b.indexOf(s * K)
       const exposed = s > 0 ? king < 81 : king >= 9
       extend =
-        list.length === 1 || ((list.length <= 12 || exposed) && !list.some((m) => m.from === king))
+        list.length === 1 ||
+        (defenseMode !== 'classic' && list.length === 2 && checked(b, s)) ||
+        (defenseMode === 'palace' && exposed && list.length <= 12) ||
+        ((list.length <= 12 || exposed) && !list.some((m) => m.from === king))
     }
     if (extend) stats.defenseExtensions++
     let best = list[0]

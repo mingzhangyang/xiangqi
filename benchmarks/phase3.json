@@ -1,0 +1,844 @@
+{
+  "baseline": "739e932",
+  "benchmark": {
+    "pruning": {
+      "node": "v24.22.3",
+      "depth": 5,
+      "features": {
+        "pvs": true,
+        "nullMove": true,
+        "lmr": true,
+        "defenseExtension": true
+      },
+      "runs": 3,
+      "timesMs": [
+        1818.79749,
+        1690.3555149999997,
+        1950.7872079999997
+      ],
+      "nodes": 583224,
+      "elapsedMs": 1818.79749,
+      "nps": 320665,
+      "results": [
+        {
+          "name": "初始局面",
+          "side": 1,
+          "move": "b2b9",
+          "score": 29,
+          "depth": 5,
+          "nodes": 104633,
+          "qNodes": 93401,
+          "ttHits": 1928,
+          "cutoffs": 16008,
+          "pvsProbes": 684,
+          "pvsResearches": 8,
+          "nullProbes": 41,
+          "nullCutoffs": 4,
+          "reductions": 195,
+          "reductionResearches": 0,
+          "defenseExtensions": 47,
+          "elapsedMs": 179.75413000000003,
+          "nps": 582090,
+          "stopped": false
+        },
+        {
+          "name": "中炮对屏风马",
+          "side": 1,
+          "move": "b2c2",
+          "score": 32,
+          "depth": 5,
+          "nodes": 195647,
+          "qNodes": 178647,
+          "ttHits": 6686,
+          "cutoffs": 46514,
+          "pvsProbes": 1371,
+          "pvsResearches": 40,
+          "nullProbes": 0,
+          "nullCutoffs": 0,
+          "reductions": 298,
+          "reductionResearches": 0,
+          "defenseExtensions": 45,
+          "elapsedMs": 703.1000019999999,
+          "nps": 278263,
+          "stopped": false
+        },
+        {
+          "name": "仙人指路",
+          "side": -1,
+          "move": "h9g7",
+          "score": 21,
+          "depth": 5,
+          "nodes": 90058,
+          "qNodes": 79323,
+          "ttHits": 3848,
+          "cutoffs": 19013,
+          "pvsProbes": 942,
+          "pvsResearches": 20,
+          "nullProbes": 1,
+          "nullCutoffs": 1,
+          "reductions": 652,
+          "reductionResearches": 0,
+          "defenseExtensions": 267,
+          "elapsedMs": 285.5952900000002,
+          "nps": 315334,
+          "stopped": false
+        },
+        {
+          "name": "飞相局",
+          "side": 1,
+          "move": "b2b9",
+          "score": -41,
+          "depth": 5,
+          "nodes": 16072,
+          "qNodes": 13698,
+          "ttHits": 479,
+          "cutoffs": 2659,
+          "pvsProbes": 365,
+          "pvsResearches": 2,
+          "nullProbes": 35,
+          "nullCutoffs": 7,
+          "reductions": 198,
+          "reductionResearches": 0,
+          "defenseExtensions": 36,
+          "elapsedMs": 47.580565000000206,
+          "nps": 337785,
+          "stopped": false
+        },
+        {
+          "name": "顺炮",
+          "side": -1,
+          "move": "d8d3",
+          "score": 2,
+          "depth": 5,
+          "nodes": 176814,
+          "qNodes": 163260,
+          "ttHits": 4219,
+          "cutoffs": 38345,
+          "pvsProbes": 1290,
+          "pvsResearches": 28,
+          "nullProbes": 0,
+          "nullCutoffs": 0,
+          "reductions": 558,
+          "reductionResearches": 0,
+          "defenseExtensions": 314,
+          "elapsedMs": 602.7675029999996,
+          "nps": 293337,
+          "stopped": false
+        }
+      ],
+      "passed": 18,
+      "total": 18,
+      "defended": 24,
+      "defenseTotal": 24
+    },
+    "candidate": {
+      "node": "v24.22.3",
+      "depth": 5,
+      "features": {
+        "strategy": true,
+        "defenseMode": "palace",
+        "pvs": true,
+        "nullMove": true,
+        "lmr": true,
+        "defenseExtension": true
+      },
+      "runs": 3,
+      "timesMs": [
+        1869.3704110000008,
+        1832.68448,
+        2224.1220250000006
+      ],
+      "nodes": 553860,
+      "elapsedMs": 1869.3704110000008,
+      "nps": 296282,
+      "results": [
+        {
+          "name": "初始局面",
+          "side": 1,
+          "move": "b2c2",
+          "score": 30,
+          "depth": 5,
+          "nodes": 106795,
+          "qNodes": 95430,
+          "ttHits": 1806,
+          "cutoffs": 17631,
+          "pvsProbes": 754,
+          "pvsResearches": 10,
+          "nullProbes": 0,
+          "nullCutoffs": 0,
+          "reductions": 158,
+          "reductionResearches": 0,
+          "defenseExtensions": 67,
+          "elapsedMs": 323.2934729999997,
+          "nps": 330335,
+          "stopped": false
+        },
+        {
+          "name": "中炮对屏风马",
+          "side": 1,
+          "move": "b2c2",
+          "score": 57,
+          "depth": 5,
+          "nodes": 166767,
+          "qNodes": 151638,
+          "ttHits": 4975,
+          "cutoffs": 42023,
+          "pvsProbes": 1024,
+          "pvsResearches": 29,
+          "nullProbes": 1,
+          "nullCutoffs": 1,
+          "reductions": 307,
+          "reductionResearches": 0,
+          "defenseExtensions": 91,
+          "elapsedMs": 636.7669940000001,
+          "nps": 261896,
+          "stopped": false
+        },
+        {
+          "name": "仙人指路",
+          "side": -1,
+          "move": "h9g7",
+          "score": 11,
+          "depth": 5,
+          "nodes": 92108,
+          "qNodes": 81548,
+          "ttHits": 3113,
+          "cutoffs": 19671,
+          "pvsProbes": 608,
+          "pvsResearches": 16,
+          "nullProbes": 0,
+          "nullCutoffs": 0,
+          "reductions": 504,
+          "reductionResearches": 0,
+          "defenseExtensions": 383,
+          "elapsedMs": 279.62607000000025,
+          "nps": 329397,
+          "stopped": false
+        },
+        {
+          "name": "飞相局",
+          "side": 1,
+          "move": "b2b9",
+          "score": -55,
+          "depth": 5,
+          "nodes": 15682,
+          "qNodes": 13503,
+          "ttHits": 406,
+          "cutoffs": 2709,
+          "pvsProbes": 365,
+          "pvsResearches": 2,
+          "nullProbes": 35,
+          "nullCutoffs": 14,
+          "reductions": 198,
+          "reductionResearches": 0,
+          "defenseExtensions": 32,
+          "elapsedMs": 50.440214000000196,
+          "nps": 310903,
+          "stopped": false
+        },
+        {
+          "name": "顺炮",
+          "side": -1,
+          "move": "d8d3",
+          "score": 20,
+          "depth": 5,
+          "nodes": 172508,
+          "qNodes": 159267,
+          "ttHits": 4065,
+          "cutoffs": 36916,
+          "pvsProbes": 1099,
+          "pvsResearches": 15,
+          "nullProbes": 1,
+          "nullCutoffs": 1,
+          "reductions": 480,
+          "reductionResearches": 0,
+          "defenseExtensions": 338,
+          "elapsedMs": 579.2436600000005,
+          "nps": 297816,
+          "stopped": false
+        }
+      ],
+      "passed": 18,
+      "total": 18,
+      "defended": 24,
+      "defenseTotal": 24
+    }
+  },
+  "checks": [
+    {
+      "source": "arena-4198c43.json",
+      "depth": 3,
+      "tested": 205,
+      "forced": 67,
+      "counts": {
+        "phase2": 11,
+        "pruning": 2,
+        "strategyOnly": 3,
+        "extensionOnly": 0,
+        "firstTrial": 0,
+        "candidate": 0
+      },
+      "misses": [
+        {
+          "game": 6,
+          "ply": 59,
+          "refuted": {
+            "phase2": [
+              "e9f9",
+              "d8d9"
+            ]
+          }
+        },
+        {
+          "game": 8,
+          "ply": 134,
+          "refuted": {
+            "phase2": [
+              "d2e1",
+              "i2i0"
+            ]
+          }
+        },
+        {
+          "game": 12,
+          "ply": 83,
+          "refuted": {
+            "phase2": [
+              "g0f0",
+              "d4e6"
+            ]
+          }
+        },
+        {
+          "game": 15,
+          "ply": 96,
+          "refuted": {
+            "phase2": [
+              "a6b6",
+              "h5h0"
+            ]
+          }
+        },
+        {
+          "game": 20,
+          "ply": 122,
+          "refuted": {
+            "phase2": [
+              "e1d1",
+              "e4d2"
+            ]
+          }
+        },
+        {
+          "game": 20,
+          "ply": 118,
+          "refuted": {
+            "strategyOnly": [
+              "f0e1",
+              "e4f2"
+            ]
+          }
+        },
+        {
+          "game": 27,
+          "ply": 128,
+          "refuted": {
+            "phase2": [
+              "e0e1",
+              "d3d1"
+            ],
+            "pruning": [
+              "e0e1",
+              "d3d1"
+            ],
+            "strategyOnly": [
+              "e0e1",
+              "d3d1"
+            ]
+          }
+        },
+        {
+          "game": 33,
+          "ply": 85,
+          "refuted": {
+            "phase2": [
+              "e4f4",
+              "h8e8"
+            ]
+          }
+        },
+        {
+          "game": 35,
+          "ply": 93,
+          "refuted": {
+            "phase2": [
+              "c3b5",
+              "f6g8"
+            ]
+          }
+        },
+        {
+          "game": 37,
+          "ply": 65,
+          "refuted": {
+            "phase2": [
+              "e7g5",
+              "e5g6"
+            ]
+          }
+        },
+        {
+          "game": 42,
+          "ply": 60,
+          "refuted": {
+            "phase2": [
+              "e5f5",
+              "d2d0"
+            ]
+          }
+        },
+        {
+          "game": 45,
+          "ply": 132,
+          "refuted": {
+            "phase2": [
+              "e1e0",
+              "f2f1"
+            ],
+            "pruning": [
+              "e6f6",
+              "f2f1"
+            ],
+            "strategyOnly": [
+              "e6f6",
+              "f2f1"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "source": "arena-739e932.json",
+      "depth": 3,
+      "tested": 216,
+      "forced": 72,
+      "counts": {
+        "phase2": 10,
+        "pruning": 1,
+        "strategyOnly": 2,
+        "extensionOnly": 0,
+        "firstTrial": 2,
+        "candidate": 0
+      },
+      "misses": [
+        {
+          "game": 4,
+          "ply": 115,
+          "refuted": {
+            "phase2": [
+              "d9e8",
+              "c7b9"
+            ]
+          }
+        },
+        {
+          "game": 16,
+          "ply": 217,
+          "refuted": {
+            "phase2": [
+              "h4f3",
+              "e1f2"
+            ]
+          }
+        },
+        {
+          "game": 19,
+          "ply": 54,
+          "refuted": {
+            "phase2": [
+              "e0e1",
+              "d2d4"
+            ]
+          }
+        },
+        {
+          "game": 21,
+          "ply": 109,
+          "refuted": {
+            "phase2": [
+              "a7c5",
+              "f7h8"
+            ]
+          }
+        },
+        {
+          "game": 21,
+          "ply": 107,
+          "refuted": {
+            "phase2": [
+              "a7c5",
+              "f7h8"
+            ],
+            "pruning": [
+              "f3g3",
+              "i9i6"
+            ],
+            "strategyOnly": [
+              "f3g3",
+              "i9i6"
+            ],
+            "firstTrial": [
+              "f3g3",
+              "i9i6"
+            ]
+          }
+        },
+        {
+          "game": 24,
+          "ply": 159,
+          "refuted": {
+            "phase2": [
+              "g2h4",
+              "e5e6"
+            ]
+          }
+        },
+        {
+          "game": 28,
+          "ply": 163,
+          "refuted": {
+            "strategyOnly": [
+              "h1e1",
+              "d2e1"
+            ],
+            "firstTrial": [
+              "h1e1",
+              "d2e1"
+            ]
+          }
+        },
+        {
+          "game": 38,
+          "ply": 89,
+          "refuted": {
+            "phase2": [
+              "g9i7",
+              "d4d9"
+            ]
+          }
+        },
+        {
+          "game": 46,
+          "ply": 124,
+          "refuted": {
+            "phase2": [
+              "e1d0",
+              "f6f2"
+            ]
+          }
+        },
+        {
+          "game": 48,
+          "ply": 77,
+          "refuted": {
+            "phase2": [
+              "c3c6",
+              "e9e8"
+            ]
+          }
+        },
+        {
+          "game": 48,
+          "ply": 75,
+          "refuted": {
+            "phase2": [
+              "c3c6",
+              "g8e8"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "source": "phase3-validation.json",
+      "depth": 3,
+      "tested": 211,
+      "forced": 69,
+      "counts": {
+        "phase2": 18,
+        "pruning": 4,
+        "strategyOnly": 4,
+        "extensionOnly": 3,
+        "firstTrial": 3,
+        "candidate": 2
+      },
+      "misses": [
+        {
+          "game": 3,
+          "ply": 71,
+          "refuted": {
+            "phase2": [
+              "e7g5",
+              "e8e7"
+            ]
+          }
+        },
+        {
+          "game": 3,
+          "ply": 67,
+          "refuted": {
+            "phase2": [
+              "e7g5",
+              "e8e4"
+            ],
+            "strategyOnly": [
+              "f8f9",
+              "e8f8"
+            ],
+            "firstTrial": [
+              "f8f9",
+              "e8f8"
+            ],
+            "candidate": [
+              "f8f9",
+              "e8f8"
+            ]
+          }
+        },
+        {
+          "game": 3,
+          "ply": 61,
+          "refuted": {
+            "phase2": [
+              "f1g1",
+              "e8e6"
+            ]
+          }
+        },
+        {
+          "game": 6,
+          "ply": 66,
+          "refuted": {
+            "phase2": [
+              "f0e1",
+              "a1a0"
+            ]
+          }
+        },
+        {
+          "game": 7,
+          "ply": 32,
+          "refuted": {
+            "phase2": [
+              "a0a2",
+              "d6d1"
+            ],
+            "pruning": [
+              "a0a2",
+              "d6d1"
+            ],
+            "strategyOnly": [
+              "a0a2",
+              "d6d1"
+            ],
+            "extensionOnly": [
+              "a0a2",
+              "d6d1"
+            ],
+            "firstTrial": [
+              "a0a2",
+              "d6d1"
+            ],
+            "candidate": [
+              "a0a2",
+              "d6d1"
+            ]
+          }
+        },
+        {
+          "game": 16,
+          "ply": 69,
+          "refuted": {
+            "phase2": [
+              "d5e5",
+              "g9g8"
+            ]
+          }
+        },
+        {
+          "game": 16,
+          "ply": 67,
+          "refuted": {
+            "phase2": [
+              "d5e5",
+              "c3c8"
+            ]
+          }
+        },
+        {
+          "game": 22,
+          "ply": 245,
+          "refuted": {
+            "phase2": [
+              "b0b6",
+              "e5c6"
+            ],
+            "pruning": [
+              "b0b6",
+              "e5c6"
+            ],
+            "extensionOnly": [
+              "b0b6",
+              "e5c6"
+            ]
+          }
+        },
+        {
+          "game": 22,
+          "ply": 241,
+          "refuted": {
+            "phase2": [
+              "b0b6",
+              "e5c6"
+            ],
+            "pruning": [
+              "b0b6",
+              "e5c6"
+            ],
+            "extensionOnly": [
+              "b0b6",
+              "e5c6"
+            ]
+          }
+        },
+        {
+          "game": 26,
+          "ply": 126,
+          "refuted": {
+            "phase2": [
+              "d0d1",
+              "e1d3"
+            ]
+          }
+        },
+        {
+          "game": 27,
+          "ply": 232,
+          "refuted": {
+            "strategyOnly": [
+              "d1e1",
+              "d2f3"
+            ],
+            "firstTrial": [
+              "d1e1",
+              "d2f3"
+            ]
+          }
+        },
+        {
+          "game": 28,
+          "ply": 95,
+          "refuted": {
+            "phase2": [
+              "f9e9",
+              "e6g7"
+            ]
+          }
+        },
+        {
+          "game": 28,
+          "ply": 89,
+          "refuted": {
+            "phase2": [
+              "e6e5",
+              "d8f7"
+            ]
+          }
+        },
+        {
+          "game": 36,
+          "ply": 87,
+          "refuted": {
+            "phase2": [
+              "d3d6",
+              "d4c6"
+            ],
+            "pruning": [
+              "d3d6",
+              "d4c6"
+            ],
+            "strategyOnly": [
+              "d3d6",
+              "d4c6"
+            ]
+          }
+        },
+        {
+          "game": 41,
+          "ply": 171,
+          "refuted": {
+            "phase2": [
+              "e7f7",
+              "f5d6"
+            ]
+          }
+        },
+        {
+          "game": 44,
+          "ply": 131,
+          "refuted": {
+            "phase2": [
+              "d3a3",
+              "a8f8"
+            ]
+          }
+        },
+        {
+          "game": 45,
+          "ply": 53,
+          "refuted": {
+            "phase2": [
+              "b9b6",
+              "f8f9"
+            ]
+          }
+        },
+        {
+          "game": 47,
+          "ply": 72,
+          "refuted": {
+            "phase2": [
+              "e2g4",
+              "e7g9"
+            ]
+          }
+        },
+        {
+          "game": 48,
+          "ply": 62,
+          "refuted": {
+            "phase2": [
+              "i6d6",
+              "d5e3"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "source": "phase3-validation.json",
+      "depth": 4,
+      "tested": 211,
+      "forced": 69,
+      "counts": {
+        "phase2": 0,
+        "pruning": 0,
+        "strategyOnly": 0,
+        "extensionOnly": 0,
+        "firstTrial": 0,
+        "candidate": 0
+      },
+      "misses": []
+    }
+  ]
+}
