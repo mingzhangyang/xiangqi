@@ -1,4 +1,4 @@
-import { loadProfile } from './profile.ts'
+import { readProfile } from './profile.ts'
 import { parseArgs } from 'node:util'
 import { analyze, iccs } from '../engine/index.ts'
 import { positions } from './positions.ts'
@@ -22,7 +22,7 @@ const { values, positionals } = parseArgs({
 const defenseMode = values['defense-mode']
 if (defenseMode !== 'classic' && defenseMode !== 'checks' && defenseMode !== 'palace')
   throw new Error('Unknown defense mode')
-const evaluator = loadProfile(values.weights)
+const { evaluator, candidateNetwork } = readProfile(values.weights)
 const features = {
   mateGuard: !values['no-mate-guard'],
   see: !values['no-see'],
@@ -34,6 +34,7 @@ const features = {
   lmr: !values['no-lmr'],
   defenseExtension: !values['no-defense-extension'],
 } as const
+if (candidateNetwork && !features.strategy) throw new Error('NNUE requires strategy evaluation')
 const depth = Number(positionals[0] ?? 4)
 const runs = Number(positionals[1] ?? 3)
 if (!Number.isSafeInteger(runs) || runs < 1 || runs % 2 === 0)
@@ -62,6 +63,7 @@ console.log(
       depth,
       features,
       candidateWeights: evaluator?.weights,
+      candidateNetwork,
       runs,
       timesMs: samples.map((s) => s.elapsedMs),
       ...median,

@@ -1,6 +1,7 @@
 import { type Board, type Move, H, R, C, P, x, y } from './rules.ts'
 import { LineEvaluation, positionalTerms, lineTables } from './strategy.ts'
 import { boardHash, changeHash } from './table.ts'
+import { neuralScore, type Network } from './nnue.ts'
 import { phase5Weights, type Weights } from './weights.ts'
 
 export const price = [0, 10000, 115, 120, 310, 645, 330, 70]
@@ -33,7 +34,7 @@ function squareTables(w: Weights) {
 }
 
 // Compile once per profile. Never mutate a shared global during a search.
-export function compileEvaluation(weights: Weights) {
+export function compileEvaluation(weights: Weights, network?: Network) {
   const w = Object.freeze({ ...weights })
   for (const k of Object.keys(phase5Weights) as (keyof Weights)[]) {
     if (
@@ -43,7 +44,7 @@ export function compileEvaluation(weights: Weights) {
     )
       throw new RangeError('Invalid evaluation weight: ' + k)
   }
-  return { weights: w, tables: squareTables(w), lines: lineTables(w) }
+  return { weights: w, tables: squareTables(w), lines: lineTables(w), network }
 }
 export type Evaluator = ReturnType<typeof compileEvaluation>
 export const standard = compileEvaluation(phase5Weights)
@@ -97,13 +98,15 @@ export function explainEvaluation(board: Board, side: number, evaluator = standa
     coordination = side * terms.coordination || 0
   const threats = side * terms.threats || 0,
     mobility = side * terms.mobility || 0
+  const neural = evaluator.network ? neuralScore(board, side, evaluator.network) : 0
   return {
     base,
     safety,
     coordination,
     threats,
     mobility,
-    total: base + safety + coordination + threats + mobility,
+    neural,
+    total: base + safety + coordination + threats + mobility + neural,
   }
 }
 
@@ -157,11 +160,15 @@ export class SearchPosition {
   private saved: number[] = []
 
   private readonly strategy?: LineEvaluation
+  private readonly neural?: ReturnType<Network['createAccumulator']>
 
   private readonly evaluator: Evaluator
   constructor(board: Board, strategy = true, evaluator = standard) {
     this.evaluator = evaluator
-    if (strategy) this.strategy = new LineEvaluation(board, evaluator.lines)
+    if (strategy) {
+      this.strategy = new LineEvaluation(board, evaluator.lines)
+      this.neural = evaluator.network?.createAccumulator(board)
+    }
     this.board = board.slice()
     this.hash = boardHash(board)
     for (const piece of board) if (piece) this.material(piece, 1)
@@ -175,7 +182,8 @@ export class SearchPosition {
   }
 
   score(side: number) {
-    return side * (this.base + phaseBonus(this.balance, this.pieces) + (this.strategy?.score ?? 0)) || 0
+    const classic = this.base + phaseBonus(this.balance, this.pieces) + (this.strategy?.score ?? 0)
+    return side * classic + (this.neural?.score(side) ?? 0) || 0
   }
 
   get pieceCount() {
@@ -208,6 +216,7 @@ export class SearchPosition {
     b[to] = piece
     this.base += contribution(b, to, piece, this.evaluator)
     this.strategy?.update(b, move, captured)
+    this.neural?.make(move, piece, captured)
     return captured
   }
 
@@ -215,6 +224,7 @@ export class SearchPosition {
     const { from, to } = move
     this.hash = changeHash(this.hash, this.board[to], from, to, captured)
     this.strategy?.undo(move)
+    this.neural?.undo()
     this.board[from] = this.board[to]
     this.board[to] = captured
     if (captured) this.material(captured, 1)

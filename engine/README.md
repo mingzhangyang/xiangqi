@@ -131,6 +131,7 @@ node engine/cli.ts 1 '4k4/9/9/9/9/9/P8/9/9/3K5 w'
 | solver.ts | 限步强制取胜与防守反驳，供残局和战术验算使用 |
 | fen.ts | 解析和输出 FEN，输出 ICCS 坐标 |
 | weights.ts | 第五阶段默认权重和第六阶段候选权重 |
+| nnue.ts、phase8.json | 可选的增量神经网络推理和自博弈训练模型 |
 
 置换表存储深度、上下界或精确分、最佳着法。杀棋距离相对当前节点保存。搜索在私有棋盘上运行，超时退出不会改变调用者局面。
 
@@ -151,3 +152,32 @@ const result = analyze(initial, 1, { depth: 4, evaluator })
 `evaluate(board, side, strategy, evaluator)` 和 `search(board, side, level, previous, budget, evaluator)` 的最后一个参数也可选。读取本地训练报告时传入 `compileEvaluation(report.weights)`。只有离线采集外部标签需要 UCI 程序。训练、搜索、前端和自博弈均可脱离该程序运行。
 
 `formatFen(board, side)` 生成含布局和行棋方的两字段 FEN，用 N 和 B 表示马、象。它不保存时钟及重复局面历史。完整的训练棋谱和重放过程见[自博弈数据说明](../benchmarks/phase7.md)。
+
+
+## 第八阶段 · 试用增量神经网络
+
+单独复制整个 `engine/` 即可使用，模型文件随目录一起复制。需要 Node.js 24，推理无外部依赖。命令行不带开关时保持原有评分。下列命令分别载入随附模型和指定文件，输出中 `nnue` 表示是否启用，`staticEvaluation.neural` 是当前局面按行棋方视角得到的修正分。
+
+```sh
+node engine/cli.ts 4 --nnue
+node engine/cli.ts 4 --network engine/phase8.json
+```
+
+在程序中把模型 JSON 解析成对象，只需在加载时编译一次。下例使用 Node.js，浏览器端也可以直接把解析后的对象交给 `compileNetwork`。模型不经过网络下载。
+
+```ts
+import { readFileSync } from 'node:fs'
+import {
+  analyze, compileEvaluation, compileNetwork, explainEvaluation, initial, phase5Weights,
+} from './engine/index.ts'
+
+const spec = JSON.parse(readFileSync('engine/phase8.json', 'utf8'))
+const network = compileNetwork(spec)
+const evaluator = compileEvaluation(phase5Weights, network)
+const terms = explainEvaluation(initial, 1, evaluator)
+const analysis = analyze(initial, 1, { depth: 4, evaluator })
+```
+
+- `compileNetwork` 校验文件版本、张量长度、整数范围并复制权重。损坏的文件会抛出异常。多个搜索可复用同一网络，各自维护独立的累加器和撤销栈。
+- `neuralScore(board, side, network)` 全盘计算神经修正分，限幅 ±96。搜索在原评估上加这个分数。初始局面对称，修正分为 0。关掉 `strategy` 会同时停用线路评价和神经网络。对局历史惩罚、短杀复查与残局表保持原有规则。
+- `yijing-nnue-v1` 是弈境自己的 JSON 格式。模型包含 `hidden`、按特征行存储的 `input`、`bias` 和 `output`。隐藏宽度为 1 至 64，输入权重和偏置为 ±4096 以内的整数，输出权重为 ±8192 以内的整数。训练脚本、特征编号及数值尺度见[第八阶段报告](../benchmarks/phase8.md)。

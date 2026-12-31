@@ -1,4 +1,4 @@
-import { loadProfile } from './profile.ts'
+import { readProfile } from './profile.ts'
 // Evaluate defenses in a completed arena report. A miss must have an
 // alternative that avoids a forced loss in the opponent's next two moves.
 import { readFileSync } from 'node:fs'
@@ -17,7 +17,7 @@ const reference: typeof analyze | undefined = process.argv[4]
   : undefined
 if (process.argv[4] && typeof reference !== 'function')
   throw new Error('Reference must export analyze()')
-const evaluator = loadProfile(process.argv[5])
+const { evaluator, candidateNetwork } = readProfile(process.argv[5])
 const profiles: Record<string, Limits> = reference
   ? { reference: {}, unguarded: { mateGuard: false, evaluator }, candidate: { evaluator } }
   : {
@@ -94,7 +94,16 @@ for (const [i, game] of games.entries()) {
 }
 console.log(
   JSON.stringify(
-    { depth, candidateWeights: evaluator?.weights, tested, forced, counts, played, misses },
+    {
+      depth,
+      candidateWeights: evaluator?.weights,
+      candidateNetwork,
+      tested,
+      forced,
+      counts,
+      played,
+      misses,
+    },
     null,
     2,
   ),

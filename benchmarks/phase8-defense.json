@@ -1,0 +1,165 @@
+{
+  "depth": 3,
+  "candidateWeights": {
+    "advisor": 115,
+    "elephant": 120,
+    "horse": 310,
+    "rook": 645,
+    "cannon": 330,
+    "pawn": 70,
+    "horseCenter": 6,
+    "horseAdvance": 6,
+    "legCost": 5,
+    "cannonCenter": 4,
+    "rookCenter": 3,
+    "rookAdvance": 6,
+    "crossing": 68,
+    "pawnCenter": 10,
+    "pawnPair": 14,
+    "rookMobility": 2,
+    "cannonMobility": 0,
+    "support": 6,
+    "attackRook": 10,
+    "attackMinor": 6
+  },
+  "candidateNetwork": {
+    "schema": "yijing-nnue-v1",
+    "hidden": 16,
+    "sha256": "cd08926b2c5d06b2686d5bde3be0fae577ffd4b96f774d55994759dbdad70a18"
+  },
+  "tested": 264,
+  "forced": 88,
+  "counts": {
+    "reference": 0,
+    "unguarded": 4,
+    "candidate": 0
+  },
+  "played": {
+    "candidate": {
+      "tested": 264,
+      "misses": 0
+    },
+    "reference": {
+      "tested": 0,
+      "misses": 0
+    }
+  },
+  "misses": [
+    {
+      "game": 6,
+      "ply": 45,
+      "decisions": [
+        {
+          "name": "reference",
+          "move": "i5i4",
+          "lost": false,
+          "reply": null
+        },
+        {
+          "name": "unguarded",
+          "move": "a0a3",
+          "lost": true,
+          "reply": "i8d8"
+        },
+        {
+          "name": "candidate",
+          "move": "c3b3",
+          "lost": false,
+          "reply": null
+        }
+      ],
+      "actual": {
+        "player": "candidate",
+        "move": "c3b3",
+        "reply": null
+      }
+    },
+    {
+      "game": 8,
+      "ply": 74,
+      "decisions": [
+        {
+          "name": "reference",
+          "move": "c0c4",
+          "lost": false,
+          "reply": null
+        },
+        {
+          "name": "unguarded",
+          "move": "d5d6",
+          "lost": true,
+          "reply": "e8f7"
+        },
+        {
+          "name": "candidate",
+          "move": "c0c4",
+          "lost": false,
+          "reply": null
+        }
+      ],
+      "actual": {
+        "player": "candidate",
+        "move": "c0c4",
+        "reply": null
+      }
+    },
+    {
+      "game": 20,
+      "ply": 78,
+      "decisions": [
+        {
+          "name": "reference",
+          "move": "e0d0",
+          "lost": false,
+          "reply": null
+        },
+        {
+          "name": "unguarded",
+          "move": "e0f0",
+          "lost": true,
+          "reply": "f5g3"
+        },
+        {
+          "name": "candidate",
+          "move": "e0d0",
+          "lost": false,
+          "reply": null
+        }
+      ],
+      "actual": {
+        "player": "candidate",
+        "move": "e0d0",
+        "reply": null
+      }
+    },
+    {
+      "game": 43,
+      "ply": 47,
+      "decisions": [
+        {
+          "name": "reference",
+          "move": "h2e2",
+          "lost": false,
+          "reply": null
+        },
+        {
+          "name": "unguarded",
+          "move": "h2h9",
+          "lost": true,
+          "reply": "e4e7"
+        },
+        {
+          "name": "candidate",
+          "move": "h2e2",
+          "lost": false,
+          "reply": null
+        }
+      ],
+      "actual": {
+        "player": "candidate",
+        "move": "h2e2",
+        "reply": null
+      }
+    }
+  ]
+}

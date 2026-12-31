@@ -22,6 +22,11 @@ jobs:
       - run: node tools/endgames.ts | diff -u engine/endgame-data.ts -
       - run: npm test
       - run: node tools/bench.ts > bench.json
+      - run: node tools/bench.ts --weights engine/phase8.json > nnue-bench.json
+      - name: Reproduce the quantized NNUE model
+        run: |
+          node tools/train-nnue.ts benchmarks/phase7-games.json trained.json > nnue-training.json
+          cmp engine/phase8.json trained.json
       - run: node tools/endgame-bench.ts > endgame.json
       - uses: actions/upload-artifact@v4
         with:
@@ -29,3 +34,5 @@ jobs:
           path: |
             bench.json
             endgame.json
+            nnue-bench.json
+            nnue-training.json

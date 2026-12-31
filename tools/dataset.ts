@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from 'node:util'
-import { compileEvaluation, formatFen, iccs, moves } from '../engine/index.ts'
+import { compileEvaluation, compileNetwork, formatFen, iccs, moves } from '../engine/index.ts'
 import { turn } from '../src/game.ts'
 import { matchOpenings } from './positions.ts'
 import { key } from './model.ts'
@@ -7,6 +7,7 @@ import {
   apply,
   customEngine,
   engine,
+  neuralEngine,
   prefix,
   schema,
   selfplay,
@@ -40,11 +41,13 @@ export function dataset(data: Archive, replaySearch = false) {
   validate(data.config)
   if (
     data.schema !== schema ||
-    data.engine !== (data.weights ? customEngine : engine) ||
+    data.engine !== (data.network ? neuralEngine : data.weights ? customEngine : engine) ||
+    (data.network && !data.weights) ||
     data.games.length !== data.config.rounds * matchOpenings.length
   )
     throw new Error('Incorrect archive header or length')
-  const evaluator = data.weights ? compileEvaluation(data.weights) : undefined
+  const network = data.network ? compileNetwork(data.network) : undefined
+  const evaluator = data.weights ? compileEvaluation(data.weights, network) : undefined
   const seen = new Set<string>()
   const rows: Record<Split, Sample[]> = { train: [], validation: [], test: [] }
   const stats = {

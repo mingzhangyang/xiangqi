@@ -1,13 +1,23 @@
 // Deterministic Yijing self-play. No wall-clock budgets or external engine.
-import { analyze, iccs, moves, play, type Move, type Evaluator, type Weights } from '../engine/index.ts'
+import {
+  analyze,
+  iccs,
+  moves,
+  play,
+  type Move,
+  type Evaluator,
+  type Weights,
+  type NetworkSpec,
+} from '../engine/index.ts'
 import { create, defaults, makeMove, turn, type Game } from '../src/game.ts'
 import { matchOpenings } from './positions.ts'
-import { loadProfile } from './profile.ts'
+import { readProfile } from './profile.ts'
 
 export type Config = { seed: number; rounds: number; depth: number; nodes: number; limit: number }
 export const defaultsForTraining: Config = { seed: 1701, rounds: 4, depth: 3, nodes: 4000, limit: 360 }
 export const schema = 'yijing-selfplay-v1'
 export const engine = 'Yijing phase 6 / phase5Weights'
+export const neuralEngine = 'Yijing phase 8 / NNUE'
 export const customEngine = 'Yijing phase 6 / custom'
 export type Trace = [move: string, score: number | null, depth: number, nodes: number]
 export type RecordGame = {
@@ -21,6 +31,7 @@ export type Archive = {
   schema: string
   engine: string
   weights?: Weights
+  network?: NetworkSpec
   config: Config
   games: RecordGame[]
 }
@@ -94,30 +105,35 @@ export function selfplay(config: Config, index: number, evaluator?: Evaluator): 
   }
 }
 
-if (import.meta.main) {
+export function generateArchive(args: string[], onGame?: (n: number, g: RecordGame) => void): Archive {
   const config = { ...defaultsForTraining }
-  const args = process.argv.slice(2)
   const keys = Object.keys(config) as (keyof Config)[]
   if (args.length > keys.length + 1)
     throw new Error(
-      'Usage: node tools/selfplay.ts [seed] [rounds] [depth] [nodes] [limit] [weights.json]',
+      'Usage: node tools/selfplay.ts [seed] [rounds] [depth] [nodes] [limit] [profile.json]',
     )
-  const evaluator = loadProfile(args[keys.length])
+  const { evaluator, network } = readProfile(args[keys.length])
   args.slice(0, keys.length).forEach((s, i) => (config[keys[i]] = Number(s)))
   validate(config)
   const games: RecordGame[] = []
   for (let i = 0; i < matchOpenings.length * config.rounds; i++) {
     const g = selfplay(config, i, evaluator)
     games.push(g)
-    console.error(i + 1, g.opening, g.trace.length, g.winner, g.reason)
+    onGame?.(i + 1, g)
   }
-  console.log(
-    JSON.stringify({
-      schema,
-      engine: evaluator ? customEngine : engine,
-      weights: evaluator?.weights,
-      config,
-      games,
-    } satisfies Archive),
+  return {
+    schema,
+    engine: network ? neuralEngine : evaluator ? customEngine : engine,
+    network,
+    weights: evaluator?.weights,
+    config,
+    games,
+  }
+}
+
+if (import.meta.main) {
+  const archive = generateArchive(process.argv.slice(2), (n, g) =>
+    console.error(n, g.opening, g.trace.length, g.winner, g.reason),
   )
+  console.log(JSON.stringify(archive))
 }

@@ -1,4 +1,4 @@
-import { loadProfile } from './profile.ts'
+import { readProfile } from './profile.ts'
 // Compare with a trusted local search() module or a UCI Xiangqi executable.
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads'
 import { resolve } from 'node:path'
@@ -11,7 +11,7 @@ import { pairedScore } from './pairs.ts'
 
 const [reference, time = '60', limit = '240', suite = 'classic', jobs = '1', weightsFile] =
   process.argv.slice(2)
-const evaluator = loadProfile(weightsFile)
+const { evaluator, candidateNetwork } = readProfile(weightsFile)
 const external = reference?.startsWith('uci:')
 const book =
   suite === 'validation' ? validationOpenings : suite === 'extended' ? matchOpenings : openings
@@ -26,7 +26,7 @@ if (
   ![timeMs, maxPlies, workers].every((n) => Number.isSafeInteger(n) && n > 0)
 )
   throw new Error(
-    'Usage: node tools/arena.ts <reference-module|uci:executable> [ms-per-move] [max-plies-after-opening] [classic|extended|validation] [workers] [candidate-weights.json]',
+    'Usage: node tools/arena.ts <reference-module|uci:executable> [ms-per-move] [max-plies-after-opening] [classic|extended|validation] [workers] [candidate-profile.json]',
   )
 const totals = { win: 0, draw: 0, loss: 0, unfinished: 0 }
 type GameRecord = Awaited<ReturnType<typeof playGame>>
@@ -110,7 +110,7 @@ async function playPairs(worker: number) {
         console.error(game.opening, color, game.result, game.reason)
       }
     }
-    return { games, id }
+    return { games, id, model: candidateNetwork?.sha256 }
   } finally {
     if (baseline instanceof UciOpponent) baseline.close()
   }
@@ -142,6 +142,8 @@ if (!isMainThread) {
     workers === 1
       ? [await playPairs(0)]
       : await Promise.all(Array.from({ length: workers }, (_, i) => startWorker(i)))
+  if (groups.some((g) => g.model !== candidateNetwork?.sha256))
+    throw new Error('Inconsistent candidate models')
   if (groups.some((g) => g.id !== groups[0].id)) throw new Error('Inconsistent reference engines')
   const games = groups.flatMap((g) => g.games)
   const order = new Map(book.map(({ name }, i) => [name, i]))
@@ -155,6 +157,7 @@ if (!isMainThread) {
         node: process.version,
         reference: groups[0].id,
         candidateWeights: evaluator?.weights,
+        candidateNetwork,
         timeMs,
         maxPlies,
         suite,

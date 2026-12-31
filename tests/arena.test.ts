@@ -17,12 +17,25 @@ for (const [file, book, continuations] of [
   ['phase6-fairy-validation', validationOpenings, false],
   ['phase7-fairy-validation', validationOpenings, false],
   ['phase7-vs-44b7a79', validationOpenings, false],
+  ['phase8-fairy-validation', validationOpenings, false],
+  ['phase8-baseline-fairy', validationOpenings, false],
+  ['phase8-vs-3bbe211', validationOpenings, false],
   ['arena-44b7a79', validationOpenings, false],
 ] as const) {
   test(file + ' games replay to the reported results, including continuations', () => {
     const report = JSON.parse(
       readFileSync(new URL('../benchmarks/' + file + '.json', import.meta.url), 'utf8'),
     )
+    if (file.startsWith('phase8-')) {
+      const training = JSON.parse(
+        readFileSync(new URL('../benchmarks/phase8-training.json', import.meta.url), 'utf8'),
+      )
+      const baseline = file === 'phase8-baseline-fairy'
+      assert.equal(report.candidateNetwork?.sha256, baseline ? undefined : training.modelSha256)
+      assert.equal(report.timeMs, 60)
+      assert.equal(report.maxPlies, 600)
+      if (baseline) assert.equal(report.candidateWeights, undefined)
+    }
     const extension = continuations
       ? JSON.parse(readFileSync(new URL('../benchmarks/continuations.json', import.meta.url), 'utf8'))
       : { ...report, continued: [] }
