@@ -2,7 +2,7 @@
 // an entire rank (0..9) or file (10..18), so both directions see the same screens.
 import { type Board, type Move, A, E, K, H, R, C, P, x, y } from './rules.ts'
 
-const rookMobility = 2
+import type { Weights } from './weights.ts'
 
 export type PositionalTerms = {
   safety: number
@@ -33,7 +33,7 @@ function palace(piece: number, square: number) {
 
 // Score one direction. An allied target counts as protected if the attacker
 // could recapture on its square. Pinned defenders are a geometric approximation.
-function relation(piece: number, target: number, screens: number, out: PositionalTerms) {
+function relation(piece: number, target: number, screens: number, out: PositionalTerms, w: Weights) {
   const kind = Math.abs(piece),
     sign = Math.sign(piece)
   if (kind !== R && kind !== C) return
@@ -46,9 +46,10 @@ function relation(piece: number, target: number, screens: number, out: Positiona
   }
   if (screens !== (kind === R ? 0 : 1)) return
   if (piece * target > 0) {
-    if (victim === R || victim === C || victim === H) out.coordination += sign * 6
+    if (victim === R || victim === C || victim === H) out.coordination += sign * w.support
   } else {
-    out.threats += sign * (victim === R ? 10 : victim === C || victim === H ? 6 : 2)
+    out.threats +=
+      sign * (victim === R ? w.attackRook : victim === C || victim === H ? w.attackMinor : 2)
   }
 }
 
@@ -58,7 +59,7 @@ function total(t: PositionalTerms) {
 
 // Reference path for diagnostics and incremental cross-checks. Trace rays
 // from each rook/cannon independently of the search's cached line totals.
-export function positionalTerms(board: Board): PositionalTerms {
+export function positionalTerms(board: Board, w: Weights): PositionalTerms {
   const out = terms()
   for (let i = 0; i < 90; i++) {
     const p = board[i]
@@ -69,10 +70,11 @@ export function positionalTerms(board: Board): PositionalTerms {
       let screens = 0
       for (let j = i + step; j >= 0 && j < 90 && (Math.abs(step) === 9 || y(j) === y(i)); j += step) {
         if (!board[j]) {
-          if (!screens && Math.abs(p) === R) out.mobility += rookMobility * Math.sign(p)
+          if (!screens)
+            out.mobility += (Math.abs(p) === R ? w.rookMobility : w.cannonMobility) * Math.sign(p)
           continue
         }
-        relation(p, board[j], screens, out)
+        relation(p, board[j], screens, out, w)
         if (++screens === 3) break
       }
     }
@@ -81,25 +83,30 @@ export function positionalTerms(board: Board): PositionalTerms {
 }
 
 // Pair values indexed by signed piece codes shifted by 7, zero for empty squares.
-function pairs(screens: number) {
+function pairs(screens: number, w: Weights) {
   const values = new Int16Array(15 * 15)
   for (let p = -7; p <= 7; p++)
     for (let q = -7; q <= 7; q++) {
       if (!p || !q) continue
       const out = terms()
-      relation(p, q, screens, out)
-      relation(q, p, screens, out)
+      relation(p, q, screens, out, w)
+      relation(q, p, screens, out, w)
       values[(p + 7) * 15 + q + 7] = total(out)
     }
   return values
 }
-const direct = pairs(0),
-  screened = pairs(1),
-  doubleScreen = pairs(2)
-const reach = Int8Array.from({ length: 15 }, (_, i) =>
-  i === 7 + R ? rookMobility : i === 7 - R ? -rookMobility : 0,
-)
-function lineScore(board: Board, axis: number) {
+export function lineTables(w: Weights) {
+  const reach = Int16Array.from({ length: 15 }, (_, i) => {
+    const piece = i - 7
+    return (
+      Math.sign(piece) *
+      (Math.abs(piece) === R ? w.rookMobility : Math.abs(piece) === C ? w.cannonMobility : 0)
+    )
+  })
+  return { direct: pairs(0, w), screened: pairs(1, w), doubleScreen: pairs(2, w), reach }
+}
+type LineTables = ReturnType<typeof lineTables>
+function lineScore(board: Board, axis: number, { direct, screened, doubleScreen, reach }: LineTables) {
   const rank = axis < 10
   const start = rank ? axis * 9 : axis - 10,
     step = rank ? 1 : 9,
@@ -136,10 +143,12 @@ export class LineEvaluation {
   private saved: number[] = []
   score = 0
 
-  constructor(board: Board) {
+  private tables: LineTables
+  constructor(board: Board, tables: LineTables) {
+    this.tables = tables
     for (let i = 0; i < 90; i++) if (board[i]) this.score += palace(board[i], i)
     for (let i = 0; i < 19; i++) {
-      this.lines[i] = lineScore(board, i)
+      this.lines[i] = lineScore(board, i, this.tables)
       this.score += this.lines[i]
     }
   }
@@ -147,7 +156,7 @@ export class LineEvaluation {
   private refresh(board: Board, axis: number) {
     const old = this.lines[axis]
     this.saved.push(old)
-    const value = lineScore(board, axis)
+    const value = lineScore(board, axis, this.tables)
     this.score += value - old
     this.lines[axis] = value
   }

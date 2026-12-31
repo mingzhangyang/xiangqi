@@ -1,3 +1,4 @@
+import { loadProfile } from './profile.ts'
 // Compare with a trusted local search() module or a UCI Xiangqi executable.
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads'
 import { resolve } from 'node:path'
@@ -8,7 +9,9 @@ import { openings, matchOpenings, validationOpenings } from './positions.ts'
 import { UciOpponent } from './uci.ts'
 import { pairedScore } from './pairs.ts'
 
-const [reference, time = '60', limit = '240', suite = 'classic', jobs = '1'] = process.argv.slice(2)
+const [reference, time = '60', limit = '240', suite = 'classic', jobs = '1', weightsFile] =
+  process.argv.slice(2)
+const evaluator = loadProfile(weightsFile)
 const external = reference?.startsWith('uci:')
 const book =
   suite === 'validation' ? validationOpenings : suite === 'extended' ? matchOpenings : openings
@@ -23,7 +26,7 @@ if (
   ![timeMs, maxPlies, workers].every((n) => Number.isSafeInteger(n) && n > 0)
 )
   throw new Error(
-    'Usage: node tools/arena.ts <reference-module|uci:executable> [ms-per-move] [max-plies-after-opening] [classic|extended|validation] [workers]',
+    'Usage: node tools/arena.ts <reference-module|uci:executable> [ms-per-move] [max-plies-after-opening] [classic|extended|validation] [workers] [candidate-weights.json]',
   )
 const totals = { win: 0, draw: 0, loss: 0, unfinished: 0 }
 type GameRecord = Awaited<ReturnType<typeof playGame>>
@@ -57,7 +60,7 @@ async function playGame(
             game.steps.slice(1).map((step) => step.move!),
             timeMs,
           )
-        : engine(board, side, 2, previous, timeMs)
+        : engine(board, side, 2, previous, timeMs, player === 0 ? evaluator : undefined)
     elapsed[player] += performance.now() - start
     counts[player]++
     apply(move)
@@ -98,7 +101,7 @@ async function playPairs(worker: number) {
       if (typeof baseline !== 'function') throw new Error('Reference must export search()')
       baseline(initial.slice(), 1, 2, [], timeMs)
     }
-    search(initial.slice(), 1, 2, [], timeMs)
+    search(initial.slice(), 1, 2, [], timeMs, evaluator)
     const games: GameRecord[] = []
     for (let i = worker; i < book.length; i += workers) {
       for (const color of i % 2 ? [-1, 1] : [1, -1]) {
@@ -151,6 +154,7 @@ if (!isMainThread) {
       {
         node: process.version,
         reference: groups[0].id,
+        candidateWeights: evaluator?.weights,
         timeMs,
         maxPlies,
         suite,

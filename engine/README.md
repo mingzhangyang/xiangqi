@@ -134,3 +134,17 @@ node engine/cli.ts 1 '4k4/9/9/9/9/9/P8/9/9/3K5 w'
 置换表存储深度、上下界或精确分、最佳着法。杀棋距离相对当前节点保存。搜索在私有棋盘上运行，超时退出不会改变调用者局面。
 
 [测试方法和原始记录](../benchmarks/README.md)
+
+## 自定义评估权重
+
+默认仍使用 `phase5Weights`。第六阶段提供 20 项整数权重，包括兵种价值、位置、马腿、联兵、车炮活动范围和攻防关系。仅评估分随配置变化，静态交换和剪枝阈值仍按原有子价计算。通过 `compileEvaluation` 一次性生成位置表和车炮线路表，随后可供多个搜索复用。请勿修改已编译的数组。
+
+```ts
+import { initial, analyze, explainEvaluation, compileEvaluation, phase6Weights } from './engine/index.ts'
+
+const evaluator = compileEvaluation(phase6Weights)
+const terms = explainEvaluation(initial, 1, evaluator)
+const result = analyze(initial, 1, { depth: 4, evaluator })
+```
+
+`evaluate(board, side, strategy, evaluator)` 和 `search(board, side, level, previous, budget, evaluator)` 的最后一个参数也可选。读取本地训练报告时传入 `compileEvaluation(report.weights)`。只有离线采集外部标签需要 UCI 程序。训练、搜索、前端和自博弈均可脱离该程序运行。

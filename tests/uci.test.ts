@@ -69,3 +69,22 @@ test('unsupported variants and early UCI exits fail the match', async () => {
   await assert.rejects(ready, /exited/)
   await assert.rejects(opponent.newGame(), /exited/)
 })
+
+test('fixed-depth labels reject bounds, stale depths and secondary lines', async () => {
+  let exact = 'info depth 6 score cp -111'
+  const engine = new UciSession((command) => {
+    if (command.includes('isready')) engine.receive('readyok')
+    if (command.endsWith('go depth 6')) {
+      engine.receive(exact)
+      engine.receive('info depth 5 score cp 123')
+      engine.receive('info depth 6 multipv 2 score cp 321')
+      engine.receive('info depth 6 score cp 555 lowerbound')
+      engine.receive('bestmove h0g2')
+    }
+  })
+  assert.equal((await engine.label([], 6)).score, -111)
+  exact = 'info depth 6 score mate 4'
+  assert.equal((await engine.label([], 6)).score, 10000)
+  exact = ''
+  await assert.rejects(engine.label([], 6), /Missing exact/)
+})

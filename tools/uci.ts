@@ -91,12 +91,36 @@ export class UciSession {
     await this.ask('ucinewgame\nisready', (s) => s === 'readyok')
   }
 
-  async choose(history: Move[], timeMs: number) {
+  private position(history: Move[]) {
     const tail = history.length
       ? ' moves ' + history.map((m) => uciMove(m, this.oneBased)).join(' ')
       : ''
+    return 'position startpos' + tail
+  }
+
+  // Fixed depth, fresh hash for every label. Only accept a principal, exact score.
+  async label(history: Move[], depth: number) {
+    if (!Number.isSafeInteger(depth) || depth < 1) throw new Error('Invalid depth')
+    await this.newGame()
+    let score: number | undefined
+    const line = await this.ask(this.position(history) + '\ngo depth ' + depth, (s) => {
+      const d = /\bdepth (\d+)\b/.exec(s)
+      const value = /\bscore (cp|mate) (-?\d+)\b/.exec(s)
+      const pv = /\bmultipv (\d+)\b/.exec(s)
+      if (d && +d[1] === depth && value && (!pv || +pv[1] === 1) && !/upperbound|lowerbound/.test(s)) {
+        const n = Number(value[2])
+        score = value[1] === 'mate' ? Math.sign(n) * 10000 : n
+      }
+      return s.startsWith('bestmove ')
+    })
+    if (score === undefined)
+      throw new Error('Missing exact UCI score at depth ' + depth + ' for ' + this.position(history))
+    return { score, move: parseUciMove(line.split(/\s+/)[1], this.oneBased) }
+  }
+
+  async choose(history: Move[], timeMs: number) {
     const line = await this.ask(
-      'position startpos' + tail + '\ngo movetime ' + timeMs,
+      this.position(history) + '\ngo movetime ' + timeMs,
       (s) => s.startsWith('bestmove '),
       timeMs + 5000,
     )

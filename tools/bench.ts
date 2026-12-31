@@ -1,3 +1,4 @@
+import { loadProfile } from './profile.ts'
 import { parseArgs } from 'node:util'
 import { analyze, iccs } from '../engine/index.ts'
 import { positions } from './positions.ts'
@@ -6,6 +7,7 @@ import { defensiveTactics, tactics } from './tactics.ts'
 const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: {
+    weights: { type: 'string' },
     'no-mate-guard': { type: 'boolean' },
     'no-see': { type: 'boolean' },
     'no-endgame': { type: 'boolean' },
@@ -20,6 +22,7 @@ const { values, positionals } = parseArgs({
 const defenseMode = values['defense-mode']
 if (defenseMode !== 'classic' && defenseMode !== 'checks' && defenseMode !== 'palace')
   throw new Error('Unknown defense mode')
+const evaluator = loadProfile(values.weights)
 const features = {
   mateGuard: !values['no-mate-guard'],
   see: !values['no-see'],
@@ -37,7 +40,7 @@ if (!Number.isSafeInteger(runs) || runs < 1 || runs % 2 === 0)
   throw new Error('Expected positive odd run count')
 function measure() {
   const results = positions.map(({ name, board, side }) => {
-    const result = analyze(board, side, { depth, ...features })
+    const result = analyze(board, side, { depth, ...features, evaluator })
     return { name, side, ...result, move: iccs(result.move!) }
   })
   const nodes = results.reduce((sum, r) => sum + r.nodes, 0)
@@ -48,8 +51,8 @@ measure() // warm up the VM, never share a transposition table between positions
 const samples = Array.from({ length: runs }, measure)
 const sorted = samples.slice().sort((a, b) => a.elapsedMs - b.elapsedMs)
 const median = sorted[Math.floor(runs / 2)]
-const tactical = tactics(features)
-const defenses = defensiveTactics(features)
+const tactical = tactics({ ...features, evaluator })
+const defenses = defensiveTactics({ ...features, evaluator })
 const defended = defenses.filter((t) => t.passed).length
 const passed = tactical.filter((t) => t.passed).length
 console.log(
@@ -58,6 +61,7 @@ console.log(
       node: process.version,
       depth,
       features,
+      candidateWeights: evaluator?.weights,
       runs,
       timesMs: samples.map((s) => s.elapsedMs),
       ...median,

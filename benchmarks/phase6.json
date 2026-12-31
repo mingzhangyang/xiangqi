@@ -1,0 +1,615 @@
+{
+  "teacher": "Fairy-Stockfish 14.0.1 XQ",
+  "depth": 6,
+  "weights": {
+    "advisor": 121,
+    "elephant": 106,
+    "horse": 270,
+    "rook": 580,
+    "cannon": 316,
+    "pawn": 46,
+    "horseCenter": 1,
+    "horseAdvance": 1,
+    "legCost": 7,
+    "cannonCenter": 4,
+    "rookCenter": 3,
+    "rookAdvance": 4,
+    "crossing": 41,
+    "pawnCenter": 6,
+    "pawnPair": 18,
+    "rookMobility": 1,
+    "cannonMobility": 0,
+    "support": 4,
+    "attackRook": 11,
+    "attackMinor": 10
+  },
+  "training": {
+    "labels": 5409,
+    "duplicates": 182,
+    "middle": {
+      "prior": {
+        "positions": 4427,
+        "crossEntropy": 0.6134734297032826,
+        "mse": 0.031695180851062724
+      },
+      "candidate": {
+        "positions": 4427,
+        "crossEntropy": 0.585714938495951,
+        "mse": 0.024276860871818132
+      }
+    },
+    "quiet": {
+      "prior": {
+        "positions": 3362,
+        "crossEntropy": 0.6088714240165662,
+        "mse": 0.026081549140620126
+      },
+      "candidate": {
+        "positions": 3362,
+        "crossEntropy": 0.5814831781452683,
+        "mse": 0.018160904837464367
+      }
+    }
+  },
+  "validation": {
+    "labels": 3719,
+    "duplicates": 90,
+    "middle": {
+      "prior": {
+        "positions": 3287,
+        "crossEntropy": 0.706377395921906,
+        "mse": 0.09717022159334456
+      },
+      "candidate": {
+        "positions": 3287,
+        "crossEntropy": 0.6059516532664211,
+        "mse": 0.06418153176977179
+      }
+    },
+    "quiet": {
+      "prior": {
+        "positions": 2342,
+        "crossEntropy": 0.7170603620975059,
+        "mse": 0.08857523931944458
+      },
+      "candidate": {
+        "positions": 2342,
+        "crossEntropy": 0.6209442757091693,
+        "mse": 0.056054468424730095
+      }
+    }
+  },
+  "losses": [
+    {
+      "game": 3,
+      "opening": "中炮七路马",
+      "first": {
+        "ply": 21,
+        "side": -1,
+        "before": -269,
+        "after": -487,
+        "played": "e3a3",
+        "best": "a9a8",
+        "reply": "h0g2",
+        "capture": true,
+        "inCheck": false,
+        "pieces": 27
+      }
+    },
+    {
+      "game": 4,
+      "opening": "中炮七路马",
+      "first": {
+        "ply": 24,
+        "side": 1,
+        "before": -127,
+        "after": -546,
+        "played": "d8c8",
+        "best": "e1g2",
+        "reply": "b4d4",
+        "capture": false,
+        "inCheck": false,
+        "pieces": 32
+      }
+    },
+    {
+      "game": 5,
+      "opening": "中炮对左象",
+      "first": {
+        "ply": 18,
+        "side": 1,
+        "before": 0,
+        "after": -284,
+        "played": "b6e6",
+        "best": "g6f6",
+        "reply": "g7e6",
+        "capture": true,
+        "inCheck": false,
+        "pieces": 31
+      }
+    },
+    {
+      "game": 6,
+      "opening": "中炮对左象",
+      "first": null
+    },
+    {
+      "game": 7,
+      "opening": "中炮缓开车",
+      "first": null
+    },
+    {
+      "game": 10,
+      "opening": "中炮对右横车",
+      "first": null
+    },
+    {
+      "game": 11,
+      "opening": "中炮横车对屏风马",
+      "first": {
+        "ply": 37,
+        "side": -1,
+        "before": -128,
+        "after": -378,
+        "played": "f4e4",
+        "best": "e8f6",
+        "reply": "b0b7",
+        "capture": false,
+        "inCheck": false,
+        "pieces": 24
+      }
+    },
+    {
+      "game": 12,
+      "opening": "中炮横车对屏风马",
+      "first": {
+        "ply": 42,
+        "side": 1,
+        "before": -161,
+        "after": -397,
+        "played": "g5f5",
+        "best": "e1c2",
+        "reply": "c2d2",
+        "capture": false,
+        "inCheck": false,
+        "pieces": 25
+      }
+    },
+    {
+      "game": 13,
+      "opening": "五八炮进七兵",
+      "first": {
+        "ply": 142,
+        "side": 1,
+        "before": 0,
+        "after": -284,
+        "played": "g7g8",
+        "best": "a4b4",
+        "reply": "h0h1",
+        "capture": false,
+        "inCheck": false,
+        "pieces": 15
+      }
+    },
+    {
+      "game": 14,
+      "opening": "五八炮进七兵",
+      "first": {
+        "ply": 13,
+        "side": -1,
+        "before": 27,
+        "after": -350,
+        "played": "c7e8",
+        "best": "c9e7",
+        "reply": "d4e6",
+        "capture": false,
+        "inCheck": false,
+        "pieces": 32
+      }
+    },
+    {
+      "game": 15,
+      "opening": "顺炮进三兵",
+      "first": {
+        "ply": 17,
+        "side": -1,
+        "before": -100,
+        "after": -338,
+        "played": "a7a3",
+        "best": "c6c5",
+        "reply": "d1d7",
+        "capture": true,
+        "inCheck": false,
+        "pieces": 30
+      }
+    },
+    {
+      "game": 16,
+      "opening": "顺炮进三兵",
+      "first": {
+        "ply": 18,
+        "side": 1,
+        "before": -123,
+        "after": -331,
+        "played": "g6e6",
+        "best": "f0e1",
+        "reply": "f8f6",
+        "capture": true,
+        "inCheck": false,
+        "pieces": 28
+      }
+    },
+    {
+      "game": 20,
+      "opening": "列炮进七兵",
+      "first": {
+        "ply": 28,
+        "side": 1,
+        "before": -263,
+        "after": -702,
+        "played": "a6b4",
+        "best": "d5d6",
+        "reply": "g5g4",
+        "capture": false,
+        "inCheck": false,
+        "pieces": 28
+      }
+    },
+    {
+      "game": 21,
+      "opening": "飞相对左中炮",
+      "first": {
+        "ply": 28,
+        "side": 1,
+        "before": 0,
+        "after": -250,
+        "played": "a2d2",
+        "best": "g4g5",
+        "reply": "e7g7",
+        "capture": false,
+        "inCheck": false,
+        "pieces": 30
+      }
+    },
+    {
+      "game": 22,
+      "opening": "飞相对左中炮",
+      "first": {
+        "ply": 19,
+        "side": -1,
+        "before": 0,
+        "after": -236,
+        "played": "a3a5",
+        "best": "a3a2",
+        "reply": "b0d0",
+        "capture": false,
+        "inCheck": false,
+        "pieces": 30
+      }
+    },
+    {
+      "game": 23,
+      "opening": "飞相对进七卒",
+      "first": {
+        "ply": 27,
+        "side": -1,
+        "before": 190,
+        "after": -207,
+        "played": "c9e7",
+        "best": "b9b2",
+        "reply": "g6b6",
+        "capture": true,
+        "inCheck": false,
+        "pieces": 28
+      }
+    },
+    {
+      "game": 25,
+      "opening": "飞相对士角炮",
+      "first": {
+        "ply": 24,
+        "side": 1,
+        "before": -184,
+        "after": -1043,
+        "played": "h2g2",
+        "best": "i1i2",
+        "reply": "h6h0",
+        "capture": false,
+        "inCheck": false,
+        "pieces": 29
+      }
+    },
+    {
+      "game": 26,
+      "opening": "飞相对士角炮",
+      "first": {
+        "ply": 29,
+        "side": -1,
+        "before": -246,
+        "after": -574,
+        "played": "i7f7",
+        "best": "c6c5",
+        "reply": "d5c7",
+        "capture": false,
+        "inCheck": false,
+        "pieces": 27
+      }
+    },
+    {
+      "game": 27,
+      "opening": "飞相双正马",
+      "first": {
+        "ply": 27,
+        "side": -1,
+        "before": 72,
+        "after": -438,
+        "played": "a7a3",
+        "best": "d9e8",
+        "reply": "d2d7",
+        "capture": true,
+        "inCheck": false,
+        "pieces": 29
+      }
+    },
+    {
+      "game": 28,
+      "opening": "飞相双正马",
+      "first": {
+        "ply": 104,
+        "side": 1,
+        "before": 492,
+        "after": -417,
+        "played": "h5i5",
+        "best": "c4d4",
+        "reply": "e2h2",
+        "capture": true,
+        "inCheck": false,
+        "pieces": 16
+      }
+    },
+    {
+      "game": 29,
+      "opening": "起马转中炮",
+      "first": {
+        "ply": 12,
+        "side": 1,
+        "before": -143,
+        "after": -418,
+        "played": "e3e4",
+        "best": "e6e5",
+        "reply": "f4e6",
+        "capture": false,
+        "inCheck": false,
+        "pieces": 31
+      }
+    },
+    {
+      "game": 31,
+      "opening": "起马转飞相",
+      "first": {
+        "ply": 55,
+        "side": -1,
+        "before": 0,
+        "after": -400,
+        "played": "g7i6",
+        "best": "d8e8",
+        "reply": "c2a1",
+        "capture": false,
+        "inCheck": false,
+        "pieces": 22
+      }
+    },
+    {
+      "game": 32,
+      "opening": "起马转飞相",
+      "first": {
+        "ply": 26,
+        "side": 1,
+        "before": 7,
+        "after": -387,
+        "played": "g7i8",
+        "best": "c5f5",
+        "reply": "f7f2",
+        "capture": false,
+        "inCheck": false,
+        "pieces": 26
+      }
+    },
+    {
+      "game": 33,
+      "opening": "起马对飞象",
+      "first": {
+        "ply": 22,
+        "side": 1,
+        "before": -215,
+        "after": -723,
+        "played": "c2e1",
+        "best": "e3e2",
+        "reply": "g7f5",
+        "capture": false,
+        "inCheck": false,
+        "pieces": 30
+      }
+    },
+    {
+      "game": 34,
+      "opening": "起马对飞象",
+      "first": null
+    },
+    {
+      "game": 35,
+      "opening": "挺三兵对卒底炮",
+      "first": {
+        "ply": 23,
+        "side": -1,
+        "before": -58,
+        "after": -315,
+        "played": "i9h9",
+        "best": "b7b5",
+        "reply": "h8h9",
+        "capture": false,
+        "inCheck": false,
+        "pieces": 31
+      }
+    },
+    {
+      "game": 36,
+      "opening": "挺三兵对卒底炮",
+      "first": {
+        "ply": 28,
+        "side": 1,
+        "before": -84,
+        "after": -297,
+        "played": "e3e4",
+        "best": "i2g3",
+        "reply": "d3d5",
+        "capture": false,
+        "inCheck": false,
+        "pieces": 26
+      }
+    },
+    {
+      "game": 37,
+      "opening": "挺七兵对右马",
+      "first": {
+        "ply": 38,
+        "side": 1,
+        "before": -271,
+        "after": -837,
+        "played": "i2h2",
+        "best": "b2b9",
+        "reply": "e4d4",
+        "capture": true,
+        "inCheck": false,
+        "pieces": 24
+      }
+    },
+    {
+      "game": 38,
+      "opening": "挺七兵对右马",
+      "first": {
+        "ply": 27,
+        "side": -1,
+        "before": -200,
+        "after": -496,
+        "played": "e3d5",
+        "best": "e8c7",
+        "reply": "b4b2",
+        "capture": false,
+        "inCheck": false,
+        "pieces": 29
+      }
+    },
+    {
+      "game": 40,
+      "opening": "挺七兵对过宫炮",
+      "first": null
+    },
+    {
+      "game": 41,
+      "opening": "过宫炮对飞象",
+      "first": {
+        "ply": 30,
+        "side": 1,
+        "before": 0,
+        "after": -271,
+        "played": "a3a4",
+        "best": "c6d4",
+        "reply": "b9b6",
+        "capture": false,
+        "inCheck": false,
+        "pieces": 25
+      }
+    },
+    {
+      "game": 42,
+      "opening": "过宫炮对飞象",
+      "first": {
+        "ply": 35,
+        "side": -1,
+        "before": -75,
+        "after": -387,
+        "played": "b3e3",
+        "best": "e8c7",
+        "reply": "d0e1",
+        "capture": true,
+        "inCheck": false,
+        "pieces": 28
+      }
+    },
+    {
+      "game": 43,
+      "opening": "过宫炮对挺卒",
+      "first": {
+        "ply": 41,
+        "side": -1,
+        "before": -76,
+        "after": -454,
+        "played": "e9d9",
+        "best": "c6c2",
+        "reply": "f2f9",
+        "capture": true,
+        "inCheck": false,
+        "pieces": 30
+      }
+    },
+    {
+      "game": 44,
+      "opening": "过宫炮对挺卒",
+      "first": {
+        "ply": 22,
+        "side": 1,
+        "before": -126,
+        "after": -353,
+        "played": "a0a2",
+        "best": "a0c0",
+        "reply": "g7f5",
+        "capture": false,
+        "inCheck": false,
+        "pieces": 28
+      }
+    },
+    {
+      "game": 45,
+      "opening": "士角炮对中炮",
+      "first": null
+    },
+    {
+      "game": 46,
+      "opening": "士角炮对中炮",
+      "first": {
+        "ply": 11,
+        "side": -1,
+        "before": 137,
+        "after": -288,
+        "played": "g3a3",
+        "best": "c6c5",
+        "reply": "d4f5",
+        "capture": true,
+        "inCheck": false,
+        "pieces": 31
+      }
+    },
+    {
+      "game": 47,
+      "opening": "边马对中炮",
+      "first": {
+        "ply": 73,
+        "side": -1,
+        "before": -53,
+        "after": -350,
+        "played": "e6e5",
+        "best": "g1g3",
+        "reply": "d7c7",
+        "capture": false,
+        "inCheck": false,
+        "pieces": 17
+      }
+    },
+    {
+      "game": 48,
+      "opening": "边马对中炮",
+      "first": null
+    }
+  ]
+}

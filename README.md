@@ -19,6 +19,8 @@ npm run bench
 
 [第五阶段报告](benchmarks/phase5.md)记录增量哈希、置换表替换、两步杀复查与时间管理。可用 `node tools/compare.ts <对照版本的引擎入口文件>` 比较固定深度成本、限时搜索深度和历史漏防。
 
+[第六阶段报告](benchmarks/phase6.md)记录逐手败局复盘、20 项评估权重的离线优化和候选方案对局结果。运行 `node tools/tune.ts` 可从归档标签重现训练。
+
 ## 运行完整版
 
 使用 Node.js 24 和 npm。项目使用 Node 原生 TypeScript 支持，生产服务器不需要 Vite 进程。

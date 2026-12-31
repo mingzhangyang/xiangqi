@@ -1,0 +1,102 @@
+{
+  "depth": 3,
+  "candidateWeights": {
+    "advisor": 121,
+    "elephant": 106,
+    "horse": 270,
+    "rook": 580,
+    "cannon": 316,
+    "pawn": 46,
+    "horseCenter": 1,
+    "horseAdvance": 1,
+    "legCost": 7,
+    "cannonCenter": 4,
+    "rookCenter": 3,
+    "rookAdvance": 4,
+    "crossing": 41,
+    "pawnCenter": 6,
+    "pawnPair": 18,
+    "rookMobility": 1,
+    "cannonMobility": 0,
+    "support": 4,
+    "attackRook": 11,
+    "attackMinor": 10
+  },
+  "tested": 258,
+  "forced": 86,
+  "counts": {
+    "reference": 0,
+    "unguarded": 2,
+    "candidate": 0
+  },
+  "played": {
+    "candidate": {
+      "tested": 252,
+      "misses": 0
+    },
+    "reference": {
+      "tested": 6,
+      "misses": 0
+    }
+  },
+  "misses": [
+    {
+      "game": 38,
+      "ply": 57,
+      "decisions": [
+        {
+          "name": "reference",
+          "move": "d9d8",
+          "lost": false,
+          "reply": null
+        },
+        {
+          "name": "unguarded",
+          "move": "e8d7",
+          "lost": true,
+          "reply": "d6d7"
+        },
+        {
+          "name": "candidate",
+          "move": "d9d8",
+          "lost": false,
+          "reply": null
+        }
+      ],
+      "actual": {
+        "player": "candidate",
+        "move": "d9d8",
+        "reply": null
+      }
+    },
+    {
+      "game": 45,
+      "ply": 146,
+      "decisions": [
+        {
+          "name": "reference",
+          "move": "f0e0",
+          "lost": false,
+          "reply": null
+        },
+        {
+          "name": "unguarded",
+          "move": "i4i5",
+          "lost": true,
+          "reply": "d3f4"
+        },
+        {
+          "name": "candidate",
+          "move": "f0e0",
+          "lost": false,
+          "reply": null
+        }
+      ],
+      "actual": {
+        "player": "candidate",
+        "move": "f0e0",
+        "reply": null
+      }
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 import { K, P, type Board, type Move, checked, hasMove, moves } from './rules.ts'
-import { SearchPosition, price } from './evaluation.ts'
+import { SearchPosition, price, type Evaluator } from './evaluation.ts'
 import { probeEndgame } from './endgame.ts'
 import { exchangeScore } from './exchange.ts'
 import { MateGuard } from './guard.ts'
@@ -16,6 +16,7 @@ export type Limits = {
   timeManagement?: boolean
   see?: boolean
   strategy?: boolean
+  evaluator?: Evaluator
   defenseMode?: 'classic' | 'checks' | 'palace'
   pvs?: boolean
   nullMove?: boolean
@@ -70,6 +71,7 @@ export function search(
   level: number,
   previous: string[] = [],
   budget?: number,
+  evaluator?: Evaluator,
 ) {
   return run(
     board,
@@ -78,6 +80,7 @@ export function search(
       depth: [2, 4, 7, 6][level],
       timeMs: budget ?? [120, 480, 1550, 950][level],
       previous,
+      evaluator,
     },
     level,
   ).move
@@ -126,7 +129,7 @@ function run(board: Board, side: number, limits: Limits, level: number): Analysi
   const killers: Move[] = []
   const history = [new Int32Array(8100), new Int32Array(8100)]
   // Abort can unwind any ply. Only the private board is modified.
-  const position = new SearchPosition(board, limits.strategy)
+  const position = new SearchPosition(board, limits.strategy, limits.evaluator)
   const b = position.board
   let nodes = 0,
     qNodes = 0,

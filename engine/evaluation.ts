@@ -1,25 +1,52 @@
 import { type Board, type Move, H, R, C, P, x, y } from './rules.ts'
-import { LineEvaluation, positionalTerms } from './strategy.ts'
+import { LineEvaluation, positionalTerms, lineTables } from './strategy.ts'
 import { boardHash, changeHash } from './table.ts'
+import { phase5Weights, type Weights } from './weights.ts'
 
 export const price = [0, 10000, 115, 120, 310, 645, 330, 70]
 
-const pawnPair = 14,
-  legCost = 5
 const phaseBonus = (balance: number, pieces: number) => balance * Math.max(0, 20 - pieces)
 
 // Tables are indexed from Red's perspective. Rotate Black through 180 degrees.
-const tables = price.map((base, p) =>
-  Int16Array.from({ length: 90 }, (_, i) => {
-    const advance = 9 - y(i),
-      center = 4 - Math.abs(4 - x(i))
-    if (p === P) return base + (advance < 5 ? advance * 4 : 68 + center * 10 - (advance === 9 ? 40 : 0))
-    if (p === H) return base + center * 6 + Math.min(5, advance) * 6 - (advance === 0 ? 14 : 0)
-    if (p === R) return base + center * 3 + Math.min(3, advance) * 6
-    if (p === C) return base + center * 4
-    return base
-  }),
-)
+function squareTables(w: Weights) {
+  return [0, price[1], w.advisor, w.elephant, w.horse, w.rook, w.cannon, w.pawn].map((base, p) =>
+    Int16Array.from({ length: 90 }, (_, i) => {
+      const advance = 9 - y(i),
+        center = 4 - Math.abs(4 - x(i))
+      if (p === P)
+        return (
+          base +
+          (advance < 5 ? advance * 4 : w.crossing + center * w.pawnCenter - (advance === 9 ? 40 : 0))
+        )
+      if (p === H)
+        return (
+          base +
+          center * w.horseCenter +
+          Math.min(5, advance) * w.horseAdvance -
+          (advance === 0 ? 14 : 0)
+        )
+      if (p === R) return base + center * w.rookCenter + Math.min(3, advance) * w.rookAdvance
+      if (p === C) return base + center * w.cannonCenter
+      return base
+    }),
+  )
+}
+
+// Compile once per profile. Never mutate a shared global during a search.
+export function compileEvaluation(weights: Weights) {
+  const w = Object.freeze({ ...weights })
+  for (const k of Object.keys(phase5Weights) as (keyof Weights)[]) {
+    if (
+      !Number.isSafeInteger(w[k]) ||
+      w[k] < 0 ||
+      w[k] > (['advisor', 'elephant', 'horse', 'rook', 'cannon', 'pawn'].includes(k) ? 1000 : 100)
+    )
+      throw new RangeError('Invalid evaluation weight: ' + k)
+  }
+  return { weights: w, tables: squareTables(w), lines: lineTables(w) }
+}
+export type Evaluator = ReturnType<typeof compileEvaluation>
+export const standard = compileEvaluation(phase5Weights)
 
 // A blocked leg can deny one or two destinations, depending on the board edge.
 const legs = Array.from({ length: 90 }, (_, i) => {
@@ -36,7 +63,7 @@ const legs = Array.from({ length: 90 }, (_, i) => {
 })
 
 /** Static score for side to move. Positive favors that side. */
-function baseScore(board: Board, side: number) {
+function baseScore(board: Board, side: number, { tables, weights: { legCost, pawnPair } }: Evaluator) {
   let score = 0,
     pieces = 0,
     balance = 0
@@ -63,9 +90,9 @@ function baseScore(board: Board, side: number) {
 }
 
 /** Each component and the total are positive when favorable to side. */
-export function explainEvaluation(board: Board, side: number) {
-  const base = baseScore(board, side)
-  const terms = positionalTerms(board)
+export function explainEvaluation(board: Board, side: number, evaluator = standard) {
+  const base = baseScore(board, side, evaluator)
+  const terms = positionalTerms(board, evaluator.weights)
   const safety = side * terms.safety || 0,
     coordination = side * terms.coordination || 0
   const threats = side * terms.threats || 0,
@@ -80,8 +107,8 @@ export function explainEvaluation(board: Board, side: number) {
   }
 }
 
-export function evaluate(board: Board, side: number, strategy = true) {
-  return strategy ? explainEvaluation(board, side).total : baseScore(board, side)
+export function evaluate(board: Board, side: number, strategy = true, evaluator = standard) {
+  return strategy ? explainEvaluation(board, side, evaluator).total : baseScore(board, side, evaluator)
 }
 
 // For each occupied square, find every horse whose leg it would block.
@@ -90,7 +117,7 @@ legs.forEach((list, horse) => {
   for (const { square, weight } of list) blocked[square].push({ horse, weight })
 })
 
-function horsePenalty(board: Board, square: number) {
+function horsePenalty(board: Board, square: number, legCost: number) {
   let penalty = 0
   for (const { horse, weight } of blocked[square]) {
     const p = board[horse]
@@ -101,7 +128,12 @@ function horsePenalty(board: Board, square: number) {
 }
 
 // A change to either end of a connected pair affects the pair's bonus.
-function contribution(board: Board, i: number, piece: number) {
+function contribution(
+  board: Board,
+  i: number,
+  piece: number,
+  { tables, weights: { legCost, pawnPair } }: Evaluator,
+) {
   const kind = Math.abs(piece),
     sign = Math.sign(piece),
     square = sign > 0 ? i : 89 - i
@@ -126,12 +158,14 @@ export class SearchPosition {
 
   private readonly strategy?: LineEvaluation
 
-  constructor(board: Board, strategy = true) {
-    if (strategy) this.strategy = new LineEvaluation(board)
+  private readonly evaluator: Evaluator
+  constructor(board: Board, strategy = true, evaluator = standard) {
+    this.evaluator = evaluator
+    if (strategy) this.strategy = new LineEvaluation(board, evaluator.lines)
     this.board = board.slice()
     this.hash = boardHash(board)
     for (const piece of board) if (piece) this.material(piece, 1)
-    this.base = baseScore(board, 1) - phaseBonus(this.balance, this.pieces)
+    this.base = baseScore(board, 1, evaluator) - phaseBonus(this.balance, this.pieces)
   }
 
   private material(piece: number, delta: number) {
@@ -162,17 +196,17 @@ export class SearchPosition {
     this.saved.push(this.base)
     // Vacating the source unblocks adjacent horses. The destination changes
     // occupancy only on a non-capture. Remove the old piece before adding its replacement.
-    this.base -= contribution(b, from, piece)
-    this.base += horsePenalty(b, from)
+    this.base -= contribution(b, from, piece, this.evaluator)
+    this.base += horsePenalty(b, from, this.evaluator.weights.legCost)
     b[from] = 0
     if (captured) {
-      this.base -= contribution(b, to, captured)
+      this.base -= contribution(b, to, captured, this.evaluator)
       this.material(captured, -1)
     } else {
-      this.base -= horsePenalty(b, to)
+      this.base -= horsePenalty(b, to, this.evaluator.weights.legCost)
     }
     b[to] = piece
-    this.base += contribution(b, to, piece)
+    this.base += contribution(b, to, piece, this.evaluator)
     this.strategy?.update(b, move, captured)
     return captured
   }
