@@ -33,12 +33,12 @@ export function predict(row: Row, w: Weights) {
 export const probability = (score: number) => 1 / (1 + Math.exp(-score / 180))
 const loss = (score: number, target: number) =>
   Math.log1p(Math.exp(score / 180)) - (target * score) / 180
-export function measure(rows: Row[], weights: Weights) {
+export function measure(rows: Row[], weights: Weights, scale = 1) {
   if (!rows.length) throw new Error('Empty evaluation set')
   let entropy = 0,
     mse = 0
   for (const row of rows) {
-    const score = predict(row, weights)
+    const score = predict(row, weights) * scale
     entropy += loss(score, row.target)
     mse += (probability(score) - row.target) ** 2
   }
@@ -108,4 +108,22 @@ export function fit(rows: Row[]) {
     }
   }
   return w
+}
+
+// Logistic calibration for evaluation only. Optimize one nonnegative scale
+// on training games by bisection of the monotone cross-entropy derivative.
+export function calibrate(training: Row[], weights: Weights) {
+  if (!training.length) throw new Error('Empty calibration set')
+  const scores = training.map((r) => predict(r, weights))
+  let low = 0,
+    high = 4
+  for (let i = 0; i < 32; i++) {
+    const mid = (low + high) / 2
+    let gradient = 0
+    for (let j = 0; j < scores.length; j++)
+      gradient += scores[j] * (probability(mid * scores[j]) - training[j].target)
+    if (gradient > 0) high = mid
+    else low = mid
+  }
+  return Number(((low + high) / 2).toFixed(5))
 }

@@ -21,6 +21,8 @@ npm run bench
 
 [第六阶段报告](benchmarks/phase6.md)记录逐手败局复盘、20 项评估权重的离线优化和候选方案对局结果。运行 `node tools/tune.ts` 可从归档标签重现训练。
 
+[第七阶段报告](benchmarks/phase7.md)介绍自博弈生成、按开局分组、训练与复验。运行 `node tools/learn.ts benchmarks/phase7-games.json /tmp/yijing-data` 可生成三个 JSONL 数据集和权重报告。
+
 ## 运行完整版
 
 使用 Node.js 24 和 npm。项目使用 Node 原生 TypeScript 支持，生产服务器不需要 Vite 进程。

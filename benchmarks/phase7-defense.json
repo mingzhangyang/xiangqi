@@ -1,0 +1,131 @@
+{
+  "depth": 3,
+  "candidateWeights": {
+    "advisor": 100,
+    "elephant": 90,
+    "horse": 270,
+    "rook": 580,
+    "cannon": 290,
+    "pawn": 46,
+    "horseCenter": 1,
+    "horseAdvance": 1,
+    "legCost": 7,
+    "cannonCenter": 0,
+    "rookCenter": 2,
+    "rookAdvance": 1,
+    "crossing": 40,
+    "pawnCenter": 3,
+    "pawnPair": 2,
+    "rookMobility": 1,
+    "cannonMobility": 0,
+    "support": 0,
+    "attackRook": 11,
+    "attackMinor": 16
+  },
+  "tested": 258,
+  "forced": 86,
+  "counts": {
+    "reference": 0,
+    "unguarded": 3,
+    "candidate": 0
+  },
+  "played": {
+    "candidate": {
+      "tested": 246,
+      "misses": 0
+    },
+    "reference": {
+      "tested": 12,
+      "misses": 0
+    }
+  },
+  "misses": [
+    {
+      "game": 4,
+      "ply": 250,
+      "decisions": [
+        {
+          "name": "reference",
+          "move": "c8c1",
+          "lost": false,
+          "reply": null
+        },
+        {
+          "name": "unguarded",
+          "move": "c8e8",
+          "lost": true,
+          "reply": "e7e8"
+        },
+        {
+          "name": "candidate",
+          "move": "c8c1",
+          "lost": false,
+          "reply": null
+        }
+      ],
+      "actual": {
+        "player": "candidate",
+        "move": "c8c1",
+        "reply": null
+      }
+    },
+    {
+      "game": 12,
+      "ply": 58,
+      "decisions": [
+        {
+          "name": "reference",
+          "move": "c4c5",
+          "lost": false,
+          "reply": null
+        },
+        {
+          "name": "unguarded",
+          "move": "h1f1",
+          "lost": true,
+          "reply": "g7d7"
+        },
+        {
+          "name": "candidate",
+          "move": "c4c5",
+          "lost": false,
+          "reply": null
+        }
+      ],
+      "actual": {
+        "player": "candidate",
+        "move": "c4c5",
+        "reply": null
+      }
+    },
+    {
+      "game": 37,
+      "ply": 54,
+      "decisions": [
+        {
+          "name": "reference",
+          "move": "g0e2",
+          "lost": false,
+          "reply": null
+        },
+        {
+          "name": "unguarded",
+          "move": "e0d0",
+          "lost": true,
+          "reply": "d1f1"
+        },
+        {
+          "name": "candidate",
+          "move": "g0e2",
+          "lost": false,
+          "reply": null
+        }
+      ],
+      "actual": {
+        "player": "candidate",
+        "move": "g0e2",
+        "reply": null
+      }
+    }
+  ]
+}

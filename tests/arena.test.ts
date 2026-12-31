@@ -15,6 +15,8 @@ for (const [file, book, continuations] of [
   ['arena-31125ca', validationOpenings, false],
   ['phase5-fairy-validation', validationOpenings, false],
   ['phase6-fairy-validation', validationOpenings, false],
+  ['phase7-fairy-validation', validationOpenings, false],
+  ['phase7-vs-44b7a79', validationOpenings, false],
   ['arena-44b7a79', validationOpenings, false],
 ] as const) {
   test(file + ' games replay to the reported results, including continuations', () => {

@@ -129,7 +129,8 @@ node engine/cli.ts 1 '4k4/9/9/9/9/9/P8/9/9/3K5 w'
 | endgame.ts、endgame-data.ts | 将帅与单一进攻子的残局查询和预生成表 |
 | opening.ts | 网页的首回合候选着法 |
 | solver.ts | 限步强制取胜与防守反驳，供残局和战术验算使用 |
-| fen.ts | 解析 FEN 和输出 ICCS 坐标 |
+| fen.ts | 解析和输出 FEN，输出 ICCS 坐标 |
+| weights.ts | 第五阶段默认权重和第六阶段候选权重 |
 
 置换表存储深度、上下界或精确分、最佳着法。杀棋距离相对当前节点保存。搜索在私有棋盘上运行，超时退出不会改变调用者局面。
 
@@ -148,3 +149,5 @@ const result = analyze(initial, 1, { depth: 4, evaluator })
 ```
 
 `evaluate(board, side, strategy, evaluator)` 和 `search(board, side, level, previous, budget, evaluator)` 的最后一个参数也可选。读取本地训练报告时传入 `compileEvaluation(report.weights)`。只有离线采集外部标签需要 UCI 程序。训练、搜索、前端和自博弈均可脱离该程序运行。
+
+`formatFen(board, side)` 生成含布局和行棋方的两字段 FEN，用 N 和 B 表示马、象。它不保存时钟及重复局面历史。完整的训练棋谱和重放过程见[自博弈数据说明](../benchmarks/phase7.md)。

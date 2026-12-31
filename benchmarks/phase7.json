@@ -1,0 +1,125 @@
+{
+  "schema": "yijing-selfplay-v1",
+  "engine": "Yijing phase 6 / phase5Weights",
+  "config": {
+    "seed": 1701,
+    "rounds": 4,
+    "depth": 3,
+    "nodes": 4000,
+    "limit": 360
+  },
+  "source": "e2c57fc514319cc71a4c5aa9bc622941f74af3ac8f2954c452e53d40e1625958",
+  "stats": {
+    "red": 34,
+    "black": 32,
+    "draw": 29,
+    "unfinished": 1,
+    "decisions": 11197,
+    "unlabeled": 360,
+    "incompleteDepth": 0,
+    "duplicates": 442
+  },
+  "scales": {
+    "prior": 0.46162,
+    "candidate": 0.5916
+  },
+  "weights": {
+    "advisor": 100,
+    "elephant": 90,
+    "horse": 270,
+    "rook": 580,
+    "cannon": 290,
+    "pawn": 46,
+    "horseCenter": 1,
+    "horseAdvance": 1,
+    "legCost": 7,
+    "cannonCenter": 0,
+    "rookCenter": 2,
+    "rookAdvance": 1,
+    "crossing": 40,
+    "pawnCenter": 3,
+    "pawnPair": 2,
+    "rookMobility": 1,
+    "cannonMobility": 0,
+    "support": 0,
+    "attackRook": 11,
+    "attackMinor": 16
+  },
+  "results": {
+    "train": {
+      "games": 62,
+      "openings": 16,
+      "sha256": "ba619f2f1494bc6199f4afea06ed96657d134a77585292bfd86b9900148465cb",
+      "prior": {
+        "positions": 6992,
+        "crossEntropy": 0.6361756070278589,
+        "mse": 0.10518755541973654
+      },
+      "candidate": {
+        "positions": 6992,
+        "crossEntropy": 0.5914053900022069,
+        "mse": 0.09386684746297914
+      },
+      "calibratedPrior": {
+        "positions": 6992,
+        "crossEntropy": 0.5685024541016096,
+        "mse": 0.09044665622227231
+      },
+      "calibratedCandidate": {
+        "positions": 6992,
+        "crossEntropy": 0.5636008969076369,
+        "mse": 0.08785259597974081
+      }
+    },
+    "validation": {
+      "games": 16,
+      "openings": 4,
+      "sha256": "d3887e400522072f68743dd2063ba3f873ed2c597ac25812aded771aa75d84ad",
+      "prior": {
+        "positions": 1596,
+        "crossEntropy": 0.4799201666172521,
+        "mse": 0.09712577208129168
+      },
+      "candidate": {
+        "positions": 1596,
+        "crossEntropy": 0.46677045715200915,
+        "mse": 0.09148406222312704
+      },
+      "calibratedPrior": {
+        "positions": 1596,
+        "crossEntropy": 0.5005937929279289,
+        "mse": 0.10524978660518355
+      },
+      "calibratedCandidate": {
+        "positions": 1596,
+        "crossEntropy": 0.4906314782228007,
+        "mse": 0.10059272046740535
+      }
+    },
+    "test": {
+      "games": 16,
+      "openings": 4,
+      "sha256": "d2e4bf5b63be6b1eca3aec05db10014671b4eb03aeecd289088846eab8b6b976",
+      "prior": {
+        "positions": 1807,
+        "crossEntropy": 0.595090844033341,
+        "mse": 0.08722418670740459
+      },
+      "candidate": {
+        "positions": 1807,
+        "crossEntropy": 0.5709070939797394,
+        "mse": 0.08015264527653786
+      },
+      "calibratedPrior": {
+        "positions": 1807,
+        "crossEntropy": 0.5575364740945234,
+        "mse": 0.07186548838489311
+      },
+      "calibratedCandidate": {
+        "positions": 1807,
+        "crossEntropy": 0.5574596147888539,
+        "mse": 0.07207865635661247
+      }
+    }
+  }
+}

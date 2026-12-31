@@ -32,3 +32,29 @@ export function iccs(m: Move) {
   const square = (i: number) => 'abcdefghi'[x(i)] + (9 - y(i))
   return square(m.from) + square(m.to)
 }
+
+// Canonical two-field FEN, omitting move clocks and repetition history.
+export function formatFen(board: Board, side: number) {
+  if (board.length !== 90 || Math.abs(side) !== 1) throw new Error('Invalid position')
+  let placement = ''
+  for (let i = 0; i < 90; i += 9) {
+    if (i) placement += '/'
+    let empty = 0
+    for (let j = i; j < i + 9; j++) {
+      const p = board[j]
+      if (!Number.isInteger(p) || Math.abs(p) > 7) throw new Error('Unknown piece')
+      if (!p) {
+        empty++
+        continue
+      }
+      if (empty) placement += empty
+      empty = 0
+      const c = pieces[Math.abs(p)]
+      placement += p > 0 ? c.toUpperCase() : c
+    }
+    if (empty) placement += empty
+  }
+  for (const king of [K, -K])
+    if (board.filter((p) => p === king).length !== 1) throw new Error('Expected one general per side')
+  return placement + (side === 1 ? ' w' : ' b')
+}
