@@ -147,7 +147,13 @@ test('PVS searches improving moves again and preserves full-window scores', () =
 test('selective search saves nodes in the opening and skips null moves with sparse material', () => {
   // Pin the original search tree here. The new evaluator visits different
   // cutoffs, which are covered separately in strategy.test.ts.
-  const limits = { depth: 5, strategy: false, defenseMode: 'classic' as const }
+  const limits = {
+    depth: 5,
+    strategy: false,
+    see: false,
+    endgame: false,
+    defenseMode: 'classic' as const,
+  }
   const reference = analyze(initial, 1, { ...limits, nullMove: false, lmr: false })
   const result = analyze(initial, 1, limits)
   assert.ok(result.nullProbes >= result.nullCutoffs && result.nullCutoffs > 0)
@@ -166,7 +172,13 @@ test('a promising reduced move triggers a full-depth retry in the flying elephan
   const { board, side } = line(
     'c0e2 h7e7 b0c2 h9g7 a0b0 i9h9 h0g2 g6g5 b2b9 a9b9 i0i2 g7f5 h2h0 f5g3 i2i0 h9h2 c2e1 b7b2 i3i4 e7i7',
   )
-  const limits = { depth: 5, strategy: false, defenseMode: 'classic' as const }
+  const limits = {
+    depth: 5,
+    strategy: false,
+    see: false,
+    endgame: false,
+    defenseMode: 'classic' as const,
+  }
   const reference = analyze(board, side, { ...limits, lmr: false })
   const reduced = analyze(board, side, limits)
   assert.equal(reference.reductions, 0)

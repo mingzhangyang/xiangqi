@@ -1,13 +1,15 @@
-// Play the current engine against a trusted checkout exposing the search() API.
+// Compare with a trusted local search() module or a UCI Xiangqi executable.
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { search, initial, iccs, type Move } from '../engine/index.ts'
 import { create, defaults, makeMove, turn } from '../src/game.ts'
 import { openings, matchOpenings, validationOpenings } from './positions.ts'
+import { UciOpponent } from './uci.ts'
 import { pairedScore } from './pairs.ts'
 
 const [reference, time = '60', limit = '240', suite = 'classic', jobs = '1'] = process.argv.slice(2)
+const external = reference?.startsWith('uci:')
 const book =
   suite === 'validation' ? validationOpenings : suite === 'extended' ? matchOpenings : openings
 const workers = Number(jobs)
@@ -15,17 +17,22 @@ const timeMs = Number(time),
   maxPlies = Number(limit)
 if (
   !reference ||
+  reference === 'uci:' ||
   !['classic', 'extended', 'validation'].includes(suite) ||
   workers > book.length ||
   ![timeMs, maxPlies, workers].every((n) => Number.isSafeInteger(n) && n > 0)
 )
   throw new Error(
-    'Usage: node tools/arena.ts <reference-module> [ms-per-move] [max-plies-after-opening] [classic|extended|validation] [workers]',
+    'Usage: node tools/arena.ts <reference-module|uci:executable> [ms-per-move] [max-plies-after-opening] [classic|extended|validation] [workers]',
   )
 const totals = { win: 0, draw: 0, loss: 0, unfinished: 0 }
-type GameRecord = ReturnType<typeof playGame>
+type GameRecord = Awaited<ReturnType<typeof playGame>>
 
-function playGame(baseline: typeof search, opening: (typeof openings)[number], color: number) {
+async function playGame(
+  baseline: typeof search | UciOpponent,
+  opening: (typeof openings)[number],
+  color: number,
+) {
   let game = create({ ...defaults, mode: 'local', minutes: 0 })
   function apply(m: Move | undefined) {
     if (!m) throw new Error('Missing move in ' + opening.name)
@@ -33,6 +40,7 @@ function playGame(baseline: typeof search, opening: (typeof openings)[number], c
     if (next === game) throw new Error('Illegal move in ' + opening.name + ': ' + JSON.stringify(m))
     game = next
   }
+  if (baseline instanceof UciOpponent) await baseline.newGame()
   for (const m of opening.history) apply(m)
   const elapsed = [0, 0],
     counts = [0, 0]
@@ -43,7 +51,13 @@ function playGame(baseline: typeof search, opening: (typeof openings)[number], c
     const board = game.steps.at(-1)!.board.slice()
     const previous = game.steps.slice(-11, -1).map((step) => step.board.join())
     const start = performance.now()
-    const move = engine(board, side, 2, previous, timeMs)
+    const move =
+      engine instanceof UciOpponent
+        ? await engine.choose(
+            game.steps.slice(1).map((step) => step.move!),
+            timeMs,
+          )
+        : engine(board, side, 2, previous, timeMs)
     elapsed[player] += performance.now() - start
     counts[player]++
     apply(move)
@@ -74,27 +88,39 @@ function playGame(baseline: typeof search, opening: (typeof openings)[number], c
 // Both colors for each opening stay on the same worker, alternating which
 // engine plays Red first. Sorting by opening index keeps the report stable.
 async function playPairs(worker: number) {
-  const baseline: typeof search = (await import(pathToFileURL(resolve(reference)).href)).search
-  if (typeof baseline !== 'function') throw new Error('Reference must export search()')
-  for (const engine of [search, baseline]) engine(initial.slice(), 1, 2, [], timeMs)
-  const games: GameRecord[] = []
-  for (let i = worker; i < book.length; i += workers) {
-    for (const color of i % 2 ? [-1, 1] : [1, -1]) {
-      const game = playGame(baseline, book[i], color)
-      games.push(game)
-      console.error(game.opening, color, game.result, game.reason)
+  const baseline: typeof search | UciOpponent = external
+    ? new UciOpponent(resolve(reference.slice(4)))
+    : (await import(pathToFileURL(resolve(reference)).href)).search
+  try {
+    let id = reference
+    if (baseline instanceof UciOpponent) id = 'uci:' + (await baseline.initialize())
+    else {
+      if (typeof baseline !== 'function') throw new Error('Reference must export search()')
+      baseline(initial.slice(), 1, 2, [], timeMs)
     }
+    search(initial.slice(), 1, 2, [], timeMs)
+    const games: GameRecord[] = []
+    for (let i = worker; i < book.length; i += workers) {
+      for (const color of i % 2 ? [-1, 1] : [1, -1]) {
+        const game = await playGame(baseline, book[i], color)
+        games.push(game)
+        console.error(game.opening, color, game.result, game.reason)
+      }
+    }
+    return { games, id }
+  } finally {
+    if (baseline instanceof UciOpponent) baseline.close()
   }
-  return games
 }
 
 function startWorker(index: number) {
-  return new Promise<GameRecord[]>((resolve, reject) => {
+  type PairResult = Awaited<ReturnType<typeof playPairs>>
+  return new Promise<PairResult>((resolve, reject) => {
     const worker = new Worker(new URL(import.meta.url), {
       workerData: index,
       argv: process.argv.slice(2),
     })
-    let records: GameRecord[] | undefined
+    let records: PairResult | undefined
     worker.on('message', (games) => {
       records = games
     })
@@ -109,10 +135,12 @@ function startWorker(index: number) {
 if (!isMainThread) {
   parentPort!.postMessage(await playPairs(workerData))
 } else {
-  const games =
+  const groups =
     workers === 1
-      ? await playPairs(0)
-      : (await Promise.all(Array.from({ length: workers }, (_, i) => startWorker(i)))).flat()
+      ? [await playPairs(0)]
+      : await Promise.all(Array.from({ length: workers }, (_, i) => startWorker(i)))
+  if (groups.some((g) => g.id !== groups[0].id)) throw new Error('Inconsistent reference engines')
+  const games = groups.flatMap((g) => g.games)
   const order = new Map(book.map(({ name }, i) => [name, i]))
   games.sort((a, b) => order.get(a.opening)! - order.get(b.opening)!)
   for (const g of games) totals[g.result]++
@@ -122,7 +150,7 @@ if (!isMainThread) {
     JSON.stringify(
       {
         node: process.version,
-        reference,
+        reference: groups[0].id,
         timeMs,
         maxPlies,
         suite,

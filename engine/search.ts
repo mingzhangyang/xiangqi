@@ -1,5 +1,7 @@
 import { K, P, type Board, type Move, checked, hasMove, moves } from './rules.ts'
 import { SearchPosition, price } from './evaluation.ts'
+import { probeEndgame } from './endgame.ts'
+import { exchangeScore } from './exchange.ts'
 
 export type Limits = {
   depth?: number
@@ -7,6 +9,8 @@ export type Limits = {
   maxNodes?: number
   tableSize?: number
   previous?: readonly string[]
+  endgame?: boolean
+  see?: boolean
   strategy?: boolean
   defenseMode?: 'classic' | 'checks' | 'palace'
   pvs?: boolean
@@ -30,6 +34,9 @@ export type Analysis = {
   nullCutoffs: number
   reductions: number
   reductionResearches: number
+  endgameHits: number
+  seeProbes: number
+  seeDemotions: number
   defenseExtensions: number
   elapsedMs: number
   nps: number
@@ -83,6 +90,8 @@ function run(board: Board, side: number, limits: Limits, level: number): Analysi
     lmr = level >= 2,
     nullMargin = price[P],
     lmrMargin = price[P] * 1.5,
+    endgame = level >= 2,
+    see = level >= 2,
     defenseExtension = level >= 2,
     defenseMode = 'palace',
   } = limits
@@ -123,20 +132,33 @@ function run(board: Board, side: number, limits: Limits, level: number): Analysi
     nullCutoffs: 0,
     reductions: 0,
     reductionResearches: 0,
+    endgameHits: 0,
+    seeProbes: 0,
+    seeDemotions: 0,
     defenseExtensions: 0,
   }
   const priorities = new Int32Array(8100)
-  function order(list: Move[], s: number, ply: number, best?: Move) {
+  function order(list: Move[], s: number, ply: number, best?: Move, capturesOnly = false) {
     if (list.length < 2) return list
     const scores = history[s > 0 ? 0 : 1]
     for (const m of list) {
-      priorities[index(m)] = same(m, best)
-        ? 1000000
-        : b[m.to]
-          ? 200000 + price[Math.abs(b[m.to])] * 20 - price[Math.abs(b[m.from])]
-          : same(m, killers[ply])
-            ? 100000
-            : scores[index(m)]
+      const key = index(m)
+      if (same(m, best)) priorities[key] = 1000000
+      else if (b[m.to]) {
+        const victim = price[Math.abs(b[m.to])]
+        const attacker = price[Math.abs(b[m.from])]
+        let priority = 200000 + victim * 20 - attacker
+        // A capture worth at least the attacker cannot lose material in SEE.
+        // Delay losing trades but never discard them or reduce their depth.
+        if (see && !capturesOnly && victim < attacker) {
+          stats.seeProbes++
+          if (exchangeScore(b, m, true) < 0) {
+            priority -= 300000
+            stats.seeDemotions++
+          }
+        }
+        priorities[key] = priority
+      } else priorities[key] = same(m, killers[ply]) ? 100000 : scores[key]
     }
     return list.sort((a, z) => priorities[index(z)] - priorities[index(a)])
   }
@@ -178,6 +200,14 @@ function run(board: Board, side: number, limits: Limits, level: number): Analysi
   ): number {
     if (nodes >= maxNodes || ((nodes & 127) === 0 && performance.now() >= deadline)) throw abort
     nodes++
+    if (endgame && position.pieceCount <= 3) {
+      const hit = probeEndgame(b, s)
+      if (hit) {
+        stats.endgameHits++
+        if (hit.plies === null) return 0
+        return (hit.outcome === 'win' ? 1 : -1) * (mate - ply - hit.plies)
+      }
+    }
     const low = alpha
     // Full position + turn avoids collisions. Quiescence has a separate horizon.
     const key = depth > 0 && tableSize && !extended ? String.fromCharCode(s, ...b) : ''
@@ -217,7 +247,7 @@ function run(board: Board, side: number, limits: Limits, level: number): Analysi
         return beta
       }
     }
-    const list = order(moves(b, s, -1, quiet), s, ply, entry?.move)
+    const list = order(moves(b, s, -1, quiet), s, ply, entry?.move, quiet)
     if (!list.length) return quiet ? alpha : -mate + ply
     // Extend forced replies and trapped generals at the horizon. An exposed
     // general off its back rank can be in danger even with many other moves.
@@ -277,6 +307,7 @@ function run(board: Board, side: number, limits: Limits, level: number): Analysi
   }
 
   const root = moves(b, side)
+  const solved = endgame && position.pieceCount <= 3 && !!probeEndgame(b, side)
   let move = root[0],
     score = root.length ? null : -mate
   let completed = 0,
@@ -288,7 +319,7 @@ function run(board: Board, side: number, limits: Limits, level: number): Analysi
       for (const m of order(root, side, 0, move)) {
         const captured = position.make(m)
         const noise = level === 0 ? Math.random() * 140 : level === 1 ? Math.random() * 14 : 0
-        const bias = noise - (previous.length && previous.includes(b.join()) ? 85 : 0)
+        const bias = solved ? 0 : noise - (previous.length && previous.includes(b.join()) ? 85 : 0)
         const v = child(side, depth, max - bias, Infinity, 0, max !== -Infinity, false) + bias
         position.undo(m, captured)
         if (v > max) {
@@ -299,7 +330,7 @@ function run(board: Board, side: number, limits: Limits, level: number): Analysi
       move = candidate
       score = max
       completed = depth
-      if (max >= winning) break
+      if (solved || max >= winning) break
     } catch (e) {
       if (e !== abort) throw e
       stopped = true

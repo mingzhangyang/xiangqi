@@ -19,11 +19,24 @@ const profiles = {
   strategyOnly: { strategy: true, defenseMode: 'classic' },
   extensionOnly: { strategy: false, defenseMode: 'palace' },
   firstTrial: { strategy: true, defenseMode: 'checks' },
-  candidate: { strategy: true, defenseMode: 'palace' },
+  phase3: { strategy: true, defenseMode: 'palace' },
+  candidate: { see: true, endgame: true },
 } satisfies Record<string, Limits>
-const counts = { phase2: 0, pruning: 0, strategyOnly: 0, extensionOnly: 0, firstTrial: 0, candidate: 0 }
+const counts = {
+  phase2: 0,
+  pruning: 0,
+  strategyOnly: 0,
+  extensionOnly: 0,
+  firstTrial: 0,
+  phase3: 0,
+  candidate: 0,
+}
 const names = Object.keys(profiles) as (keyof typeof profiles)[]
 const misses = []
+const played = {
+  candidate: { tested: 0, misses: 0 },
+  reference: { tested: 0, misses: 0 },
+}
 let tested = 0,
   forced = 0
 for (const [i, game] of games.entries()) {
@@ -47,18 +60,28 @@ for (const [i, game] of games.entries()) {
       return proof
     }
     const decisions = names.map((name) => {
-      const move = analyze(board, side, { depth, ...profiles[name] }).move!
+      const move = analyze(board, side, { depth, see: false, endgame: false, ...profiles[name] }).move!
       const reply = refutation(move)
       return { name, move: iccs(move), lost: !!reply, reply }
     })
     const failed = decisions.filter((d) => d.lost)
-    if (failed.length === names.length && moves(board, side).every(refutation)) {
+    // The losing player moved here in the actual timed game. Attribute
+    // this independently of every fixed-depth reconstruction above.
+    const legal = moves(board, side)
+    const actual = legal.find((m) => iccs(m) === tokens[ply])
+    if (!actual) throw new Error('Invalid game ' + (i + 1) + ' at ply ' + ply)
+    const reply = refutation(actual)
+    if (failed.length === names.length && reply && legal.every(refutation)) {
       forced++
       continue
     }
     tested++
     for (const d of failed) counts[d.name]++
-    if (failed.length) misses.push({ game: i + 1, ply, decisions })
+    const player = game.result === 'loss' ? 'candidate' : 'reference'
+    played[player].tested++
+    if (reply) played[player].misses++
+    if (failed.length || reply)
+      misses.push({ game: i + 1, ply, decisions, actual: { player, move: tokens[ply], reply } })
   }
 }
-console.log(JSON.stringify({ depth, tested, forced, counts, misses }, null, 2))
+console.log(JSON.stringify({ depth, tested, forced, counts, played, misses }, null, 2))

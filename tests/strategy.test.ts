@@ -114,8 +114,9 @@ test('strategic search still exercises null cutoffs and retries reduced moves at
   const mid = line(
     'h2e2 h9g7 h0g2 b7d7 i0h0 b9c7 g3g4 i9h9 h0h6 d7d6 b0c2 g6g5 h6h4 g5g4 h4g4 g7f5 g4f4 f5h6 c2e1 a9b9',
   )
-  const reduced = analyze(mid.board, mid.side, { depth: 5 })
-  const full = analyze(mid.board, mid.side, { depth: 5, lmr: false })
+  // The original midgame's retry depends on the phase-three capture order.
+  const reduced = analyze(mid.board, mid.side, { depth: 5, see: false })
+  const full = analyze(mid.board, mid.side, { depth: 5, see: false, lmr: false })
   assert.ok(reduced.reductionResearches > 0)
   assert.deepEqual(reduced.move, full.move)
   assert.equal(reduced.score, full.score)

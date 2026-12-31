@@ -141,6 +141,10 @@ export class SearchPosition {
     return side * (this.base + phaseBonus(this.balance, this.pieces) + (this.strategy?.score ?? 0)) || 0
   }
 
+  get pieceCount() {
+    return this.pieces
+  }
+
   // Keep null moves out of sparse positions and pawn-only defenses.
   hasNullMoveMaterial(side: number) {
     return this.pieces >= 16 && this.board.includes(side * R)

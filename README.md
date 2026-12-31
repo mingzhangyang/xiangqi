@@ -15,6 +15,8 @@ npm run bench
 
 [棋力测试和首轮数据](benchmarks/README.md)包括固定深度搜索、双向战术题和跨版本换色对局。[第三阶段报告](benchmarks/phase3.md)记录将帅安全、子力协同与短杀防守的改动，附两轮共 96 盘棋谱和独立开局验证结果。
 
+[第四阶段报告](benchmarks/phase4.md)记录静态交换评估、三子残局库和对 Fairy-Stockfish 的换色赛。运行 `node tools/endgame-bench.ts` 可核对 28,647 个有多个选择的残局。外部对手只用于测试，弈境本身仍可独立运行。
+
 ## 运行完整版
 
 使用 Node.js 24 和 npm。项目使用 Node 原生 TypeScript 支持，生产服务器不需要 Vite 进程。

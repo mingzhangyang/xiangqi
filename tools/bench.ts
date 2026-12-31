@@ -6,6 +6,8 @@ import { defensiveTactics, tactics } from './tactics.ts'
 const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: {
+    'no-see': { type: 'boolean' },
+    'no-endgame': { type: 'boolean' },
     'no-strategy': { type: 'boolean' },
     'defense-mode': { type: 'string', default: 'palace' },
     'no-pvs': { type: 'boolean' },
@@ -18,6 +20,8 @@ const defenseMode = values['defense-mode']
 if (defenseMode !== 'classic' && defenseMode !== 'checks' && defenseMode !== 'palace')
   throw new Error('Unknown defense mode')
 const features = {
+  see: !values['no-see'],
+  endgame: !values['no-endgame'],
   strategy: !values['no-strategy'],
   defenseMode,
   pvs: !values['no-pvs'],

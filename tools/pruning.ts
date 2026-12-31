@@ -5,7 +5,7 @@ import { records, replay, type Archive } from './corpus.ts'
 import { defensiveTactics, tactics } from './tactics.ts'
 
 // Freeze the evaluation and horizon policy from the pruning experiments.
-const legacy = { strategy: false, defenseMode: 'classic' as const }
+const legacy = { see: false, endgame: false, strategy: false, defenseMode: 'classic' as const }
 const profiles: Record<string, Limits> = {
   phase2: { nullMargin: 0, lmrMargin: 70, defenseExtension: false },
   extension: { nullMargin: 0, lmrMargin: 70, defenseExtension: true },

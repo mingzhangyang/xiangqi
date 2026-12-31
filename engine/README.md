@@ -26,7 +26,31 @@ if (result.move) console.log(iccs(result.move), result.score, result.depth)
 - `analyze` 不用开局库和随机扰动。默认深度 4，可设 1 至 64。可选 `maxNodes` 严格限制访问节点数，`timeMs` 是每 128 个节点检查一次的软时限。二者默认不限，高深度建议设置预算。每次独立搜索，`tableSize` 默认 32768 项，传 0 可关闭置换表。
 - `depth` 和 `score` 取最后完成的一层，正分有利于行棋方。无历史惩罚时杀棋分为 ±(100000 − 距终局半回合数)。中断时 `stopped` 为真。首层未完成时返回合法备选着、深度 0 和空分数。终局没有着法，得分 -100000。
 - `nodes` 统计全部迭代中的递归访问，含未完成层和静态搜索，不计根。另报静态搜索节点 `qNodes`、深度足够的置换表命中 `ttHits`、走子后发生的 β 截断 `cutoffs`、耗时 `elapsedMs` 和每秒节点 `nps`。
-- `search(board, side, level, previous, budget)` 保留应用棋力档位与毫秒预算，0 和 1 档含随机扰动，2 档用于实战测试，3 档用于提示。`previous` 为当前局面之前的棋盘 `join()` 字符串数组，根节点对重复局面扣 85 分。网页传最近十个。正式判和由棋局层处理。
+- `search(board, side, level, previous, budget)` 保留应用棋力档位与毫秒预算，0 和 1 档含随机扰动，2 档用于实战测试，3 档用于提示。`previous` 为当前局面之前的棋盘 `join()` 字符串数组，除根局面已由残局库完整求解的情况外，根节点对重复局面扣 85 分。网页传最近十个。正式判和由棋局层处理。
+
+## 第四阶段换子与残局
+
+`analyze`、网页高级档和提示默认启用 `see` 和 `endgame`。传入 `{ see: false, endgame: false }` 可复测第三阶段 `d300fab` 的搜索。
+
+### 静态交换评估
+
+`staticExchange(board, move)` 接受合法吃子着法，返回先吃一方的子力净收益，非法或非吃子着法会抛出 `RangeError`。计算限于同一落点上的连续回吃，双方均可停止。每次吃子后重新检查炮架、马腿、象眼、将帅照面和其他自陷被将的情况。按基础子力分比较所有合法回吃，不计位置分、其他落点的将军和后续攻势。
+
+例如，在 `4k4/4r4/9/9/R3p4/9/9/9/9/3K5 w` 中，红车走 `a5e5` 吃卒后会被黑车回吃，交换分为 70 − 645 = −575。
+
+搜索只需判断是否亏子。优先保留上轮首着或置换表推荐着。对其他以大换小的候选吃子，若交换分为负，将它排到安静着法后面。保留弃子攻杀的搜索机会，吃子本身不因该分数被剪掉或降深。仅生成吃子的静态搜索节点沿用原排序。`seeProbes` 统计判定次数，`seeDemotions` 统计后移次数，`nodes` 不包含内部回吃枚举。
+
+### 三子残局库
+
+`probeEndgame(board, side)` 支持双方各有将帅，另有一方仅多一车、马、炮或兵卒，也支持双方只剩将帅。按行棋方视角返回 `outcome`（`win`、`draw`、`loss`）和 `plies`（最优应对下到将死或困毙的半回合数，和棋为 `null`）。超出范围返回 `undefined`。命令行命中时显示 `endgame`。
+
+```sh
+node engine/cli.ts 1 '4k4/9/9/9/9/9/P8/9/9/3K5 w'
+```
+
+这个单兵例子红方可在 19 个半回合内取胜，分数 99981。根局面已入库时，搜索完成一层即可选出最快取胜、守和或最久抵抗的着法。其他局面在搜索中进入库内也会直接取值。`endgameHits` 统计搜索节点命中次数，命中前照常检查节点与时间预算。
+
+表由本项目规则逆向推导，无法强制取胜的循环按和棋处理。表中不含重复历史、无吃子计数或赛事长将长捉责任，实际判和仍由棋局层处理。见[第四阶段测试与生成方法](../benchmarks/phase4.md)。
 
 ## 第三阶段局面评估
 
@@ -41,7 +65,7 @@ if (result.move) console.log(iccs(result.move), result.score, result.depth)
 | `mobility` | 车沿横线和纵线直达的空格数，每格 2 分 |
 | `total` | 以上五项之和，与 `evaluate(board, side)` 一致 |
 
-静态攻防按线路和炮架计算。受牵制的子有时无法实际回吃，是否能兑现威胁由搜索判断。用 `evaluate(board, side, false)` 仅计算基础项。在 `analyze` 中使用 `{ strategy: false, defenseMode: 'classic' }` 可对照上一版 `739e932`。
+静态攻防按线路和炮架计算。受牵制的子有时无法实际回吃，是否能兑现威胁由搜索判断。用 `evaluate(board, side, false)` 仅计算基础项。在 `analyze` 中使用 `{ strategy: false, defenseMode: 'classic', see: false, endgame: false }` 可对照 `739e932`。
 
 搜索时缓存全盘 10 条横线和 9 条纵线的分数，每步重新计算起止格涉及的 3 或 4 条线，并更新受影响的子力、马腿、连兵和九宫相关分值。撤销走子时从栈中恢复。对外的静态分解独立从每个车、炮沿四个方向扫描，可用于核对增量计算。
 
@@ -57,7 +81,7 @@ if (result.move) console.log(iccs(result.move), result.score, result.depth)
 
 空步和降深仅在剩余至少 3 层的零窗口节点使用。被将军或窗口处于杀棋分区间时均跳过。两者有可能遗漏战术，复盘可同时关闭 `nullMove` 和 `lmr` 做对照。
 
-空步剪枝和后期着法降深的余量分别为 `nullMargin` 和 `lmrMargin`，均接受非负整数。复现第二阶段提交 `4198c43` 的设置可传 `{ strategy: false, nullMargin: 0, lmrMargin: 70, defenseExtension: false }`。
+空步剪枝和后期着法降深的余量分别为 `nullMargin` 和 `lmrMargin`，均接受非负整数。复现第二阶段提交 `4198c43` 的设置可传 `{ see: false, endgame: false, strategy: false, nullMargin: 0, lmrMargin: 70, defenseExtension: false }`。
 
 常规搜索最后一层会检查是否需要多看对方一手。用 `defenseMode` 选择触发条件。
 
@@ -77,6 +101,8 @@ if (result.move) console.log(iccs(result.move), result.score, result.depth)
 | search.ts | 迭代加深、Negamax 与 Alpha-Beta、最多 4 层静态延伸、原地走子与撤销、置换表、杀手着法和历史排序 |
 | evaluation.ts | 位置分表、蹩马腿、过河连兵和随剩余子数变化的马炮价值 |
 | strategy.ts | 九宫安全、车炮攻防线路、子力协同与车的活动范围 |
+| exchange.ts | 同一落点的合法回吃和子力交换分 |
+| endgame.ts、endgame-data.ts | 将帅与单一进攻子的残局查询和预生成表 |
 | opening.ts | 网页的首回合候选着法 |
 | solver.ts | 限步强制取胜与防守反驳，供残局和战术验算使用 |
 | fen.ts | 解析 FEN 和输出 ICCS 坐标 |

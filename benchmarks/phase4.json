@@ -1,0 +1,726 @@
+{
+  "baseline": "d300fab",
+  "benchmark": {
+    "phase3": {
+      "node": "v24.22.3",
+      "depth": 5,
+      "features": {
+        "strategy": true,
+        "defenseMode": "palace",
+        "pvs": true,
+        "nullMove": true,
+        "lmr": true,
+        "defenseExtension": true
+      },
+      "runs": 5,
+      "timesMs": [
+        2069.8720680000006,
+        2023.5875879999994,
+        2610.7779960000007,
+        2504.1289340000003,
+        1943.088525000001
+      ],
+      "nodes": 553860,
+      "elapsedMs": 2069.8720680000006,
+      "nps": 267582,
+      "results": [
+        {
+          "name": "初始局面",
+          "side": 1,
+          "move": "b2c2",
+          "score": 30,
+          "depth": 5,
+          "nodes": 106795,
+          "qNodes": 95430,
+          "ttHits": 1806,
+          "cutoffs": 17631,
+          "pvsProbes": 754,
+          "pvsResearches": 10,
+          "nullProbes": 0,
+          "nullCutoffs": 0,
+          "reductions": 158,
+          "reductionResearches": 0,
+          "defenseExtensions": 67,
+          "elapsedMs": 324.58110700000043,
+          "nps": 329024,
+          "stopped": false
+        },
+        {
+          "name": "中炮对屏风马",
+          "side": 1,
+          "move": "b2c2",
+          "score": 57,
+          "depth": 5,
+          "nodes": 166767,
+          "qNodes": 151638,
+          "ttHits": 4975,
+          "cutoffs": 42023,
+          "pvsProbes": 1024,
+          "pvsResearches": 29,
+          "nullProbes": 1,
+          "nullCutoffs": 1,
+          "reductions": 307,
+          "reductionResearches": 0,
+          "defenseExtensions": 91,
+          "elapsedMs": 752.4623779999997,
+          "nps": 221628,
+          "stopped": false
+        },
+        {
+          "name": "仙人指路",
+          "side": -1,
+          "move": "h9g7",
+          "score": 11,
+          "depth": 5,
+          "nodes": 92108,
+          "qNodes": 81548,
+          "ttHits": 3113,
+          "cutoffs": 19671,
+          "pvsProbes": 608,
+          "pvsResearches": 16,
+          "nullProbes": 0,
+          "nullCutoffs": 0,
+          "reductions": 504,
+          "reductionResearches": 0,
+          "defenseExtensions": 383,
+          "elapsedMs": 330.43671900000027,
+          "nps": 278746,
+          "stopped": false
+        },
+        {
+          "name": "飞相局",
+          "side": 1,
+          "move": "b2b9",
+          "score": -55,
+          "depth": 5,
+          "nodes": 15682,
+          "qNodes": 13503,
+          "ttHits": 406,
+          "cutoffs": 2709,
+          "pvsProbes": 365,
+          "pvsResearches": 2,
+          "nullProbes": 35,
+          "nullCutoffs": 14,
+          "reductions": 198,
+          "reductionResearches": 0,
+          "defenseExtensions": 32,
+          "elapsedMs": 54.21948100000009,
+          "nps": 289232,
+          "stopped": false
+        },
+        {
+          "name": "顺炮",
+          "side": -1,
+          "move": "d8d3",
+          "score": 20,
+          "depth": 5,
+          "nodes": 172508,
+          "qNodes": 159267,
+          "ttHits": 4065,
+          "cutoffs": 36916,
+          "pvsProbes": 1099,
+          "pvsResearches": 15,
+          "nullProbes": 1,
+          "nullCutoffs": 1,
+          "reductions": 480,
+          "reductionResearches": 0,
+          "defenseExtensions": 338,
+          "elapsedMs": 608.1723830000001,
+          "nps": 283650,
+          "stopped": false
+        }
+      ],
+      "passed": 18,
+      "total": 18,
+      "defended": 24,
+      "defenseTotal": 24
+    },
+    "candidate": {
+      "node": "v24.22.3",
+      "depth": 5,
+      "features": {
+        "see": true,
+        "endgame": true,
+        "strategy": true,
+        "defenseMode": "palace",
+        "pvs": true,
+        "nullMove": true,
+        "lmr": true,
+        "defenseExtension": true
+      },
+      "runs": 5,
+      "timesMs": [
+        2247.6989560000006,
+        1616.4568839999993,
+        2011.1250640000007,
+        1740.4943500000027,
+        1593.685285999998
+      ],
+      "nodes": 492537,
+      "elapsedMs": 1740.4943500000027,
+      "nps": 282987,
+      "results": [
+        {
+          "name": "初始局面",
+          "side": 1,
+          "move": "b2c2",
+          "score": 30,
+          "depth": 5,
+          "nodes": 97455,
+          "qNodes": 86704,
+          "ttHits": 2135,
+          "cutoffs": 14142,
+          "pvsProbes": 875,
+          "pvsResearches": 15,
+          "nullProbes": 0,
+          "nullCutoffs": 0,
+          "reductions": 154,
+          "reductionResearches": 0,
+          "endgameHits": 0,
+          "seeProbes": 12887,
+          "seeDemotions": 7413,
+          "defenseExtensions": 74,
+          "elapsedMs": 298.25651199999993,
+          "nps": 326749,
+          "stopped": false
+        },
+        {
+          "name": "中炮对屏风马",
+          "side": 1,
+          "move": "b2c2",
+          "score": 57,
+          "depth": 5,
+          "nodes": 137326,
+          "qNodes": 122626,
+          "ttHits": 5019,
+          "cutoffs": 30698,
+          "pvsProbes": 1020,
+          "pvsResearches": 26,
+          "nullProbes": 1,
+          "nullCutoffs": 1,
+          "reductions": 227,
+          "reductionResearches": 0,
+          "endgameHits": 0,
+          "seeProbes": 28551,
+          "seeDemotions": 21819,
+          "defenseExtensions": 37,
+          "elapsedMs": 518.6039470000014,
+          "nps": 264799,
+          "stopped": false
+        },
+        {
+          "name": "仙人指路",
+          "side": -1,
+          "move": "h9g7",
+          "score": 11,
+          "depth": 5,
+          "nodes": 92433,
+          "qNodes": 81861,
+          "ttHits": 3384,
+          "cutoffs": 20570,
+          "pvsProbes": 722,
+          "pvsResearches": 21,
+          "nullProbes": 0,
+          "nullCutoffs": 0,
+          "reductions": 187,
+          "reductionResearches": 0,
+          "endgameHits": 0,
+          "seeProbes": 15583,
+          "seeDemotions": 10385,
+          "defenseExtensions": 223,
+          "elapsedMs": 418.2535719999996,
+          "nps": 220998,
+          "stopped": false
+        },
+        {
+          "name": "飞相局",
+          "side": 1,
+          "move": "b2b9",
+          "score": -55,
+          "depth": 5,
+          "nodes": 16637,
+          "qNodes": 14472,
+          "ttHits": 403,
+          "cutoffs": 2892,
+          "pvsProbes": 365,
+          "pvsResearches": 2,
+          "nullProbes": 35,
+          "nullCutoffs": 14,
+          "reductions": 195,
+          "reductionResearches": 0,
+          "endgameHits": 0,
+          "seeProbes": 2878,
+          "seeDemotions": 2131,
+          "defenseExtensions": 28,
+          "elapsedMs": 53.754955000000336,
+          "nps": 309497,
+          "stopped": false
+        },
+        {
+          "name": "顺炮",
+          "side": -1,
+          "move": "d8d3",
+          "score": 20,
+          "depth": 5,
+          "nodes": 148686,
+          "qNodes": 135261,
+          "ttHits": 4115,
+          "cutoffs": 29678,
+          "pvsProbes": 1276,
+          "pvsResearches": 18,
+          "nullProbes": 1,
+          "nullCutoffs": 1,
+          "reductions": 391,
+          "reductionResearches": 0,
+          "endgameHits": 0,
+          "seeProbes": 43927,
+          "seeDemotions": 29014,
+          "defenseExtensions": 297,
+          "elapsedMs": 451.62536400000135,
+          "nps": 329224,
+          "stopped": false
+        }
+      ],
+      "passed": 18,
+      "total": 18,
+      "defended": 24,
+      "defenseTotal": 24
+    }
+  },
+  "endgame": {
+    "node": "v24.22.3",
+    "depth": 3,
+    "results": [
+      {
+        "piece": 5,
+        "choices": 6582,
+        "winning": 3834,
+        "drawn": 84,
+        "losing": 2664,
+        "phase3": {
+          "preserved": 6582,
+          "optimal": 6582,
+          "nodes": 1824086
+        },
+        "candidate": {
+          "preserved": 6582,
+          "optimal": 6582,
+          "nodes": 75798
+        }
+      },
+      {
+        "piece": 4,
+        "choices": 8136,
+        "winning": 4584,
+        "drawn": 96,
+        "losing": 3456,
+        "phase3": {
+          "preserved": 8136,
+          "optimal": 6654,
+          "nodes": 1189775
+        },
+        "candidate": {
+          "preserved": 8136,
+          "optimal": 8136,
+          "nodes": 41322
+        }
+      },
+      {
+        "piece": 6,
+        "choices": 8838,
+        "winning": 0,
+        "drawn": 8838,
+        "losing": 0,
+        "phase3": {
+          "preserved": 8838,
+          "optimal": 8838,
+          "nodes": 4809775
+        },
+        "candidate": {
+          "preserved": 8838,
+          "optimal": 8838,
+          "nodes": 94068
+        }
+      },
+      {
+        "piece": 7,
+        "choices": 5091,
+        "winning": 2394,
+        "drawn": 840,
+        "losing": 1857,
+        "phase3": {
+          "preserved": 5091,
+          "optimal": 4487,
+          "nodes": 366871
+        },
+        "candidate": {
+          "preserved": 5091,
+          "optimal": 5091,
+          "nodes": 17322
+        }
+      }
+    ]
+  },
+  "checks": [
+    {
+      "source": "arena-d300fab.json",
+      "depth": 3,
+      "tested": 194,
+      "forced": 62,
+      "counts": {
+        "phase2": 12,
+        "pruning": 6,
+        "strategyOnly": 6,
+        "extensionOnly": 3,
+        "firstTrial": 3,
+        "phase3": 3,
+        "candidate": 3
+      },
+      "played": {
+        "candidate": {
+          "tested": 79,
+          "misses": 1
+        },
+        "reference": {
+          "tested": 115,
+          "misses": 1
+        }
+      },
+      "misses": [
+        {
+          "game": 1,
+          "ply": 58,
+          "actual": {
+            "player": "candidate",
+            "move": "b2b1",
+            "reply": "b3b1"
+          },
+          "phase3": {
+            "name": "phase3",
+            "move": "b2b1",
+            "lost": true,
+            "reply": "b3b1"
+          },
+          "candidate": {
+            "name": "candidate",
+            "move": "b2b1",
+            "lost": true,
+            "reply": "b3b1"
+          }
+        },
+        {
+          "game": 16,
+          "ply": 133,
+          "actual": {
+            "player": "reference",
+            "move": "e9f9",
+            "reply": null
+          },
+          "phase3": {
+            "name": "phase3",
+            "move": "c5e7",
+            "lost": true,
+            "reply": "d7e7"
+          },
+          "candidate": {
+            "name": "candidate",
+            "move": "c5e7",
+            "lost": true,
+            "reply": "d7e7"
+          }
+        },
+        {
+          "game": 20,
+          "ply": 93,
+          "actual": {
+            "player": "reference",
+            "move": "h2h8",
+            "reply": "e2e5"
+          },
+          "phase3": {
+            "name": "phase3",
+            "move": "h2h8",
+            "lost": true,
+            "reply": "e2e5"
+          },
+          "candidate": {
+            "name": "candidate",
+            "move": "h2h8",
+            "lost": true,
+            "reply": "e2e5"
+          }
+        }
+      ]
+    },
+    {
+      "source": "phase4-fairy-classic.json",
+      "depth": 3,
+      "tested": 43,
+      "forced": 13,
+      "counts": {
+        "phase2": 1,
+        "pruning": 0,
+        "strategyOnly": 0,
+        "extensionOnly": 0,
+        "firstTrial": 0,
+        "phase3": 0,
+        "candidate": 0
+      },
+      "played": {
+        "candidate": {
+          "tested": 43,
+          "misses": 1
+        },
+        "reference": {
+          "tested": 0,
+          "misses": 0
+        }
+      },
+      "misses": [
+        {
+          "game": 1,
+          "ply": 48,
+          "actual": {
+            "player": "candidate",
+            "move": "a0c0",
+            "reply": "h0g0"
+          },
+          "phase3": {
+            "name": "phase3",
+            "move": "f3h2",
+            "lost": false,
+            "reply": null
+          },
+          "candidate": {
+            "name": "candidate",
+            "move": "f3h2",
+            "lost": false,
+            "reply": null
+          }
+        }
+      ]
+    },
+    {
+      "source": "phase4-fairy-validation.json",
+      "depth": 3,
+      "tested": 249,
+      "forced": 79,
+      "counts": {
+        "phase2": 7,
+        "pruning": 2,
+        "strategyOnly": 3,
+        "extensionOnly": 2,
+        "firstTrial": 3,
+        "phase3": 3,
+        "candidate": 3
+      },
+      "played": {
+        "candidate": {
+          "tested": 219,
+          "misses": 3
+        },
+        "reference": {
+          "tested": 30,
+          "misses": 0
+        }
+      },
+      "misses": [
+        {
+          "game": 9,
+          "ply": 32,
+          "actual": {
+            "player": "candidate",
+            "move": "g3g4",
+            "reply": "c3b1"
+          },
+          "phase3": {
+            "name": "phase3",
+            "move": "c0a2",
+            "lost": false,
+            "reply": null
+          },
+          "candidate": {
+            "name": "candidate",
+            "move": "c0a2",
+            "lost": false,
+            "reply": null
+          }
+        },
+        {
+          "game": 26,
+          "ply": 45,
+          "actual": {
+            "player": "candidate",
+            "move": "a5a4",
+            "reply": "c8d8"
+          },
+          "phase3": {
+            "name": "phase3",
+            "move": "a5a4",
+            "lost": true,
+            "reply": "c8d8"
+          },
+          "candidate": {
+            "name": "candidate",
+            "move": "a5a4",
+            "lost": true,
+            "reply": "c8d8"
+          }
+        },
+        {
+          "game": 29,
+          "ply": 74,
+          "actual": {
+            "player": "candidate",
+            "move": "e2g4",
+            "reply": null
+          },
+          "phase3": {
+            "name": "phase3",
+            "move": "e2c4",
+            "lost": true,
+            "reply": "g3h1"
+          },
+          "candidate": {
+            "name": "candidate",
+            "move": "e2c4",
+            "lost": true,
+            "reply": "g3h1"
+          }
+        },
+        {
+          "game": 36,
+          "ply": 50,
+          "actual": {
+            "player": "candidate",
+            "move": "c5c7",
+            "reply": null
+          },
+          "phase3": {
+            "name": "phase3",
+            "move": "g7f9",
+            "lost": true,
+            "reply": "d4d1"
+          },
+          "candidate": {
+            "name": "candidate",
+            "move": "g7f9",
+            "lost": true,
+            "reply": "d4d1"
+          }
+        },
+        {
+          "game": 44,
+          "ply": 58,
+          "actual": {
+            "player": "candidate",
+            "move": "g0i2",
+            "reply": "h5h1"
+          },
+          "phase3": {
+            "name": "phase3",
+            "move": "a3a4",
+            "lost": false,
+            "reply": null
+          },
+          "candidate": {
+            "name": "candidate",
+            "move": "a3a4",
+            "lost": false,
+            "reply": null
+          }
+        }
+      ]
+    },
+    {
+      "source": "phase4-fairy-validation.json",
+      "depth": 4,
+      "tested": 249,
+      "forced": 79,
+      "counts": {
+        "phase2": 0,
+        "pruning": 0,
+        "strategyOnly": 0,
+        "extensionOnly": 0,
+        "firstTrial": 0,
+        "phase3": 0,
+        "candidate": 0
+      },
+      "played": {
+        "candidate": {
+          "tested": 219,
+          "misses": 3
+        },
+        "reference": {
+          "tested": 30,
+          "misses": 0
+        }
+      },
+      "misses": [
+        {
+          "game": 9,
+          "ply": 32,
+          "actual": {
+            "player": "candidate",
+            "move": "g3g4",
+            "reply": "c3b1"
+          },
+          "phase3": {
+            "name": "phase3",
+            "move": "c0a2",
+            "lost": false,
+            "reply": null
+          },
+          "candidate": {
+            "name": "candidate",
+            "move": "c0a2",
+            "lost": false,
+            "reply": null
+          }
+        },
+        {
+          "game": 26,
+          "ply": 45,
+          "actual": {
+            "player": "candidate",
+            "move": "a5a4",
+            "reply": "c8d8"
+          },
+          "phase3": {
+            "name": "phase3",
+            "move": "i7i8",
+            "lost": false,
+            "reply": null
+          },
+          "candidate": {
+            "name": "candidate",
+            "move": "i7i8",
+            "lost": false,
+            "reply": null
+          }
+        },
+        {
+          "game": 44,
+          "ply": 58,
+          "actual": {
+            "player": "candidate",
+            "move": "g0i2",
+            "reply": "h5h1"
+          },
+          "phase3": {
+            "name": "phase3",
+            "move": "c1b1",
+            "lost": false,
+            "reply": null
+          },
+          "candidate": {
+            "name": "candidate",
+            "move": "c1b1",
+            "lost": false,
+            "reply": null
+          }
+        }
+      ]
+    }
+  ]
+}

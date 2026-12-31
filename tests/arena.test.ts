@@ -3,12 +3,15 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { create, defaults, makeMove } from '../src/game.ts'
 import { pairedScore } from '../tools/pairs.ts'
-import { line, matchOpenings, validationOpenings } from '../tools/positions.ts'
+import { line, matchOpenings, openings, validationOpenings } from '../tools/positions.ts'
 
 for (const [file, book, continuations] of [
   ['arena-4198c43', matchOpenings, true],
   ['arena-739e932', matchOpenings, false],
   ['phase3-validation', validationOpenings, false],
+  ['arena-d300fab', validationOpenings, false],
+  ['phase4-fairy-classic', openings, false],
+  ['phase4-fairy-validation', validationOpenings, false],
 ] as const) {
   test(file + ' games replay to the reported results, including continuations', () => {
     const report = JSON.parse(

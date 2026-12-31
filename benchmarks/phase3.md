@@ -71,7 +71,7 @@ node tools/holdout.ts benchmarks/phase3-validation.json 3
 node tools/holdout.ts benchmarks/phase3-validation.json 4
 ```
 
-`holdout` 的六组设置依次对应表中的六个版本。`phase3.json` 中的 `refuted` 仅列出漏防的版本，数组依次给出失误着法和对手的杀法首着。重新跑修正版换色赛需要 Git 历史，限时比赛每次可能走出不同变化。
+第四阶段起，`holdout` 的前六组设置依次对应表中的六个版本，第三阶段修正版为 `phase3`，新增的 `candidate` 代表第四阶段。复测第三阶段固定深度数据，请在上述 `bench` 命令后追加 `--no-see --no-endgame`。复测该阶段限时赛需使用 `d300fab` 的引擎。`phase3.json` 中的 `refuted` 仅列出漏防的版本，数组依次给出失误着法和对手的杀法首着。重新跑修正版换色赛需要 Git 历史，限时比赛每次可能走出不同变化。
 
 ```sh
 ref=$(mktemp -d)

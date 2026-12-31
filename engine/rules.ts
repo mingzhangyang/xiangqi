@@ -81,6 +81,33 @@ const attacks = Array.from({ length: 90 }, (_, k) => {
   return { rays, knights, steps }
 })
 
+// Invert the same step tables used by move generation for target-only exchanges.
+const incoming = Array.from({ length: 90 }, () => [] as { from: number; piece: number; block: number }[])
+for (const [from, { steps }] of attacks.entries()) {
+  for (const [code, destinations] of steps.entries())
+    for (const { to, block } of destinations) incoming[to].push({ from, piece: code - 7, block })
+}
+
+// Pseudo-legal attackers for a single occupied square. The caller checks
+// the safety of its own general after each capture.
+export function captureSources(board: Board, to: number, side: number) {
+  const sources: number[] = []
+  for (const { from, piece, block } of incoming[to]) {
+    if (piece * side > 0 && board[from] === piece && (block < 0 || !board[block])) sources.push(from)
+  }
+  for (const ray of attacks[to].rays) {
+    let screen = false
+    for (const from of ray) {
+      const p = board[from] * side
+      if (!p) continue
+      if (p === (screen ? C : R)) sources.push(from)
+      if (screen) break
+      screen = true
+    }
+  }
+  return sources
+}
+
 export function checked(board: Board, s: number) {
   return attacked(board, s, board.indexOf(s * K))
 }

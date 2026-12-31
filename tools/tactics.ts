@@ -43,6 +43,8 @@ export function tactics(features: SearchFeatures = {}) {
 
 type SearchFeatures = Pick<
   Limits,
+  | 'see'
+  | 'endgame'
   | 'strategy'
   | 'defenseMode'
   | 'pvs'

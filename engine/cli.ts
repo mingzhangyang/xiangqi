@@ -1,4 +1,4 @@
-import { analyze, explainEvaluation, iccs, initial, notation, parseFen } from './index.ts'
+import { analyze, explainEvaluation, iccs, initial, notation, parseFen, probeEndgame } from './index.ts'
 
 const [depth = '4', fen] = process.argv.slice(2)
 const { board, side } = fen ? parseFen(fen) : { board: initial, side: 1 }
@@ -8,6 +8,7 @@ console.log(
   JSON.stringify(
     {
       ...result,
+      endgame: probeEndgame(board, side),
       staticEvaluation: explainEvaluation(board, side),
       bestmove: move ? iccs(move) : null,
       notation: move ? notation(board, move) : null,
