@@ -16,7 +16,7 @@ import {
   K,
   P,
 } from '../engine/index.ts'
-import { positions } from '../tools/positions.ts'
+import { line, positions } from '../tools/positions.ts'
 import { tactics } from '../tools/tactics.ts'
 
 test('FEN board orientation, piece aliases and ICCS', () => {
@@ -124,4 +124,49 @@ test('normal search finds forced wins for both colors against all replies', () =
     assert.ok(r.passed, r.title + ' ' + r.side)
     assert.equal(r.score, 100000 - (2 * r.limit - 1))
   }
+})
+
+test('PVS searches improving moves again and preserves full-window scores', () => {
+  let probes = 0,
+    researches = 0
+  for (const { board, side } of positions) {
+    const limits = { depth: 4, nullMove: false, lmr: false }
+    const reference = analyze(board, side, { ...limits, pvs: false })
+    const pvs = analyze(board, side, limits)
+    assert.equal(reference.pvsProbes, 0)
+    assert.equal(pvs.nullProbes, 0)
+    assert.equal(pvs.reductions, 0)
+    assert.equal(pvs.score, reference.score)
+    assert.deepEqual(pvs.move, reference.move)
+    probes += pvs.pvsProbes
+    researches += pvs.pvsResearches
+  }
+  assert.ok(probes > researches && researches > 0)
+})
+
+test('selective search saves nodes in the opening and skips null moves with sparse material', () => {
+  const reference = analyze(initial, 1, { depth: 5, nullMove: false, lmr: false })
+  const result = analyze(initial, 1, { depth: 5 })
+  assert.ok(result.nullProbes >= result.nullCutoffs && result.nullCutoffs > 0)
+  assert.ok(result.reductions > 0)
+  assert.ok(result.nodes < reference.nodes)
+  assert.equal(result.score, reference.score)
+  assert.deepEqual(result.move, reference.move)
+  const { board, side } = parseFen('4k4/9/9/9/4p4/9/R8/9/9/3K5 w')
+  const endgame = analyze(board, side, { depth: 5 })
+  assert.ok(endgame.pvsProbes > 0)
+  assert.equal(endgame.nullProbes, 0)
+})
+
+test('a promising reduced move triggers a full-depth retry in the flying elephant game', () => {
+  // Game 6 against 7688e76 after Black's tenth move.
+  const { board, side } = line(
+    'c0e2 h7e7 b0c2 h9g7 a0b0 i9h9 h0g2 g6g5 b2b9 a9b9 i0i2 g7f5 h2h0 f5g3 i2i0 h9h2 c2e1 b7b2 i3i4 e7i7',
+  )
+  const reference = analyze(board, side, { depth: 5, lmr: false })
+  const reduced = analyze(board, side, { depth: 5 })
+  assert.equal(reference.reductions, 0)
+  assert.ok(reduced.reductionResearches > 0)
+  assert.equal(reduced.score, reference.score)
+  assert.deepEqual(reduced.move, reference.move)
 })

@@ -1,5 +1,5 @@
-import { type Board, type Move, checked, hasMove, moves } from './rules.ts'
-import { evaluate, price } from './evaluation.ts'
+import { P, type Board, type Move, checked, hasMove, moves } from './rules.ts'
+import { SearchPosition, price } from './evaluation.ts'
 
 export type Limits = {
   depth?: number
@@ -7,6 +7,9 @@ export type Limits = {
   maxNodes?: number
   tableSize?: number
   previous?: readonly string[]
+  pvs?: boolean
+  nullMove?: boolean
+  lmr?: boolean
 }
 export type Analysis = {
   move: Move | undefined
@@ -16,6 +19,12 @@ export type Analysis = {
   qNodes: number
   ttHits: number
   cutoffs: number
+  pvsProbes: number
+  pvsResearches: number
+  nullProbes: number
+  nullCutoffs: number
+  reductions: number
+  reductionResearches: number
   elapsedMs: number
   nps: number
   stopped: boolean
@@ -63,6 +72,9 @@ function run(board: Board, side: number, limits: Limits, level: number): Analysi
     timeMs = Infinity,
     tableSize = 32768,
     previous = [],
+    pvs = level >= 2,
+    nullMove = level >= 2,
+    lmr = level >= 2,
   } = limits
   if (
     !Number.isInteger(maxDepth) ||
@@ -83,11 +95,20 @@ function run(board: Board, side: number, limits: Limits, level: number): Analysi
   const killers: Move[] = []
   const history = [new Int32Array(8100), new Int32Array(8100)]
   // Abort can unwind any ply. Only the private board is modified.
-  const b = board.slice()
+  const position = new SearchPosition(board)
+  const b = position.board
   let nodes = 0,
     qNodes = 0,
     ttHits = 0,
     cutoffs = 0
+  const stats = {
+    pvsProbes: 0,
+    pvsResearches: 0,
+    nullProbes: 0,
+    nullCutoffs: 0,
+    reductions: 0,
+    reductionResearches: 0,
+  }
   const priorities = new Int32Array(8100)
   function order(list: Move[], s: number, ply: number, best?: Move) {
     if (list.length < 2) return list
@@ -104,7 +125,40 @@ function run(board: Board, side: number, limits: Limits, level: number): Analysi
     return list.sort((a, z) => priorities[index(z)] - priorities[index(a)])
   }
 
-  function negamax(s: number, depth: number, alpha: number, beta: number, ply: number): number {
+  // The board already contains the move. Scores and bounds still refer to its parent.
+  function child(
+    s: number,
+    depth: number,
+    alpha: number,
+    beta: number,
+    ply: number,
+    later: boolean,
+    reduce: boolean,
+  ) {
+    if (reduce) {
+      stats.reductions++
+      const reduced = -negamax(-s, depth - 2, -alpha - 1, -alpha, ply + 1)
+      if (reduced <= alpha) return reduced
+      stats.reductionResearches++
+    }
+    // A later move only needs a full window if it can improve the principal variation.
+    if (pvs && later && depth > 1 && beta > alpha + 1) {
+      stats.pvsProbes++
+      const scout = -negamax(-s, depth - 1, -alpha - 1, -alpha, ply + 1)
+      if (scout <= alpha || scout >= beta) return scout
+      stats.pvsResearches++
+    }
+    return -negamax(-s, depth - 1, -beta, -alpha, ply + 1)
+  }
+
+  function negamax(
+    s: number,
+    depth: number,
+    alpha: number,
+    beta: number,
+    ply: number,
+    allowNull = true,
+  ): number {
     if (nodes >= maxNodes || ((nodes & 127) === 0 && performance.now() >= deadline)) throw abort
     nodes++
     const low = alpha
@@ -122,21 +176,49 @@ function run(board: Board, side: number, limits: Limits, level: number): Analysi
       qNodes++
       if (quiet || depth <= -4) {
         if (!hasMove(b, s)) return -mate + ply
-        const v = evaluate(b, s)
+        const v = position.score(s)
         if (v >= beta || level === 0 || depth <= -4) return v
         alpha = Math.max(alpha, v)
+      }
+    }
+    const selective =
+      depth >= 3 && beta === alpha + 1 && Math.abs(beta) < winning && (lmr || nullMove) && !checked(b, s)
+    // Never pass in check, in a stalemate, or twice in succession. A synthetic
+    // position may prove a cutoff but must never manufacture a mate score.
+    if (
+      selective &&
+      nullMove &&
+      allowNull &&
+      position.hasNullMoveMaterial(s) &&
+      position.score(s) >= beta
+    ) {
+      if (!hasMove(b, s)) return -mate + ply
+      stats.nullProbes++
+      const v = -negamax(-s, depth - 3, -beta, 1 - beta, ply + 1, false)
+      if (v >= beta) {
+        stats.nullCutoffs++
+        return beta
       }
     }
     const list = order(moves(b, s, -1, quiet), s, ply, entry?.move)
     if (!list.length) return quiet ? alpha : -mate + ply
     let best = list[0]
-    for (const m of list) {
-      const captured = b[m.to]
-      b[m.to] = b[m.from]
-      b[m.from] = 0
-      const v = -negamax(-s, depth - 1, -beta, -alpha, ply + 1)
-      b[m.from] = b[m.to]
-      b[m.to] = captured
+    for (let i = 0; i < list.length; i++) {
+      const m = list[i]
+      const captured = position.make(m)
+      // Reduce only quiet moves still more than a pawn below alpha after the move.
+      // Keep checks, escapes, captures, hash and killer moves at full depth.
+      const reduce =
+        selective &&
+        lmr &&
+        position.score(s) + price[P] < alpha &&
+        i >= 4 &&
+        !captured &&
+        !same(m, killers[ply]) &&
+        !same(m, entry?.move) &&
+        !checked(b, -s)
+      const v = child(s, depth, alpha, beta, ply, i > 0, reduce)
+      position.undo(m, captured)
       if (v > alpha) {
         alpha = v
         best = m
@@ -172,14 +254,11 @@ function run(board: Board, side: number, limits: Limits, level: number): Analysi
       candidate = move
     try {
       for (const m of order(root, side, 0, move)) {
-        const captured = b[m.to]
-        b[m.to] = b[m.from]
-        b[m.from] = 0
+        const captured = position.make(m)
         const noise = level === 0 ? Math.random() * 140 : level === 1 ? Math.random() * 14 : 0
         const bias = noise - (previous.length && previous.includes(b.join()) ? 85 : 0)
-        const v = -negamax(-side, depth - 1, -Infinity, -max + bias, 1) + bias
-        b[m.from] = b[m.to]
-        b[m.to] = captured
+        const v = child(side, depth, max - bias, Infinity, 0, max !== -Infinity, false) + bias
+        position.undo(m, captured)
         if (v > max) {
           max = v
           candidate = m
@@ -204,6 +283,7 @@ function run(board: Board, side: number, limits: Limits, level: number): Analysi
     qNodes,
     ttHits,
     cutoffs,
+    ...stats,
     elapsedMs,
     nps: elapsedMs ? Math.round((nodes * 1000) / elapsedMs) : 0,
     stopped,

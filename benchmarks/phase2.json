@@ -1,0 +1,226 @@
+{
+  "node": "v24.22.3",
+  "baseline": "7688e76a0d7c531fbdffe54726b702fe92b0bdfc",
+  "runs": 3,
+  "results": [
+    {
+      "depth": 4,
+      "baseline": {
+        "nodes": 121382,
+        "timesMs": [
+          350.19,
+          394.62,
+          373.09
+        ],
+        "medianMs": 373.09,
+        "tacticsPassed": 18
+      },
+      "candidate": {
+        "nodes": 93838,
+        "timesMs": [
+          334.9,
+          252.22,
+          226.93
+        ],
+        "medianMs": 252.22,
+        "tacticsPassed": 18
+      },
+      "counters": {
+        "pvsProbes": 1876,
+        "pvsResearches": 48,
+        "nullProbes": 88,
+        "nullCutoffs": 76,
+        "reductions": 0,
+        "reductionResearches": 0
+      },
+      "positions": [
+        {
+          "name": "初始局面",
+          "side": 1,
+          "move": "b2c2",
+          "score": 0,
+          "baselineNodes": 19861,
+          "candidateNodes": 16021
+        },
+        {
+          "name": "中炮对屏风马",
+          "side": 1,
+          "move": "b0c2",
+          "score": 4,
+          "baselineNodes": 37007,
+          "candidateNodes": 23532
+        },
+        {
+          "name": "仙人指路",
+          "side": -1,
+          "move": "h7h3",
+          "score": 53,
+          "baselineNodes": 12278,
+          "candidateNodes": 8769
+        },
+        {
+          "name": "飞相局",
+          "side": 1,
+          "move": "b2b9",
+          "score": -55,
+          "baselineNodes": 4149,
+          "candidateNodes": 4080
+        },
+        {
+          "name": "顺炮",
+          "side": -1,
+          "move": "d8d4",
+          "score": -21,
+          "baselineNodes": 48087,
+          "candidateNodes": 41436
+        }
+      ]
+    },
+    {
+      "depth": 5,
+      "baseline": {
+        "nodes": 602827,
+        "timesMs": [
+          1341.89,
+          1271.54,
+          1222.12
+        ],
+        "medianMs": 1271.54,
+        "tacticsPassed": 18
+      },
+      "candidate": {
+        "nodes": 431064,
+        "timesMs": [
+          878.72,
+          871.32,
+          938.46
+        ],
+        "medianMs": 878.72,
+        "tacticsPassed": 18
+      },
+      "counters": {
+        "pvsProbes": 4783,
+        "pvsResearches": 106,
+        "nullProbes": 377,
+        "nullCutoffs": 228,
+        "reductions": 1237,
+        "reductionResearches": 0
+      },
+      "positions": [
+        {
+          "name": "初始局面",
+          "side": 1,
+          "move": "b2b9",
+          "score": 29,
+          "baselineNodes": 137730,
+          "candidateNodes": 77202
+        },
+        {
+          "name": "中炮对屏风马",
+          "side": 1,
+          "move": "b2c2",
+          "score": 32,
+          "baselineNodes": 176503,
+          "candidateNodes": 168970
+        },
+        {
+          "name": "仙人指路",
+          "side": -1,
+          "move": "h9g7",
+          "score": 21,
+          "baselineNodes": 99609,
+          "candidateNodes": 64777
+        },
+        {
+          "name": "飞相局",
+          "side": 1,
+          "move": "b2b9",
+          "score": -41,
+          "baselineNodes": 19967,
+          "candidateNodes": 15212
+        },
+        {
+          "name": "顺炮",
+          "side": -1,
+          "move": "d8d3",
+          "score": 16,
+          "baselineNodes": 169018,
+          "candidateNodes": 104903
+        }
+      ]
+    },
+    {
+      "depth": 6,
+      "baseline": {
+        "nodes": 2820637,
+        "timesMs": [
+          7804.97,
+          7663.99,
+          7531.29
+        ],
+        "medianMs": 7663.99,
+        "tacticsPassed": 18
+      },
+      "candidate": {
+        "nodes": 1055330,
+        "timesMs": [
+          2833.58,
+          2471.24,
+          2421.07
+        ],
+        "medianMs": 2471.24,
+        "tacticsPassed": 18
+      },
+      "counters": {
+        "pvsProbes": 7163,
+        "pvsResearches": 147,
+        "nullProbes": 3459,
+        "nullCutoffs": 2714,
+        "reductions": 8760,
+        "reductionResearches": 0
+      },
+      "positions": [
+        {
+          "name": "初始局面",
+          "side": 1,
+          "move": "h2e2",
+          "score": 4,
+          "baselineNodes": 681773,
+          "candidateNodes": 257291
+        },
+        {
+          "name": "中炮对屏风马",
+          "side": 1,
+          "move": "b2c2",
+          "score": 3,
+          "baselineNodes": 551854,
+          "candidateNodes": 302264
+        },
+        {
+          "name": "仙人指路",
+          "side": -1,
+          "move": "a9a8",
+          "score": 8,
+          "baselineNodes": 584966,
+          "candidateNodes": 221881
+        },
+        {
+          "name": "飞相局",
+          "side": 1,
+          "move": "b2b9",
+          "score": -110,
+          "baselineNodes": 88955,
+          "candidateNodes": 32285
+        },
+        {
+          "name": "顺炮",
+          "side": -1,
+          "move": "d8d3",
+          "score": -10,
+          "baselineNodes": 913089,
+          "candidateNodes": 241609
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,103 @@
+{
+  "node": "v24.22.3",
+  "reference": "7688e76a0d7c531fbdffe54726b702fe92b0bdfc:engine/index.ts",
+  "timeMs": 60,
+  "maxPlies": 240,
+  "totals": {
+    "win": 5,
+    "draw": 1,
+    "loss": 2,
+    "unfinished": 0
+  },
+  "scoreRate": 0.6875,
+  "games": [
+    {
+      "opening": "中炮对屏风马",
+      "color": 1,
+      "result": "draw",
+      "reason": "三次重复",
+      "candidateMs": 3858.047377999999,
+      "referenceMs": 3803.112025000004,
+      "candidateMoves": 63,
+      "referenceMoves": 63,
+      "moves": "h2e2 h9g7 h0g2 i9h9 i0h0 b9c7 c3c4 g6g5 b2c2 h7h3 e3e4 h3h4 c4c5 c7e8 c2c6 b7c7 e4e5 h4e4 e2c2 h9h0 g2h0 e6e5 c5d5 c7e7 b0a2 e4f4 g0e2 e5e4 h0f1 a6a5 a2c3 e4d4 d0e1 e7c7 d5c5 g7e6 c3d5 c7c5 c6i6 f4f3 i3i4 f3d3 d5f6 e8f6 i6e6 c5e5 c2c6 f6e4 e6e4 d4e4 c6e6 e4d4 e6f6 a9a6 f6f2 a6f6 e0d0 d3e3 f2f4 e3e1 f0e1 f6f4 f1h2 f4h4 h2g0 h4i4 a3a4 a5a4 a0a4 i4f4 a4a5 e5f5 a5c5 c9e7 c5d5 f5f8 g0h2 f8e8 g3g4 g9i7 h2f3 f4f3 d5d4 e8g8 d4d9 e9e8 g4g5 e7g5 d0d1 f3e3 d1d0 e8f8 d9d7 f9e8 d7g7 g8g9 g7g8 f8f9 g8g6 f9e9 d0e0 g9f9 g6c6 f9f7 e0d0 e8d9 c6d6 d9e8 d0e0 f7e7 d6f6 e9d9 f6d6 e7d7 d6c6 d7e7 c6g6 d9e9 g6c6 e9f9 c6d6 f9e9 d6f6 e9d9 f6d6 e7d7 d6c6 d7e7 c6g6 d9e9 g6c6 e9f9 c6d6 f9e9"
+    },
+    {
+      "opening": "中炮对屏风马",
+      "color": -1,
+      "result": "loss",
+      "reason": "绝杀",
+      "candidateMs": 2086.1662129999977,
+      "referenceMs": 1976.9375969999928,
+      "candidateMoves": 34,
+      "referenceMoves": 35,
+      "moves": "h2e2 h9g7 h0g2 i9h9 i0h0 b9c7 c3c4 g6g5 b2c2 b7b5 c2c6 g7h5 h0i0 h5g3 c4c5 b5a5 c0a2 g5g4 e2c2 h7h5 c5b5 h5i5 c6c9 d9e8 i0h0 h9h0 g2h0 c7b5 c9c6 b5a3 c2e2 g3e2 g0e2 i5e5 b0d1 e5e2 c6i6 e2d2 d0e1 d2e2 e1f2 e2d2 e3e4 a9a7 h0f1 d2e2 d1c3 a3c2 a0c0 a5c5 f1d0 c2d0 c0d0 c5h5 d0d6 h5h0 e0e1 e2e3 c3d5 e3f3 d5f6 a7g7 i6e6 e8f7 e6a6 f3f0 f6d7 e9e8 d7c9 e8f8 a6a8 g4f4 c9d7 f8e8 d7b8 e8e7 d6e6"
+    },
+    {
+      "opening": "仙人指路",
+      "color": -1,
+      "result": "win",
+      "reason": "绝杀",
+      "candidateMs": 1591.881222,
+      "referenceMs": 1687.8127960000002,
+      "candidateMoves": 29,
+      "referenceMoves": 28,
+      "moves": "c3c4 b7c7 b2e2 c9e7 b0a2 b9d8 a0b0 h7h3 h0g2 h9g7 b0b8 i9i8 i3i4 c7c4 i0i3 h3h5 g2e1 a9a7 a2c3 i8f8 c0a2 c4c5 e2d2 g6g5 d2d6 h5h8 c3b5 a7d7 d6d8 f8f2 b8b6 d7d8 h2h0 f2d2 e1f3 g7h5 i3i0 d2d0 e0e1 h8h0 i0h0 d0f0 f3e5 e6e5 h0h5 f0g0 b6c6 g0g3 h5h6 d8b8 c6b6 g3e3 e1f1 b8b6 h6b6 e3b3 b6b9 e5e4 b5c7 b3f3 f1e1 c5e5 e1d1 f3d3"
+    },
+    {
+      "opening": "仙人指路",
+      "color": 1,
+      "result": "win",
+      "reason": "绝杀",
+      "candidateMs": 1815.7658370000026,
+      "referenceMs": 2025.166067999995,
+      "candidateMoves": 34,
+      "referenceMoves": 34,
+      "moves": "c3c4 b7c7 b2e2 c9e7 b0a2 b9d8 a0b0 h7h3 h0g2 h9g7 b0b8 i9i8 h2i2 c7c4 i2i6 g7i6 e2e6 d8e6 b8i8 i6h4 i0h0 e6f4 i8f8 f4g2 h0h3 h4i6 h3h6 g2e3 h6i6 c4e4 f0e1 e3g2 g0e2 a9a7 i6g6 g9i7 g6i6 i7g5 f8f2 g2i1 f2i2 i1g0 e0f0 a7d7 e2g0 d7d3 i2f2 d9e8 i6e6 e4h4 g3g4 h4h0 g0i2 e9d9 e6c6 g5i7 c6a6 d3i3 a6a9 d9d8 f2d2 e8d7 a9a8 d8d9 d2d7 d9e9 d7d8 i3f3 f0e0 f3a3 a8a3 f9e8 a3a9 e8d9 a9d9"
+    },
+    {
+      "opening": "飞相局",
+      "color": 1,
+      "result": "win",
+      "reason": "绝杀",
+      "candidateMs": 1812.626518000001,
+      "referenceMs": 1848.311706999997,
+      "candidateMoves": 33,
+      "referenceMoves": 32,
+      "moves": "c0e2 h7e7 b0c2 h9g7 a0b0 i9h9 h0g2 g6g5 b2b9 a9b9 i0i2 h9h3 b0b4 h3g3 h2h6 g7f5 b4f4 f5g7 h6g6 g3h3 g6g9 f9e8 g9g5 b7b2 c3c4 b9b3 g5g6 b3a3 g6c6 g7h5 f4d4 e7e3 g2e3 a3e3 i3i4 e9f9 c4c5 e3f3 d0e1 e6e5 d4b4 f3b3 i2f2 f9e9 b4b3 h3b3 f2f5 h5g3 f5e5 g3i4 c6e6 c9e7 e5h5 e9f9 h5h4 b3b6 c5c6 b6c6 c2d4 c6d6 h4i4 d6d5 i4f4 f9e9 d4f5 d5a5 f5e7 a5a0 e1d0 b2b0 e2c0 b0d0 e7g8"
+    },
+    {
+      "opening": "飞相局",
+      "color": -1,
+      "result": "win",
+      "reason": "困毙",
+      "candidateMs": 4446.757300999994,
+      "referenceMs": 4259.702547000001,
+      "candidateMoves": 78,
+      "referenceMoves": 78,
+      "moves": "c0e2 h7e7 b0c2 h9g7 a0b0 i9h9 h0g2 g6g5 b2b9 a9b9 i0i2 g7f5 h2h0 f5g3 i2i0 h9h2 c2e1 b7b2 i3i4 e7i7 i0i3 g3i4 h0i0 b9b4 i0i4 i7i4 b0b2 b4b2 i3i4 h2h6 i4c4 e6e5 e3e4 b2b5 g2f4 i6i5 e4e5 b5e5 f4g2 c6c5 c4d4 h6h3 d4a4 h3c3 a4a6 i5i4 a6a4 i4i3 a4a9 c9e7 g2h4 e5e4 h4f5 c3d3 a3a4 e4e5 f5g7 e5d5 e1c2 d3d2 g7h5 i3h3 h5g7 d2c2 a4a5 d5d3 a9a8 c5c4 a8f8 d9e8 g7f5 d3f3 f5d4 c2e2 g0e2 f3f8 e2c4 f8f4 d4e2 f4c4 e2g1 c4e4 d0e1 h3g3 a5b5 g5g4 b5b6 g3g2 g1i2 e4e6 i2h0 g2f2 h0i2 e6h6 e1f2 h6h2 b6c6 h2i2 f0e1 i2i6 c6c7 i6c6 c7b7 g4f4 e1d0 f4e4 f2e1 e9d9 e1f0 c6d6 f0e1 d6d7 b7b8 d7d8 b8b9 d9e9 b9a9 d8d9 e1f0 d9a9 d0e1 a9a6 e1d0 a6e6 d0e1 e9d9 e1d0 d9d8 f0e1 g9i7 e1f0 d8d7 f0e1 e8f7 e1f0 f9e8 f0e1 e8d9 e1f0 d7d8 f0e1 d9e8 e1f0 d8d9 f0e1 d9e9 e1f0 e9f9 d0e1 f9e9 e1f2 e9f9 e0d0 f9e9 d0d1 e4e3 f2e1 e3e2 e1d2 e9d9 d1d0 e2d2 f0e1 e6e1"
+    },
+    {
+      "opening": "顺炮",
+      "color": -1,
+      "result": "win",
+      "reason": "绝杀",
+      "candidateMs": 478.66598499999964,
+      "referenceMs": 604.2613229999988,
+      "candidateMoves": 11,
+      "referenceMoves": 10,
+      "moves": "h2e2 h7e7 h0g2 h9g7 i0h0 i9i8 b0c2 i8d8 g3g4 d8d3 g2f4 d3c3 c2e1 e7e3 b2b9 a9b9 h0h6 c3c4 f4d5 c4d4 d5f6 b7b0 f6g8 e9e8 a0b0 e8d8 b0b8 b9b8 g8i7 d4d0"
+    },
+    {
+      "opening": "顺炮",
+      "color": 1,
+      "result": "loss",
+      "reason": "绝杀",
+      "candidateMs": 791.4193020000093,
+      "referenceMs": 712.6229070000118,
+      "candidateMoves": 14,
+      "referenceMoves": 15,
+      "moves": "h2e2 h7e7 h0g2 h9g7 i0h0 i9i8 b0c2 i8d8 g3g4 d8d3 g2f4 d3c3 c2e1 e7e3 b2b9 a9b9 h0h6 b7e7 f4d5 c3d3 d5e3 e7e3 h6g6 b9b7 g4g5 b7d7 c0a2 d9e8 g6g7 d7g7 a0c0 e9d9 g5f5 g7d7 f5f6 d3d0 c0d0 d7d0"
+    }
+  ]
+}

@@ -1,6 +1,10 @@
-import { type Board, H, R, C, P, x, y } from './rules.ts'
+import { type Board, type Move, H, R, C, P, x, y } from './rules.ts'
 
 export const price = [0, 10000, 115, 120, 310, 645, 330, 70]
+
+const pawnPair = 14,
+  legCost = 5
+const phaseBonus = (balance: number, pieces: number) => balance * Math.max(0, 20 - pieces)
 
 // Tables are indexed from Red's perspective. Rotate Black through 180 degrees.
 const tables = price.map((base, p) =>
@@ -43,15 +47,104 @@ export function evaluate(board: Board, side: number) {
     let value = tables[kind][square]
     pieces++
     if (kind === H) {
-      for (const leg of legs[i]) if (board[leg.square]) value -= 5 * leg.weight
+      for (const leg of legs[i]) if (board[leg.square]) value -= legCost * leg.weight
       balance += sign
     } else if (kind === C) {
       balance -= sign
     } else if (kind === P && square < 45 && x(i) < 8 && board[i + 1] === piece) {
-      value += 14 // Count each adjacent pair of crossed pawns once.
+      value += pawnPair // Count each adjacent pair of crossed pawns once.
     }
     score += sign * value
   }
   // Fewer screens and more open legs gradually favor horses over cannons.
-  return side * (score + balance * Math.max(0, 20 - pieces)) || 0
+  return side * (score + phaseBonus(balance, pieces)) || 0
+}
+
+// For each occupied square, find every horse whose leg it would block.
+const blocked = Array.from({ length: 90 }, () => [] as { horse: number; weight: number }[])
+legs.forEach((list, horse) => {
+  for (const { square, weight } of list) blocked[square].push({ horse, weight })
+})
+
+function horsePenalty(board: Board, square: number) {
+  let penalty = 0
+  for (const { horse, weight } of blocked[square]) {
+    const p = board[horse]
+    if (p === H) penalty += legCost * weight
+    if (p === -H) penalty -= legCost * weight
+  }
+  return penalty
+}
+
+// A change to either end of a connected pair affects the pair's bonus.
+function contribution(board: Board, i: number, piece: number) {
+  const kind = Math.abs(piece),
+    sign = Math.sign(piece),
+    square = sign > 0 ? i : 89 - i
+  let value = tables[kind][square]
+  if (kind === H) {
+    for (const leg of legs[i]) if (board[leg.square]) value -= legCost * leg.weight
+  } else if (kind === P && square < 45) {
+    if (x(i) > 0 && board[i - 1] === piece) value += pawnPair
+    if (x(i) < 8 && board[i + 1] === piece) value += pawnPair
+  }
+  return sign * value
+}
+
+/** Search-local board. Only legal moves generated from this board may be played. */
+export class SearchPosition {
+  readonly board: Board
+  private base: number
+  private pieces = 0
+  private balance = 0
+  private saved: number[] = []
+
+  constructor(board: Board) {
+    this.board = board.slice()
+    for (const piece of board) if (piece) this.material(piece, 1)
+    this.base = evaluate(board, 1) - phaseBonus(this.balance, this.pieces)
+  }
+
+  private material(piece: number, delta: number) {
+    this.pieces += delta
+    if (Math.abs(piece) === H) this.balance += Math.sign(piece) * delta
+    if (Math.abs(piece) === C) this.balance -= Math.sign(piece) * delta
+  }
+
+  score(side: number) {
+    return side * (this.base + phaseBonus(this.balance, this.pieces)) || 0
+  }
+
+  // Keep null moves out of sparse positions and pawn-only defenses.
+  hasNullMoveMaterial(side: number) {
+    return this.pieces >= 16 && this.board.includes(side * R)
+  }
+
+  make({ from, to }: Move) {
+    const b = this.board,
+      piece = b[from],
+      captured = b[to]
+    this.saved.push(this.base)
+    // Vacating the source unblocks adjacent horses. The destination changes
+    // occupancy only on a non-capture. Remove the old piece before adding its replacement.
+    this.base -= contribution(b, from, piece)
+    this.base += horsePenalty(b, from)
+    b[from] = 0
+    if (captured) {
+      this.base -= contribution(b, to, captured)
+      this.material(captured, -1)
+    } else {
+      this.base -= horsePenalty(b, to)
+    }
+    b[to] = piece
+    this.base += contribution(b, to, piece)
+    return captured
+  }
+
+  undo({ from, to }: Move, captured: number) {
+    this.board[from] = this.board[to]
+    this.board[to] = captured
+    if (captured) this.material(captured, 1)
+    this.base = this.saved.pop()!
+  }
 }

@@ -1,14 +1,24 @@
+import { parseArgs } from 'node:util'
 import { analyze, iccs } from '../engine/index.ts'
 import { positions } from './positions.ts'
 import { tactics } from './tactics.ts'
 
-const depth = Number(process.argv[2] ?? 4)
-const runs = Number(process.argv[3] ?? 3)
+const { values, positionals } = parseArgs({
+  allowPositionals: true,
+  options: {
+    'no-pvs': { type: 'boolean' },
+    'no-null-move': { type: 'boolean' },
+    'no-lmr': { type: 'boolean' },
+  },
+})
+const features = { pvs: !values['no-pvs'], nullMove: !values['no-null-move'], lmr: !values['no-lmr'] }
+const depth = Number(positionals[0] ?? 4)
+const runs = Number(positionals[1] ?? 3)
 if (!Number.isSafeInteger(runs) || runs < 1 || runs % 2 === 0)
   throw new Error('Expected positive odd run count')
 function measure() {
   const results = positions.map(({ name, board, side }) => {
-    const result = analyze(board, side, { depth })
+    const result = analyze(board, side, { depth, ...features })
     return { name, side, ...result, move: iccs(result.move!) }
   })
   const nodes = results.reduce((sum, r) => sum + r.nodes, 0)
@@ -19,13 +29,14 @@ measure() // warm up the VM, never share a transposition table between positions
 const samples = Array.from({ length: runs }, measure)
 const sorted = samples.slice().sort((a, b) => a.elapsedMs - b.elapsedMs)
 const median = sorted[Math.floor(runs / 2)]
-const tactical = tactics()
+const tactical = tactics(features)
 const passed = tactical.filter((t) => t.passed).length
 console.log(
   JSON.stringify(
     {
       node: process.version,
       depth,
+      features,
       runs,
       timesMs: samples.map((s) => s.elapsedMs),
       ...median,

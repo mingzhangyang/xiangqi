@@ -1,4 +1,4 @@
-import { analyze, defense, iccs, parseFen, play, type Board } from '../engine/index.ts'
+import { analyze, defense, iccs, parseFen, play, type Board, type Limits } from '../engine/index.ts'
 import { puzzles } from '../src/puzzles.ts'
 
 const rotate = (b: Board) =>
@@ -19,11 +19,11 @@ const cases = [
 ]
 
 // The search must find a move. Only the independent puzzle solver judges it.
-export function tactics() {
+export function tactics(features: Pick<Limits, 'pvs' | 'lmr' | 'nullMove'> = {}) {
   return cases.flatMap(({ title, board, limit }) =>
     [1, -1].map((side) => {
       const start = side === 1 ? board : rotate(board)
-      const { move, depth, score, nodes } = analyze(start, side, { depth: 2 * limit - 1 })
+      const { move, depth, score, nodes } = analyze(start, side, { depth: 2 * limit - 1, ...features })
       const next = move && play(start, move)
       const passed = !!next && !defense(side === 1 ? next : rotate(next), limit - 1)
       return { title, side, limit, move: move && iccs(move), depth, score, nodes, passed }

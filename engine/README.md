@@ -28,6 +28,20 @@ if (result.move) console.log(iccs(result.move), result.score, result.depth)
 - `nodes` 统计全部迭代中的递归访问，含未完成层和静态搜索，不计根。另报静态搜索节点 `qNodes`、深度足够的置换表命中 `ttHits`、走子后发生的 β 截断 `cutoffs`、耗时 `elapsedMs` 和每秒节点 `nps`。
 - `search(board, side, level, previous, budget)` 保留应用棋力档位与毫秒预算，0 和 1 档含随机扰动，2 档用于实战测试，3 档用于提示。`previous` 为当前局面之前的棋盘 `join()` 字符串数组，根节点对重复局面扣 85 分。网页传最近十个。正式判和由棋局层处理。
 
+## 第二阶段搜索
+
+`analyze`、网页高级档和提示默认启用下列三项。初级和中级保留带随机扰动的原有搜索方式。可向 `analyze` 传入 `{ depth: 5, pvs: false, nullMove: false, lmr: false }` 关闭三项，保留增量评估，作为同版本对照。
+
+| 选项 | 工作方式 | 统计字段 |
+| --- | --- | --- |
+| `pvs` | 主要变例搜索。首着按当前窗口搜索，后续着法先用零窗口试探，可能改变最佳着法时再用完整窗口确认 | `pvsProbes`、`pvsResearches` |
+| `nullMove` | 空步剪枝。仅在己方有车、盘上至少 16 子、仍有合法走法且静态分足够时试探，禁止连续空步 | `nullProbes`、`nullCutoffs` |
+| `lmr` | 后期着法降深。仅从排序第 5 着起考虑，走后静态分需低于 α 超过一个兵。吃子、将军、杀手着法、置换表推荐着法保留原深度。降一层试探后超过 α 则恢复深度重搜 | `reductions`、`reductionResearches` |
+
+空步和降深仅在剩余至少 3 层的零窗口节点使用。被将军或窗口处于杀棋分区间时均跳过。两者有可能遗漏战术，复盘可同时关闭 `nullMove` 和 `lmr` 做对照。
+
+搜索时只更新起止格、受影响的马腿与连兵、子数和马炮数量差。撤销走子恢复原分。导出的 `evaluate` 保留完整棋盘计算，供外部调用和增量一致性测试。
+
 ## 模块边界
 
 | 模块 | 职责 |
