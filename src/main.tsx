@@ -128,7 +128,7 @@ function App() {
   )
   const danger = checked(board, side)
   const active = !current.result && (current.steps.length > 1 || !!live.room)
-  const allowStudy = !live.id || !!current.result
+  const allowStudy = !live.id || !!live.room?.game.result
   const controller = useReview(
     g,
     allowStudy && last > 0 && !!(g.result || review),
@@ -179,7 +179,7 @@ function App() {
     live.send({ answer: accept ? 'accept' : 'decline', offerId: offer?.id })
   }
   const dialog =
-    live.id && (!live.room || live.status.includes('另一个页面') || live.status.includes('失效'))
+    live.id && (!live.room || live.fatal)
       ? 'connect'
       : incoming
         ? 'offer'
@@ -330,6 +330,12 @@ function App() {
       reset()
     }
   }, [current.result?.reason, review])
+  useEffect(() => {
+    if (live.room?.joined && modal === 'invite') {
+      show('')
+      say('双方已就座 · 红方先行')
+    }
+  }, [live.room?.joined])
   const thinking = useOpponent(local, setLocal, !!live.id)
   useForecast({
     busy,
@@ -348,8 +354,7 @@ function App() {
         body: JSON.stringify(options),
       })
       if (!r.ok) throw new Error()
-      const { id, token } = await r.json()
-      sessionStorage.setItem('seat_' + id, token)
+      const { id } = await r.json()
       live.enter(id)
       toLive()
       show('invite')
@@ -471,6 +476,7 @@ function App() {
   const resultText =
     winner === 0 ? '和棋' : puzzle ? (winner === 1 ? '破局成功' : '挑战未成') : sideName(winner!) + '胜'
   const status =
+    live.notice ||
     message ||
     (study
       ? ''

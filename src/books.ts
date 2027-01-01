@@ -162,8 +162,9 @@ export function decodeBook(text: string): Book {
       reason.length > 30 ||
       (game.result
         ? winner !== game.result.winner || reason !== game.result.reason
-        : !['认输', '超时', '双方议和', '未能在限定步数内取胜'].includes(reason) ||
-          (winner === 0) !== (reason === '双方议和'))
+        : !['认输', '超时', '断线超时', '双方离线', '双方议和', '未能在限定步数内取胜'].includes(
+            reason,
+          ) || (winner === 0) !== ['双方议和', '双方离线'].includes(reason))
     )
       throw Error('对局结果有误')
     game = finish(game, winner, reason, 0)

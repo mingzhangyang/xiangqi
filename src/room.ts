@@ -1,6 +1,10 @@
 import { useState, useEffect, useRef } from 'react'
 import type { Game } from './game.ts'
 import type { Offer } from './offers.ts'
+export const network =
+  !document.documentElement.hasAttribute('data-offline') &&
+  location.protocol !== 'file:' &&
+  !import.meta.env.DEV
 export type Room = {
   offer?: Offer
   game: Game
@@ -8,58 +12,127 @@ export type Room = {
   joined: boolean
   online: boolean
   offset: number
+  deadline?: number
+  rev: number
+}
+export function connect() {
+  return new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/live')
 }
 export function useRoom() {
-  const [id, setId] = useState(new URLSearchParams(location.search).get('room') || '')
+  const [id, setId] = useState(network ? new URLSearchParams(location.search).get('room') || '' : '')
   const [status, setStatus] = useState('')
+  const [fatal, fail] = useState(false)
+  const [notice, announce] = useState('')
   const [room, setRoom] = useState<Room>()
   const socket = useRef<WebSocket | null>(null)
   function enter(next: string) {
-    history.replaceState(null, '', location.pathname + (next ? '?room=' + next : ''))
+    if (next === id) return
+    history.replaceState(null, '', location.pathname + (next ? '?room=' + encodeURIComponent(next) : ''))
     setStatus('')
+    fail(false)
     setId(next)
     setRoom(undefined)
   }
   useEffect(() => {
+    if (!notice) return
+    const t = setTimeout(() => announce(''), 2600)
+    return () => clearTimeout(t)
+  }, [notice])
+  useEffect(() => {
     if (!id) return
     let alive = true,
-      retry: number
-    function connect() {
-      setStatus('正在连接棋室…')
-      const ws = new WebSocket(
-        (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/live',
-      )
+      retry: number,
+      attempt = 0,
+      last = 0,
+      received = false,
+      offset: number | undefined
+    function open() {
+      if (!alive) return
+      clearTimeout(retry)
+      if (!navigator.onLine) {
+        setStatus('网络已断开')
+        return
+      }
+      setStatus(received ? '正在重连…' : '正在连接棋室…')
+      const ws = connect()
       socket.current = ws
-      ws.onopen = () => ws.send(JSON.stringify({ id, token: sessionStorage.getItem('seat_' + id) }))
+      last = Date.now()
+      ws.onopen = () => ws.send(JSON.stringify({ id }))
       ws.onmessage = (e) => {
-        if (!alive) return
+        if (!alive || socket.current !== ws) return
+        last = Date.now()
         const data = JSON.parse(e.data)
         if (data.error) {
           alive = false
+          fail(true)
           setStatus(data.error)
           return
         }
-        sessionStorage.setItem('seat_' + id, data.token)
-        setRoom({ ...data, offset: data.now - Date.now() })
+        if (data.pong) {
+          offset = data.now - (last + data.pong) / 2
+          setRoom((r) => r && { ...r, offset: offset! })
+          return
+        }
+        if (received && attempt) announce('已重连 · 局面已同步')
+        received = true
+        attempt = 0
+        setRoom({ ...data, offset: offset ?? data.now - last })
         setStatus('')
       }
-      ws.onclose = () => {
-        if (alive) {
-          setStatus('连接中断，正在重连…')
-          retry = window.setTimeout(connect, 2000)
+      ws.onclose = (e) => {
+        if (!alive || socket.current !== ws) return
+        if (e.code === 4000) {
+          alive = false
+          fail(true)
+          setStatus('连接已结束，请刷新')
+          return
         }
+        setStatus(navigator.onLine ? '连接中断，正在重连…' : '网络已断开')
+        retry = window.setTimeout(open, Math.min(8000, 600 * 2 ** attempt++))
       }
     }
-    connect()
+    function offline() {
+      if (!alive) return
+      socket.current?.close()
+      setStatus('网络已断开')
+    }
+    function resume() {
+      if (!alive || !navigator.onLine) return
+      const ws = socket.current
+      if (!ws || ws.readyState >= 2 || Date.now() - last > 16000) {
+        ws?.close()
+        open()
+      } else if (ws.readyState === 1) ws.send(JSON.stringify({ sync: true }))
+    }
+    function visible() {
+      if (!document.hidden) resume()
+    }
+    open()
+    const timer = setInterval(() => {
+      if (!alive) return
+      const ws = socket.current
+      if (ws && Date.now() - last > 16000) ws.close()
+      else if (ws?.readyState === 1) ws.send(JSON.stringify({ ping: Date.now() }))
+    }, 5000)
+    window.addEventListener('online', resume)
+    window.addEventListener('offline', offline)
+    window.addEventListener('pageshow', resume)
+    document.addEventListener('visibilitychange', visible)
     return () => {
       alive = false
       clearTimeout(retry)
+      clearInterval(timer)
       socket.current?.close()
+      window.removeEventListener('online', resume)
+      window.removeEventListener('offline', offline)
+      window.removeEventListener('pageshow', resume)
+      document.removeEventListener('visibilitychange', visible)
     }
   }, [id])
   function send(message: object) {
-    if (socket.current?.readyState === 1)
-      socket.current.send(JSON.stringify({ ...message, gameId: room?.game.id }))
+    if (!status && socket.current?.readyState === 1)
+      socket.current.send(JSON.stringify({ ...message, gameId: room?.game.id, rev: room?.rev }))
+    else announce('未发送，请等待同步')
   }
-  return { id, room, enter, send, status }
+  return { id, room, enter, send, status, fatal, notice }
 }

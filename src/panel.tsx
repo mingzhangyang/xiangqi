@@ -56,8 +56,8 @@ export function Duel({
   function player(side: number) {
     const mine = human === side,
       ai = !mine && ['ai', 'puzzle'].includes(g.mode)
-    const active = turn(g) === side && !g.result && !review
-    const waiting = room && !mine && !room.online
+    const active = (!room || room.joined) && turn(g) === side && !g.result && !review
+    const waiting = room?.joined && !mine && !room.online
     const time = times[side === 1 ? 0 : 1]
     return (
       <div className={'player ' + (active ? 'active' : '')}>
@@ -101,6 +101,11 @@ export function Duel({
         </button>
         <span className={status ? 'limit notice' : 'limit'} role="status">
           {status ||
+            (!g.result && room?.deadline
+              ? '对方离线 · ' +
+                Math.max(0, Math.ceil((room.deadline - Date.now() - room.offset) / 1000)) +
+                ' 秒'
+              : '') ||
             (puzzle ? (
               puzzles[g.puzzle!].limit + ' 步杀'
             ) : (
@@ -189,7 +194,7 @@ export function History({ g, index, go, playing, toggle, report }: HistoryProps)
             {g.mode === 'puzzle'
               ? '红方先行，限 ' + puzzles[g.puzzle!].limit + ' 步取胜'
               : g.mode === 'room'
-                ? '好友入座后，红方先行'
+                ? '红方先行，静待落子'
                 : sideName(g.startSide ?? 1) + '先行，静待落子'}
           </span>
         </div>

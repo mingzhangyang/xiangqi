@@ -1,15 +1,30 @@
 import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { extname } from 'node:path'
-import { randomUUID } from 'node:crypto'
+import { randomBytes, createHash } from 'node:crypto'
+import type { IncomingMessage } from 'node:http'
 import { WebSocketServer, WebSocket } from 'ws'
-import { type Game, create, makeMove, turn, timeout, finish } from './src/game.ts'
+import { type Table, type Seat, apply, table, settle, sit, expired, grace } from './service/table.ts'
+import { openStore } from './service/store.ts'
 
-import { negotiate, type Offer } from './src/offers.ts'
-
-type Seat = { token: string; side: number; ws?: WebSocket }
-type Room = { game: Game; offer?: Offer; seats: Seat[]; updated: number }
-const rooms = new Map<string, Room>()
+const { rooms, save, remove } = openStore()
+const sockets = new Map<Seat, WebSocket>()
+function identity(req: IncomingMessage) {
+  const token = req.headers.cookie?.match(/(?:^|; *)yj_session=([a-f0-9]{64})(?:;|$)/)?.[1]
+  return token && createHash('sha256').update(token).digest('hex')
+}
+function sameSite(req: IncomingMessage) {
+  try {
+    return new URL(req.headers.origin!).host === req.headers.host
+  } catch {
+    return false
+  }
+}
+function active(user: string) {
+  return [...rooms.values()].find(
+    (t) => !t.game.result && t.seats.length === 2 && t.seats.some((s) => s.user === user),
+  )
+}
 const types: Record<string, string> = {
   '.svg': 'image/svg+xml',
   '.js': 'text/javascript',
@@ -23,28 +38,39 @@ const types: Record<string, string> = {
 const server = createServer(async (req, res) => {
   res.setHeader('X-Content-Type-Options', 'nosniff')
   res.setHeader('Referrer-Policy', 'no-referrer')
+  res.setHeader('Cache-Control', 'no-store')
   const path = req.url?.split('?')[0]
+  const user = identity(req)
+  if (path === '/' && !user) {
+    const secure = req.headers['x-forwarded-proto'] === 'https' ? '; Secure' : ''
+    res.setHeader(
+      'Set-Cookie',
+      'yj_session=' +
+        randomBytes(32).toString('hex') +
+        '; HttpOnly; SameSite=Lax; Path=/; Max-Age=2592000' +
+        secure,
+    )
+  }
   if (path === '/api/rooms' && req.method === 'POST') {
-    if (rooms.size >= 500) {
-      res.writeHead(503).end()
-      return
-    }
+    if (!user || !sameSite(req)) return res.writeHead(403).end()
+    if (rooms.size >= 500 || active(user)) return res.writeHead(409).end()
+    let minutes, side
     try {
       let raw = ''
       for await (const chunk of req) {
         raw += chunk
         if (raw.length > 1024) throw Error()
       }
-      const { side, minutes } = JSON.parse(raw)
-      if (![1, -1].includes(side) || ![0, 5, 15, 30].includes(minutes)) throw Error()
-      const game = create({ mode: 'room', minutes, side, level: 1 })
-      const token = randomUUID()
-      rooms.set(game.id, { game, seats: [{ token, side }], updated: Date.now() })
-      res.writeHead(201, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
-      res.end(JSON.stringify({ id: game.id, token }))
+      ;({ minutes, side } = JSON.parse(raw))
+      if (![1, -1, 0].includes(side) || ![0, 5, 15, 30].includes(minutes)) throw Error()
     } catch {
-      res.writeHead(400).end()
+      return res.writeHead(400).end()
     }
+    const existing = [...rooms.values()].find((t) => t.seats.length === 1 && t.seats[0].user === user)
+    if (existing) retire(existing)
+    const t = table(user, minutes, side)
+    save(t)
+    res.writeHead(201, { 'Content-Type': 'application/json' }).end(JSON.stringify({ id: t.id }))
     return
   }
   const file = path === '/' ? '/index.html' : path || ''
@@ -60,109 +86,121 @@ const server = createServer(async (req, res) => {
     res.writeHead(404).end()
   }
 })
-function publish(room: Room) {
-  for (const s of room.seats) {
-    if (s.ws?.readyState === WebSocket.OPEN)
-      s.ws.send(
-        JSON.stringify({
-          game: room.game,
-          offer: room.offer,
-          side: s.side,
-          token: s.token,
-          now: Date.now(),
-          joined: room.seats.length === 2,
-          online: !!room.seats.find((o) => o !== s)?.ws,
-        }),
-      )
+function emit(ws: WebSocket | undefined, data: object) {
+  if (ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify(data))
+}
+function reject(ws: WebSocket, error: string) {
+  emit(ws, { error })
+  ws.close(4000)
+}
+function retire(t: Table) {
+  remove(t)
+  for (const seat of t.seats) {
+    const ws = sockets.get(seat)
+    sockets.delete(seat)
+    if (ws) reject(ws, '该棋室已失效。')
   }
 }
+function snapshot(t: Table, s: Seat) {
+  const other = t.seats.find((o) => o !== s)
+  emit(sockets.get(s), {
+    game: t.game,
+    offer: t.offer,
+    rev: t.rev,
+    side: s.side,
+    now: Date.now(),
+    joined: !!other,
+    online: !!other && sockets.has(other),
+    deadline: other?.away ? other.away + grace : undefined,
+  })
+}
+function publish(t: Table) {
+  save(t)
+  for (const s of t.seats) snapshot(t, s)
+}
+
 const wss = new WebSocketServer({ server, path: '/live', maxPayload: 1024 })
-wss.on('connection', (ws) => {
-  let room: Room | undefined, seat: Seat | undefined
-  const limit = setTimeout(() => {
-    if (!seat) ws.close()
-  }, 10000)
-  function reject(error: string) {
-    ws.send(JSON.stringify({ error }))
-    ws.close()
-  }
+const pending = new Set<WebSocket>()
+wss.on('connection', (ws, req) => {
+  const user = identity(req)
   ws.on('error', () => ws.terminate())
+  if (!user || !sameSite(req)) return reject(ws, '请允许本站 Cookie 后刷新。')
+  let room: Table | undefined, seat: Seat | undefined
+  const limit = setTimeout(() => ws.close(), 10000)
+  ws.on('pong', () => pending.delete(ws))
+  let budget = 40,
+    at = Date.now()
   ws.on('message', (raw) => {
-    try {
-      const data = JSON.parse(raw.toString())
-      if (!seat) {
-        room = rooms.get(data.id)
-        if (!room) return reject('该棋室不存在或已失效。')
-        seat = room.seats.find((s) => s.token === data.token)
-        if (!seat) {
-          if (room.seats.length >= 2) return reject('该棋室已满。请在原标签页重连。')
-          seat = { side: -room.game.side, token: randomUUID() }
-          room.seats.push(seat)
-        }
-        if (seat.ws) {
-          seat.ws.send(JSON.stringify({ error: '此席位已在另一个页面打开。' }))
-          seat.ws.close()
-        }
-        seat.ws = ws
-        publish(room)
-        return
-      }
-      if (!room || seat.ws !== ws || room.seats.length < 2 || data.gameId !== room.game.id) return
-      let game = timeout(room.game)
-      if (game === room.game && (data.offer || data.answer)) {
-        if (!room.seats.every((s) => s.ws?.readyState === WebSocket.OPEN)) return
-        const next = negotiate(room, seat.side, data)
-        if (next === room) return
-        if (next.game.id !== game.id) for (const player of room.seats) player.side = -player.side
-        room.game = next.game
-        room.offer = next.offer
-        room.updated = Date.now()
-        publish(room)
-        return
-      }
-      if (!game.result) {
-        if (data.resign) game = finish(game, -seat.side, '认输')
-        else if (data.move && turn(game) === seat.side) {
-          const { from, to } = data.move
-          game = makeMove(game, { from, to })
-        }
-      }
-      if (game === room.game) return
-      room.offer = undefined
-      room.game = game
-      room.updated = Date.now()
-      publish(room)
-    } catch {
-      ws.close()
+    if (ws.readyState !== WebSocket.OPEN) return
+    if (Date.now() - at >= 1000) {
+      budget = 40
+      at = Date.now()
     }
+    if (--budget < 0) return reject(ws, '操作过快，请刷新。')
+    let data
+    try {
+      data = JSON.parse(raw.toString())
+    } catch {
+      return ws.close()
+    }
+    if (!data || typeof data !== 'object') return ws.close()
+    if (!room) {
+      clearTimeout(limit)
+      const t = rooms.get(data.id)
+      if (!t || expired(t, Date.now())) return reject(ws, '该棋室不存在或已失效。')
+      if (settle(t)) publish(t)
+      const current = active(user)
+      if (current && current !== t) return reject(ws, '请先完成进行中的对局。')
+      seat = t.seats.find((s) => s.user === user)
+      if (!seat) {
+        if (t.seats.length === 2) return reject(ws, '棋室已满，请使用原浏览器回座。')
+        const host = t.seats[0]
+        if (!sockets.has(host) || active(host.user)) return reject(ws, '房主暂未就座，请稍后刷新。')
+        seat = sit(t, user)!
+      }
+      room = t
+      const previous = sockets.get(seat)
+      if (previous) reject(previous, '此席位已在另一个页面打开。')
+      sockets.set(seat, ws)
+      seat.away = undefined
+      publish(t)
+      return
+    }
+    if (!seat || sockets.get(seat) !== ws) return
+    if (data.ping) return emit(ws, { pong: data.ping, now: Date.now() })
+    if (data.sync) return snapshot(room, seat)
+    if (room.game.result && room.seats.some((s) => active(s.user)))
+      return reject(ws, '棋手已有进行中的对局。')
+    if (apply(room, seat, data)) publish(room)
+    else snapshot(room, seat)
   })
   ws.on('close', () => {
+    pending.delete(ws)
     clearTimeout(limit)
-    if (room && seat?.ws === ws) {
-      seat.ws = undefined
-      room.offer = undefined
-      room.updated = Date.now()
-      publish(room)
-    }
+    if (!room || !seat || sockets.get(seat) !== ws) return
+    sockets.delete(seat)
+    seat.away = Date.now()
+    room.offer = undefined
+    room.rev++
+    publish(room)
   })
 })
 setInterval(() => {
-  for (const [id, room] of rooms) {
-    if (Date.now() - room.updated > 3_600_000 && !room.seats.some((s) => s.ws)) {
-      rooms.delete(id)
-      continue
-    }
-    const game = timeout(room.game)
-    if (game !== room.game) {
-      room.offer = undefined
-      room.game = game
-      publish(room)
+  const now = Date.now()
+  for (const t of rooms.values()) {
+    if (expired(t, now)) retire(t)
+    else if (settle(t, now)) publish(t)
+  }
+}, 250).unref()
+setInterval(() => {
+  for (const ws of wss.clients) {
+    if (pending.has(ws)) ws.terminate()
+    else if (ws.readyState === 1) {
+      pending.add(ws)
+      ws.ping()
     }
   }
-}, 500).unref()
-setInterval(() => {
-  for (const socket of wss.clients) if (socket.readyState === 1) socket.ping()
-}, 25000).unref()
+}, 10000).unref()
 server.listen(Number(process.env.PORT || 3000), '0.0.0.0', () =>
   console.log('弈境已启动', server.address()),
 )
