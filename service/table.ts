@@ -5,6 +5,8 @@ import { negotiate, type Offer } from '../src/offers.ts'
 export const grace = 90_000
 export type Seat = { user: string; side: number; away?: number }
 export type Table = {
+  matched?: boolean
+  increment: number
   id: string
   game: Game
   rev: number
@@ -15,6 +17,7 @@ export type Table = {
 export function table(user: string, minutes: number, side: number, now = Date.now()): Table {
   const game = create({ mode: 'room', minutes, side: side || (randomInt(2) ? 1 : -1), level: 1 })
   return {
+    increment: 0,
     id: randomBytes(6).toString('hex').toUpperCase(),
     game,
     seats: [{ user, side: game.side, away: now }],
@@ -94,6 +97,8 @@ export function apply(t: Table, seat: Seat, c: Command, now = Date.now()) {
       t.game = makeMove(g, { from, to }, now)
     }
     if (t.game === g) return false
+    if (t.increment && t.game.steps.length > g.steps.length && !t.game.result)
+      t.game.steps.at(-1)!.clock[seat.side === 1 ? 0 : 1] += 1000 * t.increment
     t.offer = undefined
   }
   touch(t, now)

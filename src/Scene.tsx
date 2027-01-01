@@ -1,5 +1,7 @@
+import { network } from './room.ts'
 import {
   Swords,
+  Landmark,
   Sun,
   Moon,
   Focus,
@@ -74,6 +76,12 @@ export function Scene({
             <Swords />
             对弈
           </button>
+          {network && (
+            <button onClick={() => show('hall')}>
+              <Landmark />
+              棋馆
+            </button>
+          )}
           <button
             className={practicing || (puzzle && !review) ? 'on' : ''}
             disabled={!learn}

@@ -6,6 +6,9 @@ export const network =
   location.protocol !== 'file:' &&
   !import.meta.env.DEV
 export type Room = {
+  matched?: boolean
+  increment: number
+  opponent?: string
   offer?: Offer
   game: Game
   side: number

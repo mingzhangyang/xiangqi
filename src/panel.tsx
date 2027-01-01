@@ -71,7 +71,7 @@ export function Duel({
                 : mine
                   ? '我'
                   : !room || room.joined
-                    ? '好友'
+                    ? (room?.opponent ?? '棋友')
                     : '待入座'}
             {ai && <small>AI{!puzzle && ' · ' + levels[g.level]}</small>}
           </div>
@@ -96,7 +96,7 @@ export function Duel({
       <div className="section-head">
         <button className="mode" onClick={open}>
           {puzzle ? <Target /> : <Swords />}
-          {puzzle ? puzzles[g.puzzle!].title : modes[g.mode]}
+          {puzzle ? puzzles[g.puzzle!].title : room?.matched ? '匹配对弈' : modes[g.mode]}
           {!review && <ChevronDown size={16} />}
         </button>
         <span className={status ? 'limit notice' : 'limit'} role="status">
@@ -111,7 +111,7 @@ export function Duel({
             ) : (
               <>
                 <Clock3 size={16} />
-                {g.minutes ? g.minutes + ' 分钟' : '不限时'}
+                {g.minutes ? g.minutes + ' 分钟' + (room?.increment ? ' + 3 秒' : '') : '不限时'}
               </>
             ))}
         </span>
@@ -228,6 +228,7 @@ interface ActionsProps {
   allowStudy: boolean
   disableStudy: boolean
   over: boolean
+  seated?: boolean
   room: boolean
   review: boolean
   back: boolean
@@ -236,6 +237,7 @@ interface ActionsProps {
 }
 export function Actions({
   draw,
+  seated,
   disableDraw,
   disableUndo,
   disableHint,
@@ -254,7 +256,7 @@ export function Actions({
         {room ? (
           <button onClick={() => run('invite')}>
             <Link2 />
-            邀请
+            {seated ? '棋馆' : '邀请'}
           </button>
         ) : (
           <button disabled={disableUndo} onClick={() => run('undo')}>

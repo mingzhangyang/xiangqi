@@ -1,0 +1,147 @@
+.hall-caption,
+.hall-tabs,
+.hall form,
+.hall-row {
+  display: flex;
+  align-items: center;
+}
+.hall-caption,
+.hall form {
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 13px;
+}
+.hall-caption span:first-child {
+  letter-spacing: 0.28em;
+  font-family: var(--serif);
+}
+.hall-tabs {
+  border-bottom: var(--line);
+  margin: 10px 0 18px;
+}
+.hall-tabs button {
+  flex: 1;
+  min-height: 50px;
+  font-weight: 600;
+  border-bottom: 2px solid transparent;
+}
+.hall-tabs [aria-pressed='true'] {
+  color: var(--gold);
+  border-color: var(--gold);
+}
+.hall .gold {
+  margin-top: 12px;
+}
+.hall .switch {
+  font-size: 14px;
+}
+.hall form {
+  margin-top: 16px;
+  gap: 14px;
+}
+.hall form button {
+  color: var(--gold);
+  height: 44px;
+  flex-shrink: 0;
+  font-size: 15px;
+}
+.hall form input {
+  min-width: 0;
+  margin: 0;
+  font-size: 16px;
+  padding: 9px;
+}
+.hall-row {
+  border-top: var(--line);
+  width: 100%;
+  justify-content: flex-start;
+  min-height: 46px;
+  font-size: 14px;
+}
+.hall-row span {
+  color: var(--gold);
+  margin-left: auto;
+}
+.hall-row small {
+  color: var(--muted);
+}
+.seeking,
+.invitation,
+.qr {
+  text-align: center;
+}
+.invitation h3,
+.seeking h3 {
+  font: 600 21px var(--serif);
+  letter-spacing: 0.12em;
+}
+.invitation p {
+  margin: 10px 0;
+  font-size: 13px;
+}
+.invitation p:last-child {
+  margin: 16px 0 0;
+}
+.invitation code {
+  font: 600 20px monospace;
+  letter-spacing: 0.08em;
+  color: var(--gold);
+  user-select: all;
+}
+.qr svg {
+  border-radius: 6px;
+  margin: 14px auto 18px;
+  display: block;
+}
+.seeking time {
+  display: block;
+  font: 26px Georgia;
+  font-variant-numeric: tabular-nums;
+  color: var(--gold);
+}
+.boat {
+  height: 125px;
+  background: url(/river.webp) center/cover no-repeat;
+  mask-image: linear-gradient(transparent, black 30%, black 75%, transparent);
+}
+.day .boat {
+  background-image: url(/skiff.webp);
+  mix-blend-mode: multiply;
+}
+@media (max-width: 1150px) {
+  header nav {
+    gap: 1.4vw;
+  }
+  header nav button {
+    padding: 0 3px;
+  }
+}
+@media (max-width: 740px) {
+  header nav svg.lucide {
+    display: none;
+  }
+  header nav button {
+    padding: 0 1px;
+  }
+  header nav {
+    gap: 2.3vw;
+  }
+}
+@media (max-width: 356px) {
+  header nav {
+    gap: 1.4vw;
+  }
+  header nav button {
+    font-size: 13px;
+  }
+  header .logo {
+    font-size: 22px;
+  }
+  header .controls button {
+    width: 27px;
+  }
+  .hall-row {
+    gap: 5px;
+    font-size: 13px;
+  }
+}

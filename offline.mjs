@@ -29,7 +29,9 @@ for (const [file, type] of Object.entries({
 }
 const notices = [
   'public/OFL.txt',
-  ...['react', 'react-dom', 'scheduler', 'lucide-react'].map((p) => 'node_modules/' + p + '/LICENSE'),
+  ...['react', 'react-dom', 'scheduler', 'qrcode.react', 'lucide-react'].map(
+    (p) => 'node_modules/' + p + '/LICENSE',
+  ),
 ]
   .map((name) => read(name, 'utf8'))
   .join('\n')

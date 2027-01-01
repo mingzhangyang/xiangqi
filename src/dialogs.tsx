@@ -185,42 +185,6 @@ export function PuzzleList({ choose }: { choose: (i: number) => void }) {
     </>
   )
 }
-export function Invite({ joined }: { joined: boolean }) {
-  const [copied, set] = useState(false)
-  return (
-    <>
-      <p>
-        {joined
-          ? '好友已入座。刷新当前页面可重新连接棋室。'
-          : '等待好友入座。请把链接发给好友，红方先行。'}
-      </p>
-      <input readOnly value={location.href} onFocus={(e) => e.target.select()} />
-      <button
-        className="gold"
-        onClick={async () => {
-          try {
-            await navigator.clipboard.writeText(location.href)
-            set(true)
-          } catch {
-            document.querySelector('input')?.select()
-          }
-        }}
-      >
-        {copied ? (
-          <>
-            <Check />
-            已复制
-          </>
-        ) : (
-          <>
-            <Link2 />
-            复制邀请链接
-          </>
-        )}
-      </button>
-    </>
-  )
-}
 export function Settings({
   prefs,
   change,

@@ -1,3 +1,4 @@
+import { Hall, Invitation } from './Hall.tsx'
 import { createRoot } from 'react-dom/client'
 import { useEffect, useState, useRef, useMemo } from 'react'
 import { Scene } from './Scene.tsx'
@@ -5,7 +6,7 @@ import { useOpponent, useForecast } from './engineClient.ts'
 import { Forecast } from './Forecast.tsx'
 import { ChessBoard } from './Board.tsx'
 import { Duel, History, Actions } from './panel.tsx'
-import { Modal, Settings, PuzzleList, Invite, NewGame } from './dialogs.tsx'
+import { Modal, Settings, PuzzleList, NewGame } from './dialogs.tsx'
 import {
   type Options,
   type Game,
@@ -49,9 +50,10 @@ import './training.css'
 import { useReview } from './useReview.ts'
 
 const titles: Record<string, string> = {
+  hall: '在线棋馆',
   save: '保存研究',
   draw: '提议和棋',
-  offer: '好友请求',
+  offer: '棋友请求',
   position: '局面详情',
   new: '新对局',
   settings: '对弈设置',
@@ -183,7 +185,9 @@ function App() {
       ? 'connect'
       : incoming
         ? 'offer'
-        : modal || (resultOpen ? 'result' : '')
+        : modal === 'new' && live.room?.joined && !current.result
+          ? 'hall'
+          : modal || (resultOpen ? 'result' : '')
   function reset() {
     select(-1)
     suggest([])
@@ -347,6 +351,7 @@ function App() {
     say,
   })
   async function start(options: Options, position?: Position) {
+    if (live.room?.joined && !live.room.game.result) throw Error()
     if (options.mode === 'room') {
       const r = await fetch('/api/rooms', {
         method: 'POST',
@@ -363,6 +368,10 @@ function App() {
     live.enter('')
     setLocal(create(options, position))
     toLive()
+  }
+  function enter(id: string) {
+    toLive()
+    live.enter(id)
   }
   function loadPuzzle(i: number) {
     void start({ ...defaults, mode: 'puzzle', puzzle: i, minutes: 0 })
@@ -426,6 +435,10 @@ function App() {
     else setLocal(makeMove(g, move))
   }
   function run(a: string) {
+    if (a === 'invite' && room?.joined) {
+      show('hall')
+      return
+    }
     if (a === 'draw' && offer) {
       answer()
       return
@@ -688,6 +701,7 @@ function App() {
                       }
                       over={!!g.result || waiting}
                       room={!!room}
+                      seated={room?.joined}
                       review={!!review}
                       back={cursor !== null}
                       puzzle={puzzle}
@@ -720,7 +734,8 @@ function App() {
             />
           )}
           {dialog === 'settings' && <Settings prefs={prefs} change={change} />}
-          {dialog === 'invite' && <Invite joined={!!room?.joined} />}
+          {dialog === 'hall' && <Hall enter={enter} room={live.room} start={start} close={close} />}
+          {dialog === 'invite' && room && !room.joined && <Invitation room={room} id={live.id} />}
           {dialog === 'puzzles' && (
             <PuzzleList
               choose={(i) => {

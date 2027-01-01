@@ -56,3 +56,35 @@ test('SQLite restores moves and seats, invalidates old offers and marks absent s
   assert.ok(r.rev > t.rev)
   restored.close()
 })
+
+import { matchmaking, type Ticket } from '../service/queue.ts'
+test('queue checks both sockets, partitions rules and ignores stale ready / close', () => {
+  const found: string[] = []
+  const queue = matchmaking((a, b) => found.push(a.user + b.user))
+  function ticket(user: string, minutes = 5, increment = 0): Ticket {
+    return { user, minutes, increment, send() {} }
+  }
+  const [a, b, c, d] = ['a', 'b', 'c', 'd'].map((u) => ticket(u))
+  assert.ok(queue.join(a))
+  assert.ok(!queue.join(ticket('a')))
+  queue.join(ticket('x', 15))
+  queue.join(ticket('y', 5, 3))
+  assert.equal(a.pair, undefined)
+  queue.join(b)
+  const stale = b.pair!.id
+  queue.ready(a, stale)
+  queue.leave(b)
+  queue.join(c)
+  queue.ready(b, stale)
+  queue.ready(c, stale)
+  queue.ready(a, c.pair!.id)
+  assert.deepEqual(found, [])
+  queue.ready(c, c.pair!.id)
+  assert.deepEqual(found, ['ac'])
+  queue.join(b)
+  queue.join(d)
+  queue.leave(d)
+  queue.leave(b)
+  queue.join(ticket('e'))
+  assert.deepEqual(found, ['ac'])
+})

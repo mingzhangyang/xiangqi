@@ -36,7 +36,7 @@ def visit(w=1440, h=900, dest=url, context=None):
 
 
 def click(p, name):
-    button(p, name).click()
+    p.get_by_role('button',name=name,exact=True).or_(p.get_by_role('switch',name=name,exact=True)).click()
 
 
 def play(p, other, src, dst):
@@ -82,11 +82,50 @@ def recovery():
     print('Recovery passed',flush=True)
 
 
+
+def matching():
+    a=visit()
+    b=visit(390,844)
+    for p in [a,b]:
+        click(p,'棋馆')
+        click(p,'5 分钟')
+    snap(a,'hall')
+    click(a,'开始匹配')
+    expect(a.locator('.seeking h3')).to_have_text('静候棋友')
+    click(b,'每手加 3 秒')
+    click(b,'开始匹配')
+    expect(b.locator('.seeking h3')).to_have_text('静候棋友')
+    snap(b,'match')
+    click(a,'取消匹配')
+    click(a,'每手加 3 秒')
+    click(a,'开始匹配')
+    for p in [a,b]:
+        expect(p.locator('.mode')).to_contain_text('匹配对弈')
+        expect(button(p,'提示')).to_have_count(0)
+        expect(button(p,'邀请')).to_have_count(0)
+    assert a.url == b.url
+    red,black=(a,b) if '我' in a.locator('.player.active').inner_text() else (b,a)
+    play(red,black,70,67)
+    play(black,red,7,24)
+    snap(a,'matched')
+    for label in ['和棋','发送提议']: click(a,label)
+    click(b,'同意和棋')
+    click(b,'换先再来一局')
+    click(a,'接受重赛')
+    play(black,red,82,65)
+    click(b,'认输')
+    click(b,'确认认输')
+    expect(a.locator('dialog')).to_contain_text('认输')
+    a.close()
+    b.close()
+    print('Matching passed',flush=True)
+
 with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     errors=[]
     browser=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM'))
     server=start()
     try:
+        matching()
         recovery()
         assert not errors, errors
     finally:
