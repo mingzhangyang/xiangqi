@@ -1,3 +1,4 @@
+import type { Shared } from '../src/shared.ts'
 import type { Broadcast } from './gallery.ts'
 import { randomBytes, randomInt } from 'node:crypto'
 import { create, finish, makeMove, turn, type Game } from '../src/game.ts'
@@ -8,6 +9,7 @@ export type Seat = { user: string; side: number; away?: number; lastNote?: numbe
 export type Table = {
   visibility?: number
   casts?: Broadcast[]
+  shared?: Shared
   praise?: number[]
   matched?: boolean
   increment: number
@@ -91,6 +93,7 @@ export function apply(t: Table, seat: Seat, c: Command, now = Date.now()) {
     if (c.offer) seat.lastOffer = now
     if (next.game.id !== g.id) {
       for (const s of t.seats) s.side = -s.side
+      t.shared = undefined
       t.praise = []
       for (const s of t.seats) s.lastOffer = s.lastNote = undefined
       next.game.since = now

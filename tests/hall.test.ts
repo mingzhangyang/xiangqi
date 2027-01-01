@@ -112,3 +112,20 @@ test('delay gates moves, clocks, result and rematches independently', () => {
   assert.notEqual(b.key, t.casts![0].key)
   assert.equal(project(b, 1000 + delay).result?.reason, '认输')
 })
+
+import { revise, reconstruct } from '../src/shared.ts'
+test('shared analysis has a separate cursor and never changes the game', () => {
+  const t = start()
+  const a = t.seats[0]
+  const move = { from: 70, to: 67 }
+  assert.equal(revise(t.game, undefined, 1, { seq: 0, root: 0 }), undefined)
+  apply(t, a, { gameId: t.game.id, rev: t.rev, resign: true }, 300)
+  const snapshot = JSON.stringify(t.game)
+  const base = revise(t.game, undefined, 1, { seq: 0, root: 0 })!
+  assert.equal(revise(t.game, base, 1, { seq: 0, move }), undefined)
+  assert.equal(revise(t.game, base, 1, { seq: 1, move: { from: 2, to: 4 } }), undefined)
+  const next = revise(t.game, base, -1, { seq: 1, move })!
+  assert.deepEqual(reconstruct(t.game, next).game.steps[1].move, move)
+  assert.deepEqual(revise(t.game, next, 1, { seq: 2, depth: 0 })!.line, [])
+  assert.equal(JSON.stringify(t.game), snapshot)
+})

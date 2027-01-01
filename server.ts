@@ -1,3 +1,4 @@
+import { revise } from './src/shared.ts'
 import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { extname } from 'node:path'
@@ -211,6 +212,7 @@ function snapshot(t: Table, s: Seat) {
     offer: t.offer,
     rev: t.rev,
     side: s.side,
+    shared: t.shared,
     now: Date.now(),
     joined: !!other,
     online: !!other && sockets.has(other),
@@ -325,6 +327,18 @@ wss.on('connection', (ws, req) => {
     if (data.sync) return snapshot(room, seat)
     if (room.game.result && room.seats.some((s) => active(s.user) || queue.has(s.user)))
       return reject(ws, '棋手已有进行中的对局。')
+    if (data.study) {
+      if (!room.game.result || data.gameId !== room.game.id) return
+      const next = revise(room.game, room.shared, seat.side, data.study)
+      if (!next) {
+        emit(ws, { info: '变化已更新或达到 24 手上限' })
+        return snapshot(room, seat)
+      }
+      room.shared = next
+      save(room)
+      for (const player of room.seats) emit(sockets.get(player), { variation: next })
+      return
+    }
     if (data.note) {
       const g = room.game,
         ply = g.steps.length - 1,

@@ -1,3 +1,5 @@
+import { reconstruct } from './shared.ts'
+import { ShareBook } from './ShareBook.tsx'
 import { availableNotes } from './hall.ts'
 import { Hall, Invitation, ShareLink } from './Hall.tsx'
 import { createRoot } from 'react-dom/client'
@@ -90,7 +92,30 @@ function App() {
   const hint = line[0]
   const [busy, setBusy] = useState(false)
   const [reversed, reverse] = useState(false)
-  const [tree, setStudy] = useState<Study>()
+  const [personal, savePersonal] = useState<Study>()
+  const [joint, collaborate] = useState('')
+  const synced = joint === g.id && g.result ? room?.shared : undefined
+  const tree = useMemo(() => (synced ? reconstruct(g, synced) : personal), [g, synced, personal])
+  function setStudy(next?: Study) {
+    collaborate('')
+    savePersonal(next)
+  }
+  function discuss(edit: object) {
+    live.send({ study: { seq: room?.shared?.seq ?? 0, ...edit } })
+  }
+  function joinStudy() {
+    close()
+    reset()
+    auto(false)
+    seek(null)
+    savePersonal(undefined)
+    collaborate(g.id)
+    if (!room?.shared)
+      discuss({ root: Math.max(0, ((!prefs.quiet && room?.praise?.at(-1)) || last) - 1) })
+  }
+  useEffect(() => {
+    if (synced) reset()
+  }, [synced])
   const study = tree?.game
   const [focus, setFocus] = useState(false)
   const focusButton = useRef<HTMLButtonElement>(null)
@@ -100,7 +125,7 @@ function App() {
   const [pendingPuzzle, pickPuzzle] = useState(0)
   const [closed, dismiss] = useState('')
   const last = g.steps.length - 1,
-    index = cursor === null ? last : Math.min(last, cursor)
+    index = synced?.root ?? (cursor === null ? last : Math.min(last, cursor))
   const step = study?.steps.at(-1) ?? g.steps[index],
     board = step.board,
     side = study ? turn(study) : sideAt(g, index)
@@ -382,6 +407,10 @@ function App() {
   }
   function studyMove(move: Move) {
     if (!tree) return
+    if (synced) {
+      discuss({ move })
+      return
+    }
     const next = extend(tree, move)
     if (next === tree) return
     if (prefs.sound) sound(!!board[move.to])
@@ -462,6 +491,12 @@ function App() {
     }
     if (a === 'draw' && offer) {
       answer()
+      return
+    }
+    if (a === 'study' && synced) {
+      setStudy(undefined)
+      go(last)
+      dismiss('')
       return
     }
     if (a === 'study') {
@@ -673,6 +708,16 @@ function App() {
                     game={study}
                     analysis={analysis}
                     root={index}
+                    together={
+                      synced
+                        ? {
+                            last,
+                            jump: (root) => discuss({ root }),
+                            author: synced.by === mine ? '我' : (room?.opponent ?? '棋友'),
+                            online: !!room?.online,
+                          }
+                        : undefined
+                    }
                     selected={selected >= 0}
                     hint={hint}
                     busy={busy}
@@ -680,7 +725,8 @@ function App() {
                     alternatives={choices(tree)}
                     seek={(i) => {
                       reset()
-                      setStudy(rewind(tree, i))
+                      if (synced) discuss({ depth: i - index })
+                      else setStudy(rewind(tree, i))
                     }}
                     apply={studyMove}
                     timed={!!current.since && !!current.minutes}
@@ -692,6 +738,7 @@ function App() {
                       <Forecast line={line} board={board} preview={preview} view={view} close={reset} />
                     ) : (
                       <History
+                        praise={prefs.quiet ? undefined : room?.praise}
                         report={controller.available ? openReport : undefined}
                         g={g}
                         index={index}
@@ -916,6 +963,21 @@ function App() {
                   ))}
                 </div>
               )}
+              {room && !room.watching && last > 0 && (
+                <>
+                  <button className="together" onClick={joinStudy}>
+                    <strong>共同复盘</strong>
+                    <span>
+                      {room.shared
+                        ? '继续第 ' + room.shared.root + ' 手后的变化'
+                        : !prefs.quiet && room.praise?.length
+                          ? '从好棋 · ' + g.steps[room.praise.at(-1)!].label + ' 看起'
+                          : '一起摆变化'}
+                    </span>
+                  </button>
+                </>
+              )}
+              {room && <ShareBook game={{ ...g, side: mine || 1 }} />}
               {room && live.notice && <p role="status">{live.notice}</p>}
               {controller.available && (
                 <ReportStatus total={last} controller={controller} open={openReport} />

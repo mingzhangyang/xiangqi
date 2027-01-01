@@ -20,6 +20,7 @@ const signed = (n: number) => (n > 0 ? '+' + n : String(n))
 
 export function StudyPanel({
   game,
+  together,
   alternatives,
   root,
   analysis,
@@ -32,6 +33,7 @@ export function StudyPanel({
   timed,
   targets,
 }: {
+  together?: { last: number; jump: (root: number) => void; author: string; online: boolean }
   game: Game
   alternatives: Game[]
   root: number
@@ -63,9 +65,18 @@ export function StudyPanel({
         <div className="section-head">
           <h3>
             <GitBranch />
-            试走 · {result ? '结束' : sideName(turn(game)) + (analysis.check ? '应将' : '走')}
+            {together ? '共研' : '试走'} ·{' '}
+            {result ? '结束' : sideName(turn(game)) + (analysis.check ? '应将' : '走')}
           </h3>
-          <span className="count">{timed ? '实战计时中' : '不写入棋谱'}</span>
+          <span className="count">
+            {together
+              ? together.online
+                ? '同步 · ' + together.author
+                : '对方离线'
+              : timed
+                ? '实战计时中'
+                : '不写入棋谱'}
+          </span>
           <button className="icon" title="保存研究" aria-label="保存研究" onClick={() => run('save')}>
             <BookmarkPlus />
           </button>
@@ -101,23 +112,36 @@ export function StudyPanel({
               )
             })}
           </div>
+          {together && (
+            <div className="shared-position">
+              <button disabled={!root} onClick={() => together.jump(root - 1)}>
+                前一手
+              </button>
+              <span>实战 · {root ? root + ' 手后' : '开局'}</span>
+              <button disabled={root === together.last} onClick={() => together.jump(root + 1)}>
+                后一手
+              </button>
+            </div>
+          )}
           <div className="insight" aria-live="polite">
-            {result
-              ? (result.winner ? sideName(result.winner) + '胜' : '和棋') + ' · ' + result.reason
-              : selected
-                ? targets
-                  ? '菱形或虚线圈表示落子后可被吃'
-                  : '选择落点，或再点一次取消'
-                : busy
-                  ? '正在推演…'
-                  : hint
-                    ? '引擎建议'
-                    : analysis.description}
-            {!result && move && !busy && !selected && (
+            {together && !result
+              ? '双方可落子，切换实战手数将重置变化'
+              : result
+                ? (result.winner ? sideName(result.winner) + '胜' : '和棋') + ' · ' + result.reason
+                : selected
+                  ? targets
+                    ? '菱形或虚线圈表示落子后可被吃'
+                    : '选择落点，或再点一次取消'
+                  : busy
+                    ? '正在推演…'
+                    : hint
+                      ? '引擎建议'
+                      : analysis.description}
+            {!together && !result && move && !busy && !selected && (
               <button onClick={() => apply(move)}>试走 {notation(steps.at(-1)!.board, move)}</button>
             )}
           </div>
-          {!result && (
+          {!together && !result && (
             <button className="evaluation" onClick={() => run('position')}>
               红方静态分 {signed(analysis.score)}
               <span>
@@ -152,7 +176,7 @@ export function StudyPanel({
         </div>
         <button className="gold new" onClick={() => run('study')}>
           <ArrowLeft />
-          退出试走
+          {together ? '退出共研' : '退出试走'}
         </button>
       </div>
     </>

@@ -145,3 +145,46 @@
     font-size: 13px;
   }
 }
+.steps sup {
+  font: 600 10px var(--serif);
+  color: var(--accent);
+  border: 1px solid;
+  border-radius: 3px;
+  padding: 1px;
+}
+.book-share,
+.together,
+.shared-position {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  font-size: 14px;
+}
+.book-share {
+  color: var(--muted);
+  justify-content: space-evenly;
+}
+.book-share button,
+.shared-position button {
+  min-height: 43px;
+  color: var(--gold);
+}
+.together {
+  border-bottom: var(--line);
+  margin-top: 12px;
+  color: var(--gold);
+  min-height: 52px;
+}
+.together strong {
+  font: 600 17px var(--serif);
+}
+.together span {
+  font-size: 13px;
+}
+.together span:after {
+  content: '  〉';
+}
+.shared-position {
+  flex: none;
+}

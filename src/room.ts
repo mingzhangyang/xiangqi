@@ -1,3 +1,4 @@
+import type { Shared } from './shared.ts'
 import { useState, useEffect, useRef } from 'react'
 import type { Game } from './game.ts'
 import type { Offer } from './offers.ts'
@@ -6,6 +7,7 @@ export const network =
   location.protocol !== 'file:' &&
   !import.meta.env.DEV
 export type Room = {
+  shared?: Shared
   watching?: boolean
   visibility?: number
   names?: string[]
@@ -90,6 +92,10 @@ export function useRoom() {
           alive = false
           fail(true)
           setStatus(data.error)
+          return
+        }
+        if (data.variation) {
+          setRoom((r) => r && { ...r, shared: data.variation })
           return
         }
         if (data.count !== undefined) {

@@ -140,6 +140,7 @@ export function Duel({
   )
 }
 interface HistoryProps {
+  praise?: number[]
   report?: () => void
   g: Game
   index: number
@@ -147,7 +148,7 @@ interface HistoryProps {
   playing: boolean
   toggle: () => void
 }
-export function History({ g, index, go, playing, toggle, report }: HistoryProps) {
+export function History({ praise, g, index, go, playing, toggle, report }: HistoryProps) {
   const list = useRef<HTMLDivElement>(null)
   const last = g.steps.length - 1
   useEffect(() => {
@@ -160,6 +161,7 @@ export function History({ g, index, go, playing, toggle, report }: HistoryProps)
     return i > 0 && g.steps[i] ? (
       <button onClick={() => go(i)} className={index === i ? 'current' : ''}>
         {g.steps[i].label}
+        {praise?.includes(i) && <sup title="好棋">妙</sup>}
       </button>
     ) : (
       <span />
