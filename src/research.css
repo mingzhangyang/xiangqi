@@ -1,0 +1,637 @@
+/* Study library */
+.edit-entry,
+.search-book,
+.book-filters,
+.report-status > div,
+.desk-header,
+.desk-tools,
+.fen-tools,
+.review-scrub,
+.review-sequence,
+.review-lines {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.edit-entry {
+  width: 100%;
+  margin-top: 16px;
+  border-block: var(--line);
+  padding: 14px 0;
+  font-size: 14px;
+  color: var(--gold);
+  justify-content: start;
+}
+.edit-entry svg:last-child {
+  margin-left: auto;
+}
+.search-book {
+  border: var(--line);
+  border-radius: 10px;
+  padding-left: 12px;
+  color: var(--muted);
+}
+.search-book input {
+  border: none;
+  background: none;
+  color: inherit;
+}
+.book-filters {
+  gap: 8px;
+  margin: 12px 0;
+}
+.book-filters button,
+.fen-tools button,
+.review-sequence button,
+.desk-tools button {
+  font-size: 13px;
+  min-height: 38px;
+  padding: 4px 8px;
+  border-radius: 7px;
+  gap: 6px;
+}
+.book-filters button {
+  flex: 1;
+}
+.app .book-filters button[aria-pressed='true'],
+.app .desk button[aria-pressed='true'] {
+  color: var(--gold);
+  background: var(--wash);
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+.list.books > div {
+  padding: 6px 8px;
+  gap: 3px;
+  font-size: 13px;
+  min-width: 0;
+}
+.list.books {
+  max-height: 42dvh;
+}
+.books span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.books .icon {
+  flex: none;
+  font-size: 13px;
+}
+.books .icon svg {
+  color: var(--muted);
+}
+.books .icon[aria-pressed='true'] svg {
+  color: var(--gold);
+}
+.list.books > div button:first-child {
+  min-width: 0;
+  gap: 8px;
+  font-size: 14px;
+}
+.books small {
+  font-variant-numeric: tabular-nums;
+}
+.dialog form input {
+  font-size: 16px;
+}
+.report-status > div {
+  gap: 6px;
+  min-height: 38px;
+}
+.report-status > div > span {
+  color: var(--muted);
+  font-size: 13px;
+  margin-left: auto;
+}
+.report-status button,
+.report-status strong {
+  color: var(--gold);
+  font-weight: 600;
+}
+.report-status progress {
+  display: block;
+  height: 4px;
+  margin: 9px 0 22px;
+  width: 100%;
+  accent-color: var(--gold);
+  border: none;
+}
+.report-status progress::-webkit-progress-bar {
+  border-radius: 5px;
+  background: var(--wash);
+}
+.report-status progress::-webkit-progress-value {
+  border-radius: 5px;
+  background: var(--gold);
+}
+/* The board stays put as the player switches between candidate moves. */
+.desk-header button {
+  height: 40px;
+  font-size: 15px;
+}
+.desk-header h2 {
+  font: 600 23px var(--serif);
+}
+.research-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  min-width: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  padding: var(--inset);
+}
+.research-panel > *,
+.review-middle > * {
+  flex: none;
+}
+.research-panel p {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+.research .stage {
+  order: 0;
+}
+.research button:not(.cell, .gold):hover:enabled {
+  background: var(--wash);
+}
+.research-panel .gold {
+  height: 49px;
+  font-size: 16px;
+  border-radius: 10px;
+}
+.review-desk .report-status progress {
+  margin: 4px 0 0;
+}
+.review-desk .report-status strong {
+  font: 600 19px var(--serif);
+}
+.eval-graph {
+  position: relative;
+  height: clamp(88px, 15dvh, 166px);
+  padding-left: 32px;
+}
+.eval-graph > div {
+  position: absolute;
+  inset: 0 auto 0 0;
+  color: var(--muted);
+  display: flex;
+  font-size: 12px;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.eval-graph > div span:first-child {
+  color: var(--accent);
+}
+.eval-graph svg {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(#ba382412, transparent 48%, var(--wash));
+}
+.eval-graph input {
+  position: absolute;
+  inset: 0 0 0 32px;
+  margin: 0;
+  width: calc(100% - 32px);
+  opacity: 0;
+  cursor: ew-resize;
+  height: 100%;
+}
+.eval-graph:focus-within {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+.review-scrub {
+  margin-top: 10px;
+  font-size: 14px;
+}
+.review-scrub button:last-child {
+  color: var(--gold);
+  font-size: 13px;
+  margin-left: auto;
+  gap: 4px;
+  min-height: 36px;
+}
+.review-scrub .icon {
+  height: 36px;
+  width: 30px;
+}
+.review-middle {
+  border-block: var(--line);
+  padding-block: clamp(12px, 2.8dvh, 32px);
+}
+.review-lines {
+  gap: 7px;
+}
+.review-lines button {
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  border: var(--line);
+  border-radius: 10px;
+  padding: 11px 0;
+  font-size: 14px;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.review-lines strong {
+  font: 600 16px var(--serif);
+}
+.review-lines small,
+.review-footer small,
+.review-sequence small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.review-lines span {
+  font-size: 13px;
+}
+.review-desk .reason {
+  margin: 16px 0;
+  color: inherit;
+  min-height: 3.4em;
+}
+.review-sequence {
+  gap: 4px;
+  justify-content: start;
+}
+.review-sequence button:not(:first-child) {
+  flex: 1;
+}
+
+.review-help {
+  justify-content: start;
+  gap: 5px;
+  margin-bottom: 6px;
+  min-height: 32px;
+  text-align: left;
+  color: var(--muted);
+}
+.review-help svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+.eval-graph section {
+  position: relative;
+  height: 100%;
+}
+.eval-graph i {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 1.5px solid var(--paper);
+}
+.eval-graph i[aria-current='true'] {
+  width: 11px;
+  height: 11px;
+  z-index: 1;
+}
+.eval-graph input {
+  z-index: 2;
+}
+.desk-tools .fen-toggle {
+  display: none;
+}
+
+.review-graph strong,
+.review-sequence button {
+  white-space: nowrap;
+}
+.editor .desk-tools {
+  margin: 0 -5px 8px;
+}
+.desk-tools button {
+  flex-direction: column;
+  padding: 5px;
+  flex: 1;
+  gap: 3px;
+}
+.palette {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+}
+.palette button {
+  padding: 4px 1px 6px;
+  border-radius: 10px;
+}
+.palette .piece,
+.day .palette .piece {
+  width: 88%;
+}
+.palette .piece span,
+.day .palette .piece span {
+  font-size: 8.1cqw;
+}
+.editor p {
+  font-size: 13px;
+  margin: 10px 0;
+}
+.editor .invalid {
+  color: var(--accent);
+}
+.editor .options + .options {
+  margin-top: 8px;
+}
+.editor-fen {
+  padding: 12px 0 6px;
+  border-block: var(--line);
+}
+.editor-fen textarea {
+  font: 13px/1.5 monospace;
+  height: 4.5em;
+  color: inherit;
+  border: var(--line);
+  border-radius: 8px;
+  background: var(--wash);
+  padding: 8px;
+  resize: vertical;
+  width: 100%;
+}
+.editor-fen textarea::placeholder {
+  color: var(--muted);
+}
+.fen-tools button {
+  color: var(--gold);
+}
+@media (max-height: 790px) {
+  .research-panel {
+    gap: 10px;
+    padding: 14px;
+  }
+  .review-middle {
+    padding-block: 11px;
+  }
+  .review-lines button {
+    padding: 7px 0;
+    gap: 3px;
+  }
+  .review-desk .reason {
+    margin-block: 9px;
+    min-height: 0;
+  }
+  .editor p {
+    margin-block: 6px;
+  }
+  .editor .options button {
+    padding-block: 7px;
+  }
+  .editor-fen {
+    padding-block: 6px;
+  }
+  .editor-fen textarea {
+    height: 3.7em;
+  }
+  .editor .desk-tools {
+    margin-bottom: 3px;
+  }
+}
+@media (max-width: 860px) and (min-height: 521px), (max-width: 549px) {
+  .research-panel {
+    height: auto;
+    width: 100%;
+    overflow: visible;
+  }
+  .desk-header {
+    padding: 0 15px;
+  }
+  .desk-header h2 {
+    font-size: 19px;
+  }
+  .desk-header button {
+    font-size: 14px;
+  }
+
+  .app.research .desk .stage {
+    width: min(100%, max(272px, (100dvh - 442px) * 0.883895));
+    margin-bottom: 0;
+  }
+  .app.research .desk:has(.editor) .stage {
+    width: min(100%, max(272px, (100dvh - 458px) * 0.883895));
+  }
+  .app.research {
+    --bar: 46px;
+  }
+  .research .desk {
+    padding: 8px 0;
+    gap: 12px;
+  }
+  .research-panel {
+    gap: 6px;
+    padding: 8px 12px;
+  }
+  .desk-tools .fen-toggle {
+    display: flex;
+  }
+  .editor:not(.show-fen) .editor-fen,
+  .editor.show-fen .palette {
+    display: none;
+  }
+  .editor .desk-tools button {
+    padding: 2px 4px;
+  }
+  .editor .desk-tools button svg {
+    width: 17px;
+    height: 17px;
+  }
+  .editor .palette {
+    max-width: 315px;
+  }
+  .editor .palette button {
+    padding-block: 2px 4px;
+  }
+  .editor .options + .options {
+    margin-top: 6px;
+  }
+
+  .review-desk .report-status > div {
+    min-height: 26px;
+  }
+  .review-desk .report-status strong {
+    font-size: 16px;
+  }
+  .eval-graph {
+    height: 55px;
+  }
+  .review-scrub {
+    margin: 0;
+  }
+  .review-lines button {
+    padding: 5px 0;
+    gap: 2px;
+  }
+  .review-lines strong {
+    font-size: 15px;
+  }
+  .review-lines span {
+    font-size: 12px;
+  }
+  .review-middle {
+    padding: 6px 0 0;
+    border-bottom: none;
+  }
+  .review-desk .reason {
+    font-size: 13px;
+    margin: 6px 0;
+    min-height: 0;
+  }
+  .review-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .review-footer .review-help {
+    margin: 0;
+    max-width: 46%;
+  }
+  .review-footer .gold {
+    width: 51%;
+    height: 40px;
+    font-size: 14px;
+    letter-spacing: 0;
+  }
+  .editor .desk-tools {
+    margin-bottom: 2px;
+  }
+  .editor .options button {
+    padding: 6px;
+  }
+  .editor .palette {
+    margin: auto;
+  }
+  .editor p {
+    margin: 5px 0;
+  }
+  .editor-fen {
+    padding: 6px 0 0;
+  }
+  .editor-fen textarea {
+    height: 3.3em;
+    padding: 3px 8px;
+  }
+  .editor .gold {
+    height: 42px;
+  }
+}
+@media (min-width: 550px) and (max-height: 520px) {
+  .research-panel {
+    padding: 9px;
+    justify-content: start;
+    gap: 6px;
+  }
+  .desk-header h2 {
+    font-size: 17px;
+  }
+  .eval-graph {
+    height: 48px;
+  }
+  .review-scrub {
+    margin-top: 0;
+  }
+  .review-lines button {
+    padding: 4px 0;
+    gap: 1px;
+  }
+  .review-lines strong {
+    font-size: 13px;
+  }
+  .review-middle {
+    padding: 6px 0;
+  }
+  .review-desk .reason {
+    font-size: 12px;
+    margin: 5px 0;
+  }
+  .review-desk .report-status > div {
+    min-height: 24px;
+  }
+  .review-desk .report-status strong {
+    font-size: 15px;
+  }
+  .review-help {
+    margin: 0;
+    min-height: 24px;
+  }
+  .review-sequence button {
+    padding: 4px;
+    min-height: 32px;
+  }
+  .review-footer {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .review-footer .review-help {
+    max-width: 44%;
+  }
+  .review-footer .gold {
+    flex: 1;
+    height: 36px;
+    font-size: 14px;
+    letter-spacing: 0;
+  }
+  .review-desk {
+    gap: 4px;
+    padding: 6px 9px;
+    justify-content: space-between;
+  }
+  .review-scrub button:last-child,
+  .review-scrub .icon {
+    height: 30px;
+    min-height: 30px;
+  }
+  .review-middle {
+    padding: 3px 0 0;
+  }
+  .review-desk .reason {
+    line-height: 1.4;
+    margin: 4px 0;
+  }
+  .review-desk .report-status progress {
+    margin-top: 0;
+  }
+  .review-lines button {
+    padding: 2px 0;
+  }
+  .review-sequence button {
+    gap: 4px;
+  }
+  .review-graph .eval-graph {
+    height: 42px;
+  }
+}
+@media (max-width: 365px) {
+  .research-panel {
+    padding: 9px;
+  }
+  .study .section-head h3,
+  .history .section-head h3 {
+    font-size: 13px;
+    gap: 3px;
+    letter-spacing: 0;
+  }
+  .history .count {
+    font-size: 11px;
+  }
+  .list.books > div button:first-child > svg {
+    display: none;
+  }
+  .review-scrub strong {
+    font-size: 13px;
+  }
+  .review-sequence button {
+    padding: 4px;
+  }
+}
+
+@media (max-width: 549px), (max-height: 520px) {
+  .review-help .backend {
+    display: none;
+  }
+}

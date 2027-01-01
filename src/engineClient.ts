@@ -1,8 +1,9 @@
 import { useEffect, type Dispatch, type SetStateAction } from 'react'
-import { type Game, makeMove, turn, finish } from './game.ts'
+import { type Game, makeMove, turn, sideAt, finish } from './game.ts'
 import type { Move } from './engine.ts'
 import { puzzles } from './puzzles.ts'
-const createEngineWorker = () => new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })
+export const createEngineWorker = () =>
+  new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })
 const searchEngine = new URLSearchParams(location.search).get('engine') ?? 'wasm'
 
 export function useOpponent(local: Game, setLocal: Dispatch<SetStateAction<Game>>, online: boolean) {
@@ -63,7 +64,7 @@ export function useForecast({
 }) {
   const g = study ?? game
   const board = g.steps[index].board
-  const side = index % 2 ? -1 : 1
+  const side = sideAt(g, index)
   const puzzle = !study && g.mode === 'puzzle'
 
   useEffect(() => {

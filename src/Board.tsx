@@ -92,6 +92,7 @@ interface Props {
   threat?: boolean
   exposed?: Set<number>
   action: (i: number) => void
+  replaceOnDrop?: boolean
   canPick: (i: number) => boolean
 }
 export function ChessBoard({
@@ -107,6 +108,7 @@ export function ChessBoard({
   exposed,
   action,
   canPick,
+  replaceOnDrop,
 }: Props) {
   const start = useRef<{ i: number; x: number; y: number; id: number } | null>(null)
   const [drag, setDrag] = useState<{ i: number; x: number; y: number; target: number } | null>(null)
@@ -171,7 +173,7 @@ export function ChessBoard({
       if (i === a.i) action(i)
       return
     }
-    if (i !== -1 && i !== a.i && !canPick(i)) {
+    if (i !== -1 && i !== a.i && (replaceOnDrop || !canPick(i))) {
       dropped.current = i
       action(i)
     } else action(-1)

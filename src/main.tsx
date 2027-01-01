@@ -5,8 +5,18 @@ import { useOpponent, useForecast } from './engineClient.ts'
 import { Forecast } from './Forecast.tsx'
 import { ChessBoard } from './Board.tsx'
 import { Duel, History, Actions } from './panel.tsx'
-import { Modal, Settings, PuzzleList, Invite, Library, NewGame } from './dialogs.tsx'
-import { type Options, type Game, create, defaults, makeMove, timeout, turn, finish } from './game.ts'
+import { Modal, Settings, PuzzleList, Invite, NewGame } from './dialogs.tsx'
+import {
+  type Options,
+  type Game,
+  create,
+  defaults,
+  makeMove,
+  timeout,
+  turn,
+  sideAt,
+  finish,
+} from './game.ts'
 import { type Move, moves, checked, sideName, play } from './engine.ts'
 import { read, write, sound, archive } from './util.ts'
 import { puzzles } from './puzzles.ts'
@@ -26,8 +36,16 @@ import './board.css'
 import './style.css'
 import './scene.css'
 import './workbench.css'
+import './research.css'
+import { Library, SaveStudy } from './Library.tsx'
+import { restore } from './books.ts'
+import { Editor } from './Editor.tsx'
+import type { Position } from './position.ts'
+import { ReviewDesk, ReportStatus } from './ReviewDesk.tsx'
+import { useReview } from './useReview.ts'
 
 const titles: Record<string, string> = {
+  save: '保存研究',
   draw: '提议和棋',
   offer: '好友请求',
   position: '局面详情',
@@ -42,7 +60,8 @@ const titles: Record<string, string> = {
 }
 function App() {
   const live = useRoom()
-  const [local, setLocal] = useState<Game>(() => timeout(read('active', create())))
+  const [restored] = useState<Game>(() => read('active', create()))
+  const [local, setLocal] = useState<Game>(() => timeout(restored))
   const [review, inspect] = useState<Game>()
   const current = live.room?.game ?? local
   const g = review ?? current,
@@ -51,6 +70,10 @@ function App() {
     read('prefs', { sound: true, numbers: true, targets: true, motion: true }),
   )
   const [modal, show] = useState('')
+  const [editing, edit] = useState<Position>()
+  const [reportIndex, reportAt] = useState<number>()
+  const [reportChoice, rememberChoice] = useState(0)
+
   const [selected, select] = useState(-1),
     [line, suggest] = useState<Move[]>([])
   const [preview, view] = useState(0)
@@ -70,7 +93,7 @@ function App() {
     index = cursor === null ? last : Math.min(last, cursor)
   const step = study?.steps.at(-1) ?? g.steps[index],
     board = step.board,
-    side = study ? turn(study) : index % 2 ? -1 : 1
+    side = study ? turn(study) : sideAt(g, index)
   const analysis = useMemo(
     () =>
       study
@@ -101,6 +124,36 @@ function App() {
   )
   const danger = checked(board, side)
   const active = !current.result && (current.steps.length > 1 || !!live.room)
+  const allowStudy = !live.id || !!current.result
+  const controller = useReview(
+    g,
+    allowStudy && last > 0 && !!(g.result || review),
+    !review && !!g.result && !puzzle,
+  )
+  const inReport = reportIndex !== undefined && !study && controller.available
+  function openReport() {
+    edit(undefined)
+    reset()
+    auto(false)
+    dismiss(g.id)
+    show('')
+    controller.start()
+    const keyMove = controller.report?.rows.findIndex((row) => row.loss !== null) ?? -1
+    rememberChoice(0)
+    // While the worker is still traversing the game, start with a ready position.
+    const fallback = controller.report?.status === 'done' || cursor !== null ? Math.max(0, index - 1) : 0
+    reportAt(keyMove >= 0 ? keyMove : fallback)
+  }
+  function leaveReport() {
+    controller.pause()
+    reportAt(undefined)
+  }
+  function editor() {
+    reset()
+    auto(false)
+    show('')
+    edit({ board, side })
+  }
   const resultOpen = !!current.result && !review && closed !== current.id && (!live.id || live.room)
   const offer = live.room?.offer
   const incoming = offer && offer.from !== live.room?.side
@@ -132,6 +185,8 @@ function App() {
     requestAnimationFrame(() => focusButton.current?.focus({ preventScroll: true }))
   }
   function toLive() {
+    edit(undefined)
+    reportAt(undefined)
     setStudy(undefined)
     setFocus(false)
     reset()
@@ -155,7 +210,10 @@ function App() {
       live.enter('')
       toLive()
     }
-    if (dialog === 'result') dismiss(g.id)
+    if (dialog === 'result') {
+      dismiss(g.id)
+      controller.pause()
+    }
     show('')
   }
   function change(k: string) {
@@ -172,8 +230,10 @@ function App() {
     write('active', local)
   }, [local])
   useEffect(() => {
-    if (live.id && !live.room) return
-    archive(live.room ? { ...current, side: live.room.side } : current)
+    // Reloading an unchanged local game must not re-add a deleted archive.
+    if ((live.id && !live.room) || current === restored) return
+    if (archive(live.room ? { ...current, side: live.room.side } : current) === false)
+      say('存档失败，请导出棋谱备份')
     if (current.mode === 'puzzle' && current.result?.winner === 1) {
       write('solved', [...new Set([...read<number[]>('solved', []), current.puzzle!])])
     }
@@ -182,6 +242,13 @@ function App() {
     const press = (e: KeyboardEvent) => {
       if (document.querySelector('dialog[open]')) return
       if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return
+      if (editing || inReport) {
+        if (e.key === 'Escape') {
+          if (editing) edit(undefined)
+          else leaveReport()
+        }
+        return
+      }
       if (e.key === 'Escape') {
         if (selected < 0 && !hint && !busy) {
           if (focus) exitFocus()
@@ -197,7 +264,7 @@ function App() {
     return () => {
       document.removeEventListener('keydown', press)
     }
-  }, [index, last, focus, study, selected, hint, busy])
+  }, [index, last, focus, study, selected, hint, busy, editing, inReport])
   useEffect(() => {
     if (live.id || !local.since || local.result || !local.minutes) return
     const t = setInterval(() => setLocal((game) => timeout(game)), 250)
@@ -233,7 +300,7 @@ function App() {
   }, [current])
   useEffect(() => {
     if (current.result && !review) {
-      if (modal === 'position') show('')
+      if (modal === 'position' || modal === 'save') show('')
       setStudy(undefined)
       setFocus(false)
       reset()
@@ -249,7 +316,7 @@ function App() {
     suggest,
     say,
   })
-  async function start(options: Options) {
+  async function start(options: Options, position?: Position) {
     if (options.mode === 'room') {
       const r = await fetch('/api/rooms', {
         method: 'POST',
@@ -265,7 +332,7 @@ function App() {
       return
     }
     live.enter('')
-    setLocal(create(options))
+    setLocal(create(options, position))
     toLive()
   }
   function loadPuzzle(i: number) {
@@ -376,7 +443,6 @@ function App() {
     }
     show(a)
   }
-  const allowStudy = !live.id || !!current.result
   const winner = g.result?.winner
   const resultText =
     winner === 0 ? '和棋' : puzzle ? (winner === 1 ? '破局成功' : '挑战未成') : sideName(winner!) + '胜'
@@ -405,141 +471,192 @@ function App() {
       className={[
         'app',
         prefs.night ? 'night' : 'day',
+        editing || inReport ? 'research' : '',
         focus ? 'focused' : '',
-        study ? 'studying' : '',
+        study && !editing ? 'studying' : '',
         hint && !study ? 'forecasting' : '',
       ].join(' ')}
     >
-      <Scene
-        prefs={prefs}
-        puzzle={puzzle}
-        review={!!review}
-        show={show}
-        toLive={toLive}
-        change={change}
-        say={say}
-        focusButton={focusButton}
-        enterFocus={
-          !study && !review && cursor === null
-            ? () => {
-                reset()
-                auto(false)
-                setFocus(true)
-              }
-            : undefined
-        }
-      />
-      <main>
-        {focus && (
-          <FocusTools
-            game={g}
-            offset={room?.offset}
-            flip={flip}
-            exit={exitFocus}
-            undo={room || undoDisabled ? undefined : () => run('undo')}
-          />
-        )}
-        <div className="stage">
-          <ChessBoard
-            board={line.slice(0, preview).reduce(play, board)}
-            selected={selected}
-            last={preview ? line[preview - 1] : step.move}
-            numbers={prefs.numbers}
-            flip={flip}
-            action={action}
-            hint={
-              preview || selected >= 0 || busy || study?.result ? undefined : (hint ?? analysis?.reply)
+      {editing ? (
+        <Editor
+          origin={editing}
+          flip={flip}
+          numbers={prefs.numbers}
+          reverse={() => reverse(!reversed)}
+          active={active}
+          leave={() => edit(undefined)}
+          start={start}
+        />
+      ) : inReport ? (
+        <ReviewDesk
+          game={g}
+          controller={controller}
+          initialIndex={Math.min(last - 1, reportIndex!)}
+          initialChoice={reportChoice}
+          flip={flip}
+          numbers={prefs.numbers}
+          reverse={() => reverse(!reversed)}
+          leave={leaveReport}
+          trial={(i, line, choice) => {
+            rememberChoice(choice)
+            go(i)
+            reportAt(i)
+            setStudy(line.reduce(extend, openTree(g, i)))
+          }}
+        />
+      ) : (
+        <>
+          <Scene
+            prefs={prefs}
+            puzzle={puzzle}
+            review={!!review}
+            show={show}
+            toLive={toLive}
+            change={change}
+            say={say}
+            focusButton={focusButton}
+            enterFocus={
+              !study && !review && cursor === null
+                ? () => {
+                    reset()
+                    auto(false)
+                    setFocus(true)
+                  }
+                : undefined
             }
-            threat={!!analysis && !hint}
-            exposed={exposed}
-            check={!preview && danger ? side : 0}
-            legal={prefs.targets ? legal : []}
-            canPick={(i) => canMove && board[i] * side > 0}
           />
-          {status && (focus || study || !!hint) && (
-            <div className="toast" role="status">
-              {status}
-            </div>
-          )}
-        </div>
-        {!focus && (
-          <aside>
-            <Duel
-              studying={!!study}
-              status={hint || study ? '' : status}
-              g={review ? { ...g, since: 0, steps: g.steps.slice(0, index + 1) } : g}
-              flip={flip}
-              offset={room?.offset}
-              room={room}
-              review={!!review}
-              open={() => show(review ? 'games' : puzzle ? 'puzzles' : 'new')}
-            />
-            {tree && study && analysis ? (
-              <StudyPanel
-                game={study}
-                analysis={analysis}
-                root={index}
-                selected={selected >= 0}
-                hint={hint}
-                busy={busy}
-                run={run}
-                alternatives={choices(tree)}
-                seek={(i) => {
-                  reset()
-                  setStudy(rewind(tree, i))
-                }}
-                apply={studyMove}
-                timed={!!current.since && !!current.minutes}
-                targets={prefs.targets}
+          <main>
+            {focus && (
+              <FocusTools
+                game={g}
+                offset={room?.offset}
+                flip={flip}
+                exit={exitFocus}
+                undo={room || undoDisabled ? undefined : () => run('undo')}
               />
-            ) : (
-              <>
-                {hint ? (
-                  <Forecast line={line} board={board} preview={preview} view={view} close={reset} />
-                ) : (
-                  <History
-                    g={g}
-                    index={index}
-                    go={go}
-                    playing={playing}
-                    toggle={() => (playing ? auto(false) : go(index === last ? 0 : index, true))}
-                  />
-                )}
-                <Actions
-                  run={run}
-                  draw={
-                    !review && !g.result && (room || g.mode === 'local')
-                      ? offer
-                        ? '撤回'
-                        : '和棋'
-                      : undefined
-                  }
-                  disableDraw={waiting || (!!room && !room.online) || cursor !== null}
-                  disableUndo={undoDisabled}
-                  allowStudy={allowStudy}
-                  disableStudy={thinking && !review && cursor === null}
-                  disableHint={
-                    !hint &&
-                    (busy ||
-                      (live.id !== '' && !current.result) ||
-                      (!review && !canMove) ||
-                      (!!g.result && index === last))
-                  }
-                  over={!!g.result || waiting}
-                  room={!!room}
-                  review={!!review}
-                  back={cursor !== null}
-                  puzzle={puzzle}
-                />
-              </>
             )}
-          </aside>
-        )}
-      </main>
+            <div className="stage">
+              <ChessBoard
+                board={line.slice(0, preview).reduce(play, board)}
+                selected={selected}
+                last={preview ? line[preview - 1] : step.move}
+                numbers={prefs.numbers}
+                flip={flip}
+                action={action}
+                hint={
+                  preview || selected >= 0 || busy || study?.result
+                    ? undefined
+                    : (hint ?? analysis?.reply)
+                }
+                threat={!!analysis && !hint}
+                exposed={exposed}
+                check={!preview && danger ? side : 0}
+                legal={prefs.targets ? legal : []}
+                canPick={(i) => canMove && board[i] * side > 0}
+              />
+              {status && (focus || study || !!hint) && (
+                <div className="toast" role="status">
+                  {status}
+                </div>
+              )}
+            </div>
+            {!focus && (
+              <aside>
+                <Duel
+                  studying={!!study}
+                  status={hint || study ? '' : status}
+                  g={review ? { ...g, since: 0, steps: g.steps.slice(0, index + 1) } : g}
+                  flip={flip}
+                  offset={room?.offset}
+                  room={room}
+                  review={!!review}
+                  open={() => show(review ? 'games' : puzzle ? 'puzzles' : 'new')}
+                />
+                {tree && study && analysis ? (
+                  <StudyPanel
+                    game={study}
+                    analysis={analysis}
+                    root={index}
+                    selected={selected >= 0}
+                    hint={hint}
+                    busy={busy}
+                    run={run}
+                    alternatives={choices(tree)}
+                    seek={(i) => {
+                      reset()
+                      setStudy(rewind(tree, i))
+                    }}
+                    apply={studyMove}
+                    timed={!!current.since && !!current.minutes}
+                    targets={prefs.targets}
+                  />
+                ) : (
+                  <>
+                    {hint ? (
+                      <Forecast line={line} board={board} preview={preview} view={view} close={reset} />
+                    ) : (
+                      <History
+                        report={controller.available ? openReport : undefined}
+                        g={g}
+                        index={index}
+                        go={go}
+                        playing={playing}
+                        toggle={() => (playing ? auto(false) : go(index === last ? 0 : index, true))}
+                      />
+                    )}
+                    <Actions
+                      run={run}
+                      draw={
+                        !review && !g.result && (room || g.mode === 'local')
+                          ? offer
+                            ? '撤回'
+                            : '和棋'
+                          : undefined
+                      }
+                      disableDraw={waiting || (!!room && !room.online) || cursor !== null}
+                      disableUndo={undoDisabled}
+                      allowStudy={allowStudy}
+                      disableStudy={thinking && !review && cursor === null}
+                      disableHint={
+                        !hint &&
+                        (busy ||
+                          (live.id !== '' && !current.result) ||
+                          (!review && !canMove) ||
+                          (!!g.result && index === last))
+                      }
+                      over={!!g.result || waiting}
+                      room={!!room}
+                      review={!!review}
+                      back={cursor !== null}
+                      puzzle={puzzle}
+                    />
+                  </>
+                )}
+              </aside>
+            )}
+          </main>
+        </>
+      )}
       {dialog && (
         <Modal key={dialog} close={close} name={titles[dialog] ?? resultText}>
-          {dialog === 'position' && analysis && <PositionDetails analysis={analysis} />}
-          {dialog === 'new' && <NewGame initial={current} start={start} active={active} />}
+          {dialog === 'position' && analysis && <PositionDetails analysis={analysis} edit={editor} />}
+          {dialog === 'save' && tree && (
+            <SaveStudy
+              study={tree}
+              close={() => {
+                show('')
+                say('已保存到棋谱库')
+              }}
+            />
+          )}
+          {dialog === 'new' && (
+            <NewGame
+              edit={allowStudy ? editor : undefined}
+              initial={current}
+              start={start}
+              active={active}
+            />
+          )}
           {dialog === 'settings' && <Settings prefs={prefs} change={change} />}
           {dialog === 'invite' && <Invite joined={!!room?.joined} />}
           {dialog === 'puzzles' && (
@@ -562,10 +679,14 @@ function App() {
           )}
           {dialog === 'games' && (
             <Library
+              locked={!allowStudy}
+              edit={editor}
               select={(game) => {
+                if (game.tree && !allowStudy) return
                 toLive()
                 inspect(game)
-                seek(0)
+                if (game.tree) setStudy(restore(game))
+                else seek(0)
               }}
             />
           )}
@@ -641,6 +762,9 @@ function App() {
               <p>
                 {g.result?.reason} · 共 {last} 手
               </p>
+              {controller.available && (
+                <ReportStatus total={last} controller={controller} open={openReport} />
+              )}
               {!puzzle && (
                 <button
                   className="gold rematch"
@@ -649,7 +773,11 @@ function App() {
                     if (room) {
                       if (offer) answer()
                       else live.send({ offer: 'rematch' })
-                    } else void start({ mode: g.mode, side: g.side, level: g.level, minutes: g.minutes })
+                    } else
+                      void start(
+                        { mode: g.mode, side: g.side, level: g.level, minutes: g.minutes },
+                        g.custom ? { board: g.steps[0].board, side: g.startSide ?? 1 } : undefined,
+                      )
                   }}
                 >
                   {room

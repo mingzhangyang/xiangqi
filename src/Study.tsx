@@ -2,6 +2,8 @@ import { useEffect, useRef } from 'react'
 import {
   ArrowLeft,
   Copy,
+  BookmarkPlus,
+  LayoutGrid,
   GitBranch,
   Info,
   Lightbulb,
@@ -64,6 +66,9 @@ export function StudyPanel({
             试走 · {result ? '结束' : sideName(turn(game)) + (analysis.check ? '应将' : '走')}
           </h3>
           <span className="count">{timed ? '实战计时中' : '不写入棋谱'}</span>
+          <button className="icon" title="保存研究" aria-label="保存研究" onClick={() => run('save')}>
+            <BookmarkPlus />
+          </button>
           <button
             className="icon"
             aria-label="局面详情与 FEN"
@@ -154,7 +159,7 @@ export function StudyPanel({
   )
 }
 
-export function PositionDetails({ analysis }: { analysis: Position }) {
+export function PositionDetails({ analysis, edit }: { analysis: Position; edit: () => void }) {
   const { evaluation: e, fen } = analysis
   const input = useRef<HTMLInputElement>(null)
   const feedback = useRef<HTMLParagraphElement>(null)
@@ -198,6 +203,10 @@ export function PositionDetails({ analysis }: { analysis: Position }) {
       >
         <Copy />
         复制 FEN
+      </button>
+      <button className="edit-entry" onClick={edit}>
+        <LayoutGrid />
+        从此处摆棋续弈
       </button>
     </>
   )

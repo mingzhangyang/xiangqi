@@ -6,15 +6,13 @@ import {
   Link2,
   ChevronRight,
   Check,
-  Download,
+  LayoutGrid,
   Trophy,
-  ScrollText,
   LoaderCircle,
 } from 'lucide-react'
-import { type Game, type Options, modes, levels, title } from './game.ts'
+import { type Options, modes, levels } from './game.ts'
 import { puzzles } from './puzzles.ts'
-import { sideName } from './engine.ts'
-import { read, download } from './util.ts'
+import { read } from './util.ts'
 
 export function Modal({
   name,
@@ -57,9 +55,11 @@ export function Modal({
 }
 export function NewGame({
   initial,
+  edit,
   start,
   active,
 }: {
+  edit?: () => void
   initial: Options
   start: (o: Options) => Promise<void>
   active: boolean
@@ -135,6 +135,13 @@ export function NewGame({
           </button>
         ))}
       </div>
+      {edit && o.mode !== 'room' && (
+        <button className="edit-entry" onClick={edit}>
+          <LayoutGrid />
+          自定义摆棋 · 导入 FEN
+          <ChevronRight />
+        </button>
+      )}
       {o.mode === 'room' && <p>创建棋室后，将邀请链接发给能访问本站的好友。</p>}
       {active && <p>开始后将离开当前对局，已走的棋步会存入棋谱库。</p>}
       {error && <p>{error}</p>}
@@ -176,38 +183,6 @@ export function PuzzleList({ choose }: { choose: (i: number) => void }) {
         ))}
       </div>
     </>
-  )
-}
-export function Library({ select }: { select: (g: Game) => void }) {
-  const list = read<Game[]>('games', [])
-  return list.length ? (
-    <>
-      <p>本机保留最近 25 局，选择棋局可逐手回放。</p>
-      <div className="list">
-        {list.map((g) => (
-          <div key={g.id}>
-            <button onClick={() => select(g)}>
-              <ScrollText />
-              <span>
-                {title(g)}
-                <small>
-                  {g.steps.length - 1} 手 ·{' '}
-                  {g.result ? (g.result.winner ? sideName(g.result.winner) + '胜' : '和棋') : '未完'}
-                </small>
-              </span>
-            </button>
-            <button aria-label="导出棋谱" className="icon" onClick={() => download(g)}>
-              <Download size={17} />
-            </button>
-          </div>
-        ))}
-      </div>
-    </>
-  ) : (
-    <div className="blank">
-      <ScrollText />
-      <p>还没有棋谱。落下第一子后，本局将自动保存在这里。</p>
-    </div>
   )
 }
 export function Invite({ joined }: { joined: boolean }) {

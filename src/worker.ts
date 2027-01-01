@@ -1,8 +1,20 @@
 import binary from './yijing.wasm?url&inline'
 import { loadEngine } from './wasm.ts'
-import { search as baseline, solve, defense, opening, moves, play, type Move } from '../engine/index.ts'
+import { compareMoves, type Search } from './review.ts'
+import {
+  analyze,
+  search as baseline,
+  solve,
+  defense,
+  opening,
+  moves,
+  play,
+  type Move,
+} from '../engine/index.ts'
 
-self.onmessage = async ({ data: { b, side, level, previous, remaining, forecast, engine } }) => {
+self.onmessage = async ({
+  data: { b, side, level, previous, remaining, forecast, engine, review, from },
+}) => {
   let wasm: ReturnType<typeof loadEngine> | undefined
   let backend = 'ts'
   const useWasm = () => engine === 'wasm' || engine === 'nnue' || engine === 'deep'
@@ -36,6 +48,29 @@ self.onmessage = async ({ data: { b, side, level, previous, remaining, forecast,
       console.warn('Yijing WASM unavailable', error)
       engine = 'ts'
     }
+  }
+  if (review) {
+    // A review has one backend and one evaluation profile for its entire run.
+    if (useWasm() && !wasm) {
+      try {
+        wasm = loadEngine(Uint8Array.from(atob(binary.split(',')[1]), (c) => c.charCodeAt(0)))
+      } catch {
+        engine = 'ts'
+      }
+    }
+    const probe: Search = (board, turn, depth, ms, previous) =>
+      wasm
+        ? wasm(board, turn, depth, ms, false, previous)
+        : analyze(board, turn, { depth, timeMs: ms, timeManagement: false, previous })
+    try {
+      for (let index = from; index < review.steps.length - 1; index++) {
+        const decision = compareMoves(review, index, review.steps[index + 1].move, probe)
+        self.postMessage({ decision, index, backend: wasm ? 'WASM' : 'TS' })
+      }
+    } catch {
+      self.postMessage({ error: true })
+    }
+    return
   }
   if (forecast) {
     const line: Move[] = []

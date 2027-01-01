@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import {
   Swords,
+  ChartSpline,
   GitBranch,
   Handshake,
   ChevronDown,
@@ -121,13 +122,14 @@ export function Duel({
   )
 }
 interface HistoryProps {
+  report?: () => void
   g: Game
   index: number
   go: (i: number) => void
   playing: boolean
   toggle: () => void
 }
-export function History({ g, index, go, playing, toggle }: HistoryProps) {
+export function History({ g, index, go, playing, toggle, report }: HistoryProps) {
   const list = useRef<HTMLDivElement>(null)
   const last = g.steps.length - 1
   useEffect(() => {
@@ -137,7 +139,7 @@ export function History({ g, index, go, playing, toggle }: HistoryProps) {
     else list.current.scrollTop = 0
   }, [index])
   function step(i: number) {
-    return g.steps[i] ? (
+    return i > 0 && g.steps[i] ? (
       <button onClick={() => go(i)} className={index === i ? 'current' : ''}>
         {g.steps[i].label}
       </button>
@@ -153,6 +155,11 @@ export function History({ g, index, go, playing, toggle }: HistoryProps) {
           棋谱记录
         </h3>
         <span className="count">{last ? '第 ' + index + ' / ' + last + ' 手' : '共 0 手'}</span>
+        {report && (
+          <button className="icon" title="智能复盘" aria-label="智能复盘" onClick={report}>
+            <ChartSpline />
+          </button>
+        )}
         <button
           aria-label="导出棋谱"
           title="导出棋谱"
@@ -166,9 +173,9 @@ export function History({ g, index, go, playing, toggle }: HistoryProps) {
       {last ? (
         <div className="steps" ref={list}>
           {g.steps.map((_, i) =>
-            i % 2 ? (
+            i % 2 === (g.startSide === -1 ? 0 : 1) ? (
               <div key={i}>
-                <small>{(i + 1) / 2}.</small>
+                <small>{Math.floor(i / 2) + 1}.</small>
                 {step(i)}
                 {step(i + 1)}
               </div>
@@ -183,7 +190,7 @@ export function History({ g, index, go, playing, toggle }: HistoryProps) {
               ? '红方先行，限 ' + puzzles[g.puzzle!].limit + ' 步取胜'
               : g.mode === 'room'
                 ? '好友入座后，红方先行'
-                : '红方先行，静待落子'}
+                : sideName(g.startSide ?? 1) + '先行，静待落子'}
           </span>
         </div>
       )}
