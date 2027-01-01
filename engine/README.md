@@ -181,3 +181,11 @@ const analysis = analyze(initial, 1, { depth: 4, evaluator })
 - `compileNetwork` 校验文件版本、张量长度、整数范围并复制权重。损坏的文件会抛出异常。多个搜索可复用同一网络，各自维护独立的累加器和撤销栈。
 - `neuralScore(board, side, network)` 全盘计算神经修正分，限幅 ±96。搜索在原评估上加这个分数。初始局面对称，修正分为 0。关掉 `strategy` 会同时停用线路评价和神经网络。对局历史惩罚、短杀复查与残局表保持原有规则。
 - `yijing-nnue-v1` 是弈境自己的 JSON 格式。模型包含 `hidden`、按特征行存储的 `input`、`bias` 和 `output`。隐藏宽度为 1 至 64，输入权重和偏置为 ±4096 以内的整数，输出权重为 ±8192 以内的整数。训练脚本、特征编号及数值尺度见[第八阶段报告](../benchmarks/phase8.md)。
+
+## 第十阶段 · 双隐藏层 NNUE
+
+`node engine/cli.ts 4 --network engine/phase10.json` 使用 TypeScript 搜索和新网络。`--nnue` 仍选择第八阶段。要使用 1.0 的新搜索和经典评估，参见 [Rust 接口](../rust/README.md)。两个实现都把神经修正加到训练时所用的 0.9 经典评分上。
+
+`compileNetwork` 也接受 `DeepNetworkSpec`。其 `schema` 为 `yijing-nnue-v2`，`hidden` 为 16，`dense` 为 8。两视角共用 700×16 输入权重、16 个偏置、按输出行排列的 8×16 个 `weights`、8 个 `bias2` 和 8 个 `output`。第二层的权重上限为 ±4096，偏置上限为 ±1048576，其余范围同 v1。
+
+第一层在走子和吃子时增量更新，整数累加器保持原值。推理先将每个视角的 16 个激活截断到 [0,256]。第二层对每个输出做点积并加偏置，截断到 [0,65536] 后加 128 再右移 8 位。两个视角的差乘输出权重求和，除以 4096，半整数向远离零方向舍入，限幅 ±96。最终按行棋方调整符号。参见[训练与验证](../benchmarks/phase10.md)。

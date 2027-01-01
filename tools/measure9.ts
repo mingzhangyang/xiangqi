@@ -15,13 +15,21 @@ import { positions } from './positions.ts'
 
 const [engine, workers = '1', profile = 'classic'] = process.argv.slice(2)
 if (!['ts', 'native', 'scalar', 'wasm'].includes(engine)) throw new Error('Unknown backend')
-const nnue = profile === 'nnue'
-const wasm = engine === 'wasm' ? loadEngine(new Uint8Array(readFileSync('src/yijing.wasm'))) : null
+if (!['classic', 'nnue', 'deep'].includes(profile)) throw new Error('Unknown evaluation')
+const nnue = profile === 'deep' ? 'deep' : profile === 'nnue'
+const base = process.env.YIJING_BASE
+if (base && profile !== 'classic') throw new Error('The baseline is classic only')
+const wasm =
+  engine === 'wasm' ? loadEngine(new Uint8Array(readFileSync((base ?? '.') + '/src/yijing.wasm'))) : null
 const evaluator =
   nnue && engine === 'ts'
     ? compileEvaluation(
         phase5Weights,
-        compileNetwork(JSON.parse(readFileSync('engine/phase8.json', 'utf8'))),
+        compileNetwork(
+          JSON.parse(
+            readFileSync(profile === 'deep' ? 'engine/phase10.json' : 'engine/phase8.json', 'utf8'),
+          ),
+        ),
       )
     : undefined
 const queries = []
@@ -33,13 +41,17 @@ for (const timeMs of [0, 150]) {
 const binary =
   engine === 'scalar'
     ? 'rust/target/scalar/release/examples/measure'
-    : 'rust/target/release/examples/measure'
+    : (base ?? '.') + '/rust/target/release/examples/measure'
 const native =
   engine === 'ts' || wasm
     ? null
     : execFileSync(
         binary,
-        queries.map((q) => [workers, +nnue, q.depth, q.timeMs, formatFen(q.board, q.side)].join(' ')),
+        queries.map((q) =>
+          [workers, nnue === 'deep' ? 2 : +nnue, q.depth, q.timeMs, formatFen(q.board, q.side)].join(
+            ' ',
+          ),
+        ),
         {
           stdio: ['ignore', 'pipe', 'inherit'],
           encoding: 'utf8',
@@ -89,6 +101,7 @@ console.log(
   JSON.stringify(
     {
       engine,
+      baseline: base ? '540eeb8' : undefined,
       workers: +workers,
       profile,
       cpu: cpus()[0].model,

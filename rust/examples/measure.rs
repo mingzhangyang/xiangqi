@@ -1,13 +1,18 @@
 //! One fresh TT per sample. The clock includes allocation and helper startup.
 use std::{sync::atomic::AtomicBool, time::Instant};
-use yijing::{board::Board, search::Limits, smp::parallel, table::Table};
+use yijing::{
+    board::Board,
+    search::{Eval, Limits},
+    smp::parallel,
+    table::Table,
+};
 
 fn main() {
     for line in std::env::args().skip(1) {
         let mut input = line.splitn(5, ' ');
         let threads = input.next().unwrap().parse::<usize>().unwrap();
         let limits = Limits {
-            nnue: input.next() == Some("1"),
+            eval: Eval::from_code(input.next().unwrap().parse().unwrap()).unwrap(),
             depth: input.next().unwrap().parse().unwrap(),
             time_ms: input.next().unwrap().parse().unwrap(),
             ..Default::default()

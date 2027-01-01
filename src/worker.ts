@@ -5,8 +5,9 @@ import { search as baseline, solve, defense, opening, moves, play, type Move } f
 self.onmessage = async ({ data: { b, side, level, previous, remaining, forecast, engine } }) => {
   let wasm: ReturnType<typeof loadEngine> | undefined
   let backend = 'ts'
+  const useWasm = () => engine === 'wasm' || engine === 'nnue' || engine === 'deep'
   const search: typeof baseline = (board, turn, difficulty, history, budget) => {
-    if ((engine === 'wasm' || engine === 'nnue') && difficulty >= 2) {
+    if (useWasm() && difficulty >= 2) {
       try {
         wasm ??= loadEngine(Uint8Array.from(atob(binary.split(',')[1]), (c) => c.charCodeAt(0)))
         const { move } = wasm(
@@ -14,7 +15,7 @@ self.onmessage = async ({ data: { b, side, level, previous, remaining, forecast,
           turn,
           difficulty === 2 ? 7 : 6,
           budget ?? (difficulty === 2 ? 1550 : 950),
-          engine === 'nnue',
+          engine === 'deep' ? 'deep' : engine === 'nnue',
           history,
         )
         if (move && moves(board, turn).some((m) => m.from === move.from && m.to === move.to)) {
@@ -28,7 +29,7 @@ self.onmessage = async ({ data: { b, side, level, previous, remaining, forecast,
     }
     return baseline(board, turn, difficulty, history, budget)
   }
-  if (import.meta.env.DEV && !binary.startsWith('data:') && (engine === 'wasm' || engine === 'nnue')) {
+  if (import.meta.env.DEV && !binary.startsWith('data:') && useWasm()) {
     try {
       wasm = loadEngine(new Uint8Array(await (await fetch(binary)).arrayBuffer()))
     } catch (error) {

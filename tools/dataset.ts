@@ -2,10 +2,12 @@ import { isDeepStrictEqual } from 'node:util'
 import { compileEvaluation, compileNetwork, formatFen, iccs, moves } from '../engine/index.ts'
 import { turn } from '../src/game.ts'
 import { matchOpenings } from './positions.ts'
+import { config10, source10 } from './selfplay10.ts'
 import { key } from './model.ts'
 import {
   apply,
   customEngine,
+  deepEngine,
   engine,
   neuralEngine,
   prefix,
@@ -39,9 +41,14 @@ export function group(gameIndex: number): Split {
 
 export function dataset(data: Archive, replaySearch = false) {
   validate(data.config)
+  const native = data.engine === source10
+  const modelEngine = data.network?.schema === 'yijing-nnue-v2' ? deepEngine : neuralEngine
+  if (native && replaySearch) throw new Error('Reproduce native search with tools/selfplay10.ts')
   if (
     data.schema !== schema ||
-    data.engine !== (data.network ? neuralEngine : data.weights ? customEngine : engine) ||
+    (native
+      ? data.network || data.weights || !isDeepStrictEqual(data.config, config10)
+      : data.engine !== (data.network ? modelEngine : data.weights ? customEngine : engine)) ||
     (data.network && !data.weights) ||
     data.games.length !== data.config.rounds * matchOpenings.length
   )

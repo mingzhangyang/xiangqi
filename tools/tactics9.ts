@@ -9,13 +9,20 @@ import { parseUciMove } from './uci.ts'
 import { loadEngine } from '../src/wasm.ts'
 
 const wasm = loadEngine(new Uint8Array(readFileSync('src/yijing.wasm')))
-const network = compileEvaluation(
-  phase5Weights,
-  compileNetwork(JSON.parse(readFileSync('engine/phase8.json', 'utf8'))),
-)
 const audit = []
-for (const nnue of [false, true]) {
-  const options = nnue ? { evaluator: network } : {}
+for (const nnue of [false, true, 'deep'] as const) {
+  const options = nnue
+    ? {
+        evaluator: compileEvaluation(
+          phase5Weights,
+          compileNetwork(
+            JSON.parse(
+              readFileSync(nnue === 'deep' ? 'engine/phase10.json' : 'engine/phase8.json', 'utf8'),
+            ),
+          ),
+        ),
+      }
+    : {}
   const expected = new Map<string, string>()
   for (const engine of ['ts', 'native', 'wasm']) {
     const run: Parameters<typeof tactics>[1] =
@@ -29,7 +36,7 @@ for (const nnue of [false, true]) {
                 : (() => {
                     const [token, score, done, nodes] = execFileSync(
                       'rust/target/release/examples/measure',
-                      [[1, +nnue, depth, 0, fen].join(' ')],
+                      [[1, nnue === 'deep' ? 2 : +nnue, depth, 0, fen].join(' ')],
                       {
                         stdio: ['ignore', 'pipe', 'inherit'],
                         encoding: 'utf8',
@@ -50,6 +57,7 @@ for (const nnue of [false, true]) {
           }
     const attack = tactics(options, run)
     const defense = defensiveTactics(options, run)
+    assert.ok(attack.every((r) => r.passed) && defense.every((r) => r.passed), engine + ' ' + nnue)
     audit.push({
       engine,
       nnue,

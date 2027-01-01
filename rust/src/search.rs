@@ -3,7 +3,7 @@
 //! since no early return publishes the private board or partial variation.
 use crate::{
     board::{Board, Move, K, R},
-    eval::{evaluate, probe, Accumulator},
+    eval::{classical, evaluate, probe, Accumulator},
     now_ms,
     table::{Bound, Entry, Table},
 };
@@ -13,8 +13,49 @@ const MATE: i32 = 100_000;
 const WIN: i32 = MATE - 500;
 const INF: i32 = MATE + 1;
 const MAX_DEPTH: u8 = 64;
-const PLIES: usize = MAX_DEPTH as usize + 8;
+const Q_DEPTH: i32 = 8;
+// Allow one defensive extension, the quiescence tail and a child PV slot.
+const PLIES: usize = MAX_DEPTH as usize + Q_DEPTH as usize + 3;
 const PRICE: [i32; 8] = [0, 10000, 115, 120, 310, 645, 330, 70];
+
+/// Both learned residuals were trained against the legacy evaluator.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum Eval {
+    #[default]
+    Classic,
+    Nnue,
+    Deep,
+    Legacy,
+}
+
+impl Eval {
+    pub fn from_code(code: u32) -> Option<Self> {
+        match code {
+            0 => Some(Self::Classic),
+            1 => Some(Self::Nnue),
+            2 => Some(Self::Deep),
+            3 => Some(Self::Legacy),
+            _ => None,
+        }
+    }
+
+    fn score(self, b: &Board, acc: Option<&Accumulator>) -> i32 {
+        if self == Self::Classic {
+            classical(b)
+        } else {
+            evaluate(b, acc)
+        }
+    }
+
+    fn salt(self) -> u64 {
+        match self {
+            Self::Classic => 0,
+            Self::Nnue => 0x79c7_ab89_0446_0021,
+            Self::Deep => 0x4f02_91ac_a3da_7ef5,
+            Self::Legacy => 0xf959_12b1_7499_a86b,
+        }
+    }
+}
 
 #[derive(Clone, Debug)]
 pub struct Limits {
@@ -22,7 +63,7 @@ pub struct Limits {
     /// Zero means unlimited for both clocks and nodes.
     pub time_ms: u64,
     pub nodes: u64,
-    pub nnue: bool,
+    pub eval: Eval,
     /// Position hashes (including turn) before the root, oldest first.
     pub previous: Vec<u64>,
     /// Zero is the main search. Helpers vary root ordering.
@@ -37,7 +78,7 @@ impl Default for Limits {
             depth: 4,
             time_ms: 0,
             nodes: 0,
-            nnue: false,
+            eval: Eval::default(),
             previous: Vec::new(),
             worker: 0,
             excluded: Vec::new(),
@@ -129,7 +170,7 @@ fn gain(b: &mut Board, to: u8, beta: i32, scratch: &mut [Vec<Move>]) -> i32 {
 #[derive(Default)]
 struct OrderingState {
     history: [Vec<i32>; 2],
-    killers: Vec<Move>,
+    killers: Vec<[Move; 2]>,
     priorities: Vec<i32>,
     exchanges: Vec<Vec<Move>>,
 }
@@ -138,9 +179,30 @@ impl OrderingState {
     fn new() -> Self {
         Self {
             history: [vec![0; 8100], vec![0; 8100]],
-            killers: vec![Move::default(); PLIES],
+            killers: vec![[Move::default(); 2]; PLIES],
             priorities: vec![0; 8100],
             exchanges: vec![Vec::new(); 90],
+        }
+    }
+
+    // Keep history bounded and let recent results displace early cutoffs.
+    // Penalize the quiet moves tried before this refutation too.
+    fn cutoff(&mut self, b: &Board, ply: usize, depth: i32, m: Move, prior: &[Move]) {
+        let killers = &mut self.killers[ply];
+        if killers[0] != m {
+            *killers = [m, killers[0]];
+        }
+        let scores = &mut self.history[usize::from(b.side < 0)];
+        let bonus = (depth * depth * 32).min(2048);
+        let mut update = |mv, delta: i32| {
+            let h = &mut scores[index(mv)];
+            *h += delta - *h * delta.abs() / 8192;
+        };
+        update(m, bonus);
+        for &mv in prior {
+            if b.cells[mv.to as usize] == 0 {
+                update(mv, -bonus / 2);
+            }
         }
     }
 
@@ -172,8 +234,10 @@ impl OrderingState {
                     b.unmake(m, u);
                 }
                 p
-            } else if m == self.killers[ply] {
+            } else if m == self.killers[ply][0] {
                 100_000
+            } else if m == self.killers[ply][1] {
+                90_000
             } else {
                 scores[index(m)]
             };
@@ -293,7 +357,7 @@ struct Search<'a> {
     pv: Vec<Vec<Move>>,
     path: Vec<u64>,
     guard: Guard,
-    salt: u64,
+    eval: Eval,
     draws: u64,
 }
 
@@ -331,7 +395,7 @@ impl Search<'_> {
         acc: Option<&Accumulator>,
         parent: Node,
         later: bool,
-        reduce: bool,
+        reduction: i32,
     ) -> SearchResult<i32> {
         let child = Node {
             ply: parent.ply + 1,
@@ -346,12 +410,12 @@ impl Search<'_> {
             alpha: child.beta - 1,
             ..child
         };
-        if reduce {
+        if reduction > 0 {
             let reduced = -self.negamax(
                 b,
                 acc,
                 Node {
-                    depth: child.depth - 1,
+                    depth: child.depth - reduction,
                     ..scout
                 },
             )?;
@@ -396,7 +460,7 @@ impl Search<'_> {
             }
         }
         let cacheable = depth > 0 && !extended && !synthetic;
-        let key = b.hash ^ self.salt;
+        let key = b.hash ^ self.eval.salt();
         let mut preferred = None;
         if cacheable {
             if let Some(e) = self.table.probe(key) {
@@ -414,21 +478,25 @@ impl Search<'_> {
                 }
             }
         }
-        let quiet = depth <= 0 && !b.in_check(b.side);
+        let in_check = b.in_check(b.side);
+        let quiet = depth <= 0 && !in_check;
         let loss = -MATE + ply as i32;
-        if quiet || depth <= -4 {
-            let v = evaluate(b, acc);
-            if v >= beta || depth <= -4 {
+        if quiet || depth <= -Q_DEPTH {
+            let v = self.eval.score(b, acc);
+            if v >= beta || depth <= -Q_DEPTH {
                 return Ok(if b.has_move() { v } else { loss });
             }
             alpha = alpha.max(v);
         }
-        let selective = depth >= 3 && beta == alpha + 1 && beta.abs() < WIN && !b.in_check(b.side);
-        if selective
+        let scout = beta == alpha + 1 && beta.abs() < WIN;
+        let selective = depth > 0 && !in_check && !extended && b.pieces >= 8;
+        if scout
+            && selective
+            && depth >= 3
             && allow_null
-            && b.pieces >= 16
+            && b.pieces >= 12
             && b.cells.contains(&(b.side * R))
-            && evaluate(b, acc) >= beta + 70
+            && self.eval.score(b, acc) >= beta
         {
             if !b.has_move() {
                 return Ok(loss);
@@ -438,7 +506,7 @@ impl Search<'_> {
                 b,
                 acc,
                 Node {
-                    depth: depth - 3,
+                    depth: depth - 3 - depth / 5,
                     ply: ply + 1,
                     alpha: -beta,
                     beta: 1 - beta,
@@ -464,7 +532,7 @@ impl Search<'_> {
             let king = b.king(b.side).unwrap_or(90);
             let exposed = if b.side > 0 { king < 81 } else { king >= 9 };
             len == 1
-                || (len == 2 && b.in_check(b.side))
+                || (len == 2 && in_check)
                 || (exposed && len <= 12)
                 || ((len <= 12 || exposed) && !list.iter().any(|m| m.from == king))
         };
@@ -472,16 +540,52 @@ impl Search<'_> {
         self.path.push(b.hash);
         for i in 0..len {
             let m = self.moves[ply][i];
-            let captured = b.cells[m.to as usize] != 0;
+            let target = b.cells[m.to as usize];
+            let captured = target != 0;
             let next = acc.map(|a| a.child(b, m));
             let u = b.make(m);
-            let reduce = selective
-                && i >= 4
-                && !captured
-                && m != self.order.killers[ply]
-                && Some(m) != preferred
+            // Avoid losing exchanges in quiescence, but always search
+            // checks, evasions, stalemate and transitions to the tablebase.
+            if quiet
+                && b.pieces > 3
+                && price(target) < price(b.cells[m.to as usize])
                 && !b.in_check(b.side)
-                && -evaluate(b, next.as_ref()) + 105 < alpha;
+                && gain(b, m.to, price(target) + 1, &mut self.order.exchanges) > price(target)
+                && b.has_move()
+            {
+                b.unmake(m, u);
+                continue;
+            }
+            let mut reduction = 0;
+            if selective
+                && !extend
+                && !captured
+                && i >= 4
+                && alpha.abs() < WIN
+                && Some(m) != preferred
+                && !self.order.killers[ply].contains(&m)
+                && !b.in_check(b.side)
+            {
+                let history = self.order.history[usize::from(b.side > 0)][index(m)];
+                // Scout only: drop late, unpromising quiets near the horizon.
+                if scout
+                    && depth <= 2
+                    && i >= 4 + 4 * depth as usize * depth as usize
+                    && history <= 0
+                    && b.has_move()
+                // Quiet stalemate wins in Xiangqi.
+                {
+                    b.unmake(m, u);
+                    continue;
+                }
+                // A reduced search that raises alpha must still pass a
+                // full-depth search before it can alter the principal line.
+                if depth >= 3 && history < 1536 {
+                    reduction = 1
+                        + i32::from(scout && depth >= 4 && i >= 10)
+                        + i32::from(scout && depth >= 6 && i >= 20);
+                }
+            }
             let v = if extend {
                 -self.negamax(
                     b,
@@ -497,7 +601,7 @@ impl Search<'_> {
                     },
                 )?
             } else {
-                self.child(b, next.as_ref(), Node { alpha, ..node }, i > 0, reduce)?
+                self.child(b, next.as_ref(), Node { alpha, ..node }, i > 0, reduction)?
             };
             b.unmake(m, u);
             if v > alpha {
@@ -507,9 +611,7 @@ impl Search<'_> {
             }
             if v >= beta {
                 if !captured && depth > 0 {
-                    self.order.killers[ply] = m;
-                    let score = &mut self.order.history[usize::from(b.side < 0)][index(m)];
-                    *score = (*score + depth * depth).min(99_999);
+                    self.order.cutoff(b, ply, depth, m, &self.moves[ply][..i]);
                 }
                 break;
             }
@@ -580,7 +682,7 @@ impl Search<'_> {
                         allow_null: false,
                         synthetic: false,
                     };
-                    let v = self.child(b, next.as_ref(), parent, i > 0, false)?;
+                    let v = self.child(b, next.as_ref(), parent, i > 0, 0)?;
                     b.unmake(m, u);
                     if v.abs() >= WIN {
                         v
@@ -656,16 +758,16 @@ pub fn search(board: &Board, limits: &Limits, tt: &Table, stop: &AtomicBool) -> 
         order: OrderingState::new(),
         moves: vec![Vec::new(); PLIES],
         pv: vec![Vec::new(); PLIES],
-        salt: if limits.nnue {
-            0x79c7_ab89_0446_0021
-        } else {
-            0
-        },
+        eval: limits.eval,
         draws: 0,
     };
     state.moves[0] = root;
     let solved = b.pieces <= 3 && probe(&b).is_some();
-    let acc = limits.nnue.then(|| Accumulator::new(&b));
+    let acc = match limits.eval {
+        Eval::Nnue => Some(Accumulator::new(&b)),
+        Eval::Deep => Some(Accumulator::deep(&b)),
+        _ => None,
+    };
     for depth in 1..=limits.depth.clamp(1, MAX_DEPTH) {
         let start = if timed { now_ms() } else { 0. };
         let Ok((candidate, score)) = state.iteration(&mut b, acc.as_ref(), depth, best, solved)
@@ -690,4 +792,86 @@ pub fn search(board: &Board, limits: &Limits, tt: &Table, stop: &AtomicBool) -> 
     }
     report.nodes = state.budget.nodes;
     report
+}
+
+#[cfg(test)]
+mod pruning_tests {
+    use super::*;
+
+    // Enter a specific window directly. The root always has a full window and
+    // the short-mate guard could otherwise hide a missed win inside a scout.
+    fn probe_node(fen: &str, depth: i32, alpha: i32, beta: i32) -> (i32, Vec<Move>, u64) {
+        let mut b = Board::from_fen(fen).unwrap();
+        let original = b.clone();
+        let mut s = Search {
+            budget: Budget {
+                stop: &AtomicBool::new(false),
+                deadline: f64::INFINITY,
+                nodes: 0,
+                max: 100_000,
+                poll: u64::MAX,
+            },
+            table: &Table::new(0),
+            order: OrderingState::new(),
+            moves: vec![Vec::new(); PLIES],
+            pv: vec![Vec::new(); PLIES],
+            path: Vec::new(),
+            guard: Guard::default(),
+            eval: Eval::Classic,
+            draws: 0,
+        };
+        let node = Node {
+            ply: 0,
+            depth,
+            alpha,
+            beta,
+            extended: false,
+            allow_null: true,
+            synthetic: false,
+        };
+        let v = s.negamax(&mut b, None, node).unwrap();
+        assert_eq!(b, original);
+        assert!(s.path.is_empty());
+        (v, s.pv.remove(0), s.budget.nodes)
+    }
+
+    #[test]
+    fn scout_does_not_discard_a_late_stalemate() {
+        // i3f3 covers the last escape. It is the 25th quiet move and
+        // gives no check, so a move-count cutoff must preserve it.
+        let fen = "4k4/C8/4P4/8P/9/9/8R/9/9/2BK1AB2 w";
+        let (value, pv, _) = probe_node(fen, 1, 5000, 5001);
+        assert_eq!(value, MATE - 1);
+        assert_eq!(pv, [Move::parse("i3f3").unwrap()]);
+    }
+
+    #[test]
+    fn quiescence_skips_a_losing_exchange_unless_it_checks() {
+        // Only available capture is a3a8, trading a rook for a pawn.
+        let quiet = "r4k3/p8/9/9/9/9/R8/9/9/3K5 w";
+        let (value, _, nodes) = probe_node(quiet, 0, -INF, INF);
+        assert_eq!(value, classical(&Board::from_fen(quiet).unwrap()));
+        assert_eq!(nodes, 1);
+        let checking = "r8/p3k4/9/9/9/9/R8/9/9/3K5 w";
+        let (_, _, nodes) = probe_node(checking, 0, -INF, INF);
+        assert!(nodes > 1);
+    }
+
+    #[test]
+    fn history_penalizes_quiets_only_and_keeps_two_distinct_killers() {
+        let b = Board::start();
+        let mut order = OrderingState::new();
+        let first = Move::parse("b0c2").unwrap();
+        let second = Move::parse("h0g2").unwrap();
+        let capture = Move::parse("b2b9").unwrap();
+        order.cutoff(&b, 1, 4, first, &[]);
+        for _ in 0..128 {
+            order.cutoff(&b, 1, 64, second, &[first, capture]);
+        }
+        assert_eq!(order.killers[1], [second, first]);
+        assert!((-8192..0).contains(&order.history[0][index(first)]));
+        assert!((1..=8192).contains(&order.history[0][index(second)]));
+        assert_eq!(order.history[0][index(capture)], 0);
+        assert_eq!(order.history[1][index(second)], 0);
+    }
 }

@@ -1,0 +1,247 @@
+{
+  "matches": [
+    {
+      "name": "vs-540eeb8",
+      "ms": 60,
+      "win": 29,
+      "draw": 10,
+      "loss": 9,
+      "unfinished": 0,
+      "count": 24,
+      "excluded": 0,
+      "scoreRate": 0.7083333333333334,
+      "interval95": [
+        0.59375,
+        0.8229166666666666
+      ],
+      "plies": 5898,
+      "candidateMs": 58.03827000398256,
+      "referenceMs": 59.51975885781811
+    },
+    {
+      "name": "longer",
+      "ms": 100,
+      "win": 31,
+      "draw": 12,
+      "loss": 5,
+      "unfinished": 0,
+      "count": 24,
+      "excluded": 0,
+      "scoreRate": 0.7708333333333334,
+      "interval95": [
+        0.6666666666666666,
+        0.8541666666666666
+      ],
+      "plies": 6368,
+      "candidateMs": 95.20476012577548,
+      "referenceMs": 98.69532101731302
+    },
+    {
+      "name": "wasm-vs-540eeb8",
+      "ms": 60,
+      "win": 27,
+      "draw": 14,
+      "loss": 7,
+      "unfinished": 0,
+      "count": 24,
+      "excluded": 0,
+      "scoreRate": 0.7083333333333334,
+      "interval95": [
+        0.59375,
+        0.8125
+      ],
+      "plies": 5706,
+      "candidateMs": 46.21347790660166,
+      "referenceMs": 55.521119120195905
+    },
+    {
+      "name": "search-only",
+      "ms": 30,
+      "win": 22,
+      "draw": 18,
+      "loss": 8,
+      "unfinished": 0,
+      "count": 24,
+      "excluded": 0,
+      "scoreRate": 0.6458333333333334,
+      "interval95": [
+        0.5208333333333334,
+        0.7604166666666666
+      ],
+      "plies": 8142,
+      "candidateMs": 30.376224870394214,
+      "referenceMs": 30.82666311225806
+    },
+    {
+      "name": "classic-vs-legacy",
+      "ms": 30,
+      "win": 24,
+      "draw": 11,
+      "loss": 13,
+      "unfinished": 0,
+      "count": 24,
+      "excluded": 0,
+      "scoreRate": 0.6145833333333334,
+      "interval95": [
+        0.4895833333333333,
+        0.7395833333333334
+      ],
+      "plies": 7615,
+      "candidateMs": 30.307099519347723,
+      "referenceMs": 30.701645099972257
+    },
+    {
+      "name": "deep-vs-nnue",
+      "ms": 30,
+      "win": 22,
+      "draw": 8,
+      "loss": 18,
+      "unfinished": 0,
+      "count": 24,
+      "excluded": 0,
+      "scoreRate": 0.5416666666666666,
+      "interval95": [
+        0.4166666666666667,
+        0.6666666666666666
+      ],
+      "plies": 5800,
+      "candidateMs": 29.906090154357475,
+      "referenceMs": 30.181120467110155
+    },
+    {
+      "name": "deep-vs-classic",
+      "ms": 30,
+      "win": 12,
+      "draw": 13,
+      "loss": 23,
+      "unfinished": 0,
+      "count": 24,
+      "excluded": 0,
+      "scoreRate": 0.3854166666666667,
+      "interval95": [
+        0.2708333333333333,
+        0.4895833333333333
+      ],
+      "plies": 7020,
+      "candidateMs": 30.84031873144235,
+      "referenceMs": 30.449314682831336
+    },
+    {
+      "name": "baseline-fairy",
+      "ms": 60,
+      "win": 1,
+      "draw": 2,
+      "loss": 45,
+      "unfinished": 0,
+      "count": 24,
+      "excluded": 0,
+      "scoreRate": 0.041666666666666664,
+      "interval95": [
+        0,
+        0.09375
+      ],
+      "plies": 3242,
+      "candidateMs": 59.5635334086097,
+      "referenceMs": 62.01690956706045
+    },
+    {
+      "name": "fairy",
+      "ms": 60,
+      "win": 2,
+      "draw": 7,
+      "loss": 39,
+      "unfinished": 0,
+      "count": 24,
+      "excluded": 0,
+      "scoreRate": 0.11458333333333333,
+      "interval95": [
+        0.052083333333333336,
+        0.1875
+      ],
+      "plies": 4400,
+      "candidateMs": 59.9093029509511,
+      "referenceMs": 63.83180678521825
+    }
+  ],
+  "external": {
+    "difference": 0.07291666666666667,
+    "interval95": [
+      0.010416666666666666,
+      0.14583333333333334
+    ]
+  },
+  "perf": [
+    {
+      "engine": "native",
+      "profile": "09",
+      "nodes": 116392,
+      "ms": 73.3026,
+      "nps": 1587829,
+      "depth": 5.4,
+      "peakMiB": 5.515625
+    },
+    {
+      "engine": "wasm",
+      "profile": "09",
+      "nodes": 116392,
+      "ms": 92.23693400000008,
+      "nps": 1261881,
+      "depth": 5,
+      "peakMiB": 77.20703125
+    },
+    {
+      "engine": "native",
+      "profile": "classic",
+      "nodes": 38312,
+      "ms": 27.072001,
+      "nps": 1415189,
+      "depth": 6.6,
+      "peakMiB": 5.48046875
+    },
+    {
+      "engine": "wasm",
+      "profile": "classic",
+      "nodes": 38312,
+      "ms": 39.09474499999993,
+      "nps": 979978,
+      "depth": 6.6,
+      "peakMiB": 78.328125
+    },
+    {
+      "engine": "native",
+      "profile": "nnue",
+      "nodes": 34013,
+      "ms": 30.226347000000004,
+      "nps": 1125277,
+      "depth": 7,
+      "peakMiB": 5.60546875
+    },
+    {
+      "engine": "wasm",
+      "profile": "nnue",
+      "nodes": 34013,
+      "ms": 44.663769,
+      "nps": 761534,
+      "depth": 6.4,
+      "peakMiB": 77.45703125
+    },
+    {
+      "engine": "native",
+      "profile": "deep",
+      "nodes": 34877,
+      "ms": 26.897057999999998,
+      "nps": 1296685,
+      "depth": 7,
+      "peakMiB": 5.5859375
+    },
+    {
+      "engine": "wasm",
+      "profile": "deep",
+      "nodes": 34877,
+      "ms": 42.781814,
+      "nps": 815230,
+      "depth": 6.6,
+      "peakMiB": 78.20703125
+    }
+  ]
+}

@@ -21,6 +21,12 @@ export function pairedScore(games: Outcome[]) {
   }
   const count = pairs.length
   const scoreRate = count ? pairs.reduce((a, b) => a + b, 0) / count : null
+  return { count, excluded: scores.size - count, scoreRate, interval95: pairedInterval(pairs) }
+}
+
+// One observation per opening. Can also bootstrap matched score differences.
+export function pairedInterval(pairs: number[]) {
+  const count = pairs.length
   let interval95: number[] | null = null
   if (count >= 2) {
     let seed = 4198
@@ -34,5 +40,5 @@ export function pairedScore(games: Outcome[]) {
     }).sort((a, b) => a - b)
     interval95 = [samples[249], samples[9749]]
   }
-  return { count, excluded: scores.size - count, scoreRate, interval95 }
+  return interval95
 }

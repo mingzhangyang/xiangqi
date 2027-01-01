@@ -17,8 +17,11 @@ const b = Array(90).fill(0)
 b[4] = -1
 b[17] = 5
 b[84] = 1
-await self.onmessage({ data: { b, side: 1, previous: [], level: 2, engine: 'wasm' } })
-assert.equal(result.backend, 'ts')
-assert.equal(result.move.from, 17)
-assert.equal(result.move.to, 14)
+for (const engine of ['wasm', 'nnue', 'deep']) {
+  result = undefined
+  await self.onmessage({ data: { b, side: 1, previous: [], level: 2, engine } })
+  assert.equal(result.backend, 'ts')
+  assert.equal(result.move.from, 17)
+  assert.equal(result.move.to, 14)
+}
 console.log('Worker fallback OK')

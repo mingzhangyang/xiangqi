@@ -68,10 +68,12 @@ export class UciSession {
     }
   }
 
-  async initialize() {
+  async initialize(profile?: string) {
+    let evalOption: string | undefined
     await this.ask('uci', (line) => {
       if (line.startsWith('id name ')) this.name = line.slice(8).trim()
       if (/^option name UCI_Variant /i.test(line)) this.variant = line
+      if (/^option name Eval type combo /i.test(line)) evalOption = line
       if (/^option name Threads /i.test(line)) this.threads = true
       return line === 'uciok'
     })
@@ -80,6 +82,14 @@ export class UciSession {
     if (this.variant) {
       if (!/\bvar xiangqi\b/i.test(this.variant)) throw new Error('UCI engine lacks the xiangqi variant')
       commands.push('setoption name UCI_Variant value xiangqi')
+    }
+    if (profile !== undefined) {
+      if (
+        !/^(legacy|classic|deep|nnue)$/.test(profile) ||
+        !evalOption?.split(' var ').slice(1).includes(profile)
+      )
+        throw new Error('Unsupported Eval option: ' + profile)
+      commands.push('setoption name Eval value ' + profile)
     }
     if (this.threads) commands.push('setoption name Threads value 1')
     this.oneBased = /fairy-stockfish/i.test(this.name)
@@ -116,6 +126,30 @@ export class UciSession {
     if (score === undefined)
       throw new Error('Missing exact UCI score at depth ' + depth + ' for ' + this.position(history))
     return { score, move: parseUciMove(line.split(/\s+/)[1], this.oneBased) }
+  }
+
+  // For retrospective analysis of our own games. A forced root move gets
+  // the same horizon, history and fresh TT as its alternative.
+  async review(history: Move[], depth: number, only?: Move) {
+    if (!Number.isSafeInteger(depth) || depth < 1) throw new Error('Invalid depth')
+    await this.newGame()
+    const suffix = only ? ' searchmoves ' + uciMove(only, this.oneBased) : ''
+    let result: { depth: number; score: number; pv: string } | undefined
+    const line = await this.ask(this.position(history) + '\ngo depth ' + depth + suffix, (s) => {
+      const info = /^info depth (\d+) score (cp|mate) (-?\d+) .* pv (.+)$/.exec(s)
+      if (info && (+info[1] === depth || info[2] === 'mate')) {
+        result = {
+          depth: +info[1],
+          score: info[2] === 'mate' ? 10000 * Math.sign(+info[3]) : +info[3],
+          pv: info[4],
+        }
+      }
+      return s.startsWith('bestmove ')
+    })
+    const move = line.split(/\s+/)[1]
+    if (!result || result.pv.split(' ')[0] !== move || (only && uciMove(only, this.oneBased) !== move))
+      throw new Error('Unexpected review result ' + line)
+    return result
   }
 
   async choose(history: Move[], timeMs: number) {

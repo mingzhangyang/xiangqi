@@ -8,6 +8,13 @@ export type NetworkSpec = {
   output: number[]
 }
 
+export type DeepNetworkSpec = Omit<NetworkSpec, 'schema'> & {
+  schema: 'yijing-nnue-v2'
+  dense: 8
+  weights: number[]
+  bias2: number[]
+}
+
 export type Network = {
   readonly hidden: number
   readonly createAccumulator: (board: Board) => Accumulator
@@ -34,7 +41,7 @@ export function featureIndex(piece: number, square: number, perspective: number)
 function vector(values: unknown, length: number, limit: number, name: string) {
   if (!Array.isArray(values) || values.length !== length)
     throw new RangeError('Invalid NNUE ' + name + ' length')
-  const result = new Int16Array(length)
+  const result = new Int32Array(length)
   for (let i = 0; i < length; i++) {
     const v = values[i]
     if (!Object.hasOwn(values, i) || !Number.isSafeInteger(v) || Math.abs(v) > limit)
@@ -48,12 +55,26 @@ function vector(values: unknown, length: number, limit: number, name: string) {
 // determines its black counterpart uniquely even after folding the files.
 export function compileNetwork(spec: unknown): Network {
   if (!spec || typeof spec !== 'object' || Array.isArray(spec)) throw new TypeError('Invalid NNUE model')
-  const { schema, hidden, input, bias, output } = spec as NetworkSpec
-  if (schema !== 'yijing-nnue-v1' || !Number.isSafeInteger(hidden) || hidden < 1 || hidden > 64)
+  const model = spec as NetworkSpec | DeepNetworkSpec
+  const { schema, hidden, input, bias, output } = model
+  if (
+    (schema !== 'yijing-nnue-v1' && schema !== 'yijing-nnue-v2') ||
+    !Number.isSafeInteger(hidden) ||
+    hidden < 1 ||
+    hidden > 64
+  )
     throw new RangeError('Invalid NNUE schema or hidden size')
   const weights = vector(input, features * hidden, 4096, 'input')
   const biases = vector(bias, hidden, 4096, 'bias')
-  const head = vector(output, hidden, 8192, 'output')
+  let dense
+  if (model.schema === 'yijing-nnue-v2') {
+    if (hidden !== 16 || model.dense !== 8) throw new RangeError('Invalid NNUE v2 dimensions')
+    dense = {
+      weights: vector(model.weights, hidden * model.dense, 4096, 'weights'),
+      bias: vector(model.bias2, model.dense, 1048576, 'bias2'),
+    }
+  }
+  const head = vector(output, dense?.bias.length ?? hidden, 8192, 'output')
   const stride = 2 * hidden
   const rows = new Int16Array(features * stride)
   const offsets = new Int32Array(15 * 90)
@@ -70,11 +91,17 @@ export function compileNetwork(spec: unknown): Network {
       }
     }
   }
-  const tables = { rows, offsets, biases, head }
+  const tables = { rows, offsets, biases, head, dense }
   return Object.freeze({ hidden, createAccumulator: (board: Board) => new Accumulator(board, tables) })
 }
 
-type Tables = { rows: Int16Array; offsets: Int32Array; biases: Int16Array; head: Int16Array }
+type Tables = {
+  rows: Int16Array
+  offsets: Int32Array
+  biases: Int32Array
+  head: Int32Array
+  dense?: { weights: Int32Array; bias: Int32Array }
+}
 const clip = (n: number) => Math.min(256, Math.max(0, n))
 
 class Accumulator {
@@ -120,10 +147,25 @@ class Accumulator {
   }
 
   score(side: number) {
-    const { head } = this.#tables
+    const { head, dense } = this.#tables
     const sums = this.stack[this.depth]
     let sum = 0
-    for (let h = 0; h < head.length; h++) sum += (clip(sums[h]) - clip(sums[h + head.length])) * head[h]
+    if (dense) {
+      // Apply the shared nonlinear layer separately before subtracting views.
+      for (let j = 0; j < head.length; j++) {
+        let red = dense.bias[j],
+          black = red
+        for (let i = 0; i < 16; i++) {
+          const w = dense.weights[j * 16 + i]
+          red += w * clip(sums[i])
+          black += w * clip(sums[i + 16])
+        }
+        sum += (clip((red + 128) >> 8) - clip((black + 128) >> 8)) * head[j]
+      }
+    } else {
+      for (let h = 0; h < head.length; h++)
+        sum += (clip(sums[h]) - clip(sums[h + head.length])) * head[h]
+    }
     // Activation scale 256, output scale 16. Round ties away from zero.
     const magnitude = Math.min(96, Math.floor(Math.abs(sum) / 4096 + 0.5))
     return side * Math.sign(sum) * magnitude || 0

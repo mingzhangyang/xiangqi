@@ -11,7 +11,7 @@ use std::{
 };
 use yijing::{
     board::{Board, Move},
-    search::Limits,
+    search::{Eval, Limits},
     smp::parallel,
     table::Table,
 };
@@ -56,7 +56,7 @@ fn position(args: &[&str]) -> Result<Position, String> {
 struct Config {
     ucci: bool,
     millis: bool,
-    nnue: bool,
+    eval: Eval,
     threads: usize,
     hash: usize,
     table: Arc<Table>,
@@ -67,12 +67,12 @@ impl Config {
         self.table = Arc::new(Table::new(self.hash));
     }
     fn identify(&self) {
-        println!("id name Yijing 0.9\nid author Yijing");
+        println!("id name Yijing 1.0\nid author Yijing");
         if self.ucci {
             println!("option usemillisec type check default false\noption newgame type button");
-            println!("option hashsize type spin default 16 min 1 max 512\noption threads type spin default 1 min 1 max 32\noption nnue type check default false\nucciok");
+            println!("option hashsize type spin default 16 min 1 max 512\noption threads type spin default 1 min 1 max 32\noption eval type combo default classic var classic var nnue var deep var legacy\nucciok");
         } else {
-            println!("option name Hash type spin default 16 min 1 max 512\noption name Threads type spin default 1 min 1 max 32\noption name NNUE type check default false\noption name Clear Hash type button\nuciok");
+            println!("option name Hash type spin default 16 min 1 max 512\noption name Threads type spin default 1 min 1 max 32\noption name Eval type combo default classic var classic var nnue var deep var legacy\noption name Clear Hash type button\nuciok");
         }
     }
     fn option(&mut self, args: &[&str]) {
@@ -93,7 +93,15 @@ impl Config {
                 }
             }
             "usemillisec" => self.millis = on,
-            "nnue" => self.nnue = on,
+            // Accept the 0.9 switch from existing clients.
+            "nnue" => self.eval = if on { Eval::Nnue } else { Eval::Classic },
+            "eval" => match val.to_ascii_lowercase().as_str() {
+                "classic" => self.eval = Eval::Classic,
+                "legacy" => self.eval = Eval::Legacy,
+                "nnue" => self.eval = Eval::Nnue,
+                "deep" => self.eval = Eval::Deep,
+                _ => println!("info string unsupported Eval {val}"),
+            },
             "newgame" | "clear" => self.reset(),
             _ => println!("info string unsupported option {name}"),
         }
@@ -142,7 +150,7 @@ impl Config {
             depth,
             time_ms,
             nodes: get("nodes").map_or(0, |n| n.max(1)),
-            nnue: self.nnue,
+            eval: self.eval,
             previous: pos.previous.clone(),
             worker: 0,
         }
@@ -212,7 +220,7 @@ fn main() {
     let mut cfg = Config {
         ucci: false,
         millis: false,
-        nnue: false,
+        eval: Eval::default(),
         threads: 1,
         hash: 16,
         table: Arc::new(Table::new(16)),

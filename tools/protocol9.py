@@ -1,6 +1,6 @@
 """Exercise both wire protocols against the release binary, including stop."""
 from pathlib import Path
-from subprocess import Popen, PIPE
+from subprocess import Popen, PIPE, check_output
 from queue import Queue
 from threading import Thread
 import re
@@ -21,7 +21,23 @@ for dialect in ("uci", "ucci"):
                 if line.startswith(prefix):
                     return line
         send(dialect)
+        until("id name Yijing 1.0")
+        option = "name Eval" if dialect == "uci" else "eval"
+        assert "var deep" in until(f"option {option} ")
         until(dialect + "ok")
+        select = "setoption name Eval value " if dialect == "uci" else "setoption eval "
+        send(select + "unknown")
+        until("info string unsupported Eval")
+        for index, name in enumerate(("classic", "nnue", "deep", "legacy")):
+            send(select + name)
+            send("position startpos")
+            send("go depth 3")
+            info = until("info depth 3 score ")
+            best = until("bestmove ")
+            fen = "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w"
+            expected = check_output([exe.parent / "examples/measure", f"1 {index} 3 0 {fen}"], text=True).split()
+            assert best == "bestmove " + expected[0]
+            assert info.split(" time ")[0].split()[-1] == expected[1]
         if dialect == "uci":
             send("setoption name Threads value 2")
             send("setoption name Hash value 4")

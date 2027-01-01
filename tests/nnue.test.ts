@@ -161,3 +161,39 @@ test('NNUE accumulators match rescans through captures, siblings and undo with a
   assert.ok(scores.size > 10)
   assert.deepEqual(pos.board, initial)
 })
+
+test('v2 clips each view before subtraction and rounds dense ties in integer space', () => {
+  const spec = {
+    ...blank(16),
+    schema: 'yijing-nnue-v2',
+    dense: 8,
+    weights: Array(128).fill(0),
+    bias2: Array(8).fill(0),
+    output: Array(8).fill(0),
+  }
+  const { board } = parseFen('4k4/9/9/9/9/R8/9/9/9/3K5 w')
+  spec.input[225 * 16] = 1
+  spec.weights[0] = 128
+  spec.output[0] = 4096
+  const model = compileNetwork(spec)
+  spec.weights[0] = 127
+  assert.equal(neuralScore(board, 1, compileNetwork(spec)), 0)
+  assert.equal(neuralScore(board, 1, model), 1)
+  assert.equal(neuralScore(board, -1, model), -1)
+  spec.bias2[0] = 65536
+  spec.weights[0] = 4096
+  assert.equal(neuralScore(board, 1, compileNetwork(spec)), 0)
+  spec.bias2[0] = -3840
+  assert.equal(neuralScore(board, 1, compileNetwork(spec)), 1)
+  for (const invalid of [
+    { dense: 7 },
+    { hidden: 0 },
+    { weights: [] },
+    { bias2: [] },
+    { output: Array(16).fill(0) },
+    { weights: Array(128).fill(-4097) },
+    { bias2: Array(8).fill(1048577) },
+    { bias2: Array(8).fill(-0.25) },
+  ])
+    assert.throws(() => compileNetwork({ ...spec, ...invalid }), /NNUE/)
+})

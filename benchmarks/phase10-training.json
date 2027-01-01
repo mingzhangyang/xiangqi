@@ -1,0 +1,175 @@
+{
+  "schema": "yijing-nnue-v2",
+  "modelSha256": "59c95cca9876d18fa0b5eec0e7ea300d1f25a0fcde0c9fd9767b125a222336ff",
+  "modelBytes": 33631,
+  "phase8Sha256": "cd08926b2c5d06b2686d5bde3be0fae577ffd4b96f774d55994759dbdad70a18",
+  "sources": [
+    {
+      "file": "benchmarks/phase10-games.json",
+      "sha256": "f5a3a29ac6c1f65b17b818c3125295cc3318c9856496ba6d332c8dad48c24f11",
+      "engine": "Yijing 0.9 / 540eeb8 / classical",
+      "config": {
+        "seed": 10001,
+        "rounds": 4,
+        "depth": 4,
+        "nodes": 24000,
+        "limit": 360
+      },
+      "stats": {
+        "red": 32,
+        "black": 36,
+        "draw": 25,
+        "unfinished": 3,
+        "decisions": 13156,
+        "unlabeled": 1080,
+        "incompleteDepth": 0,
+        "duplicates": 425
+      }
+    },
+    {
+      "file": "benchmarks/phase7-games.json",
+      "sha256": "cd5926e7af5c98cfcd1c3e070d2194332faa8d61d0bcb3c99b65fffc8f9e167f",
+      "engine": "Yijing phase 6 / phase5Weights",
+      "config": {
+        "seed": 1701,
+        "rounds": 4,
+        "depth": 3,
+        "nodes": 4000,
+        "limit": 360
+      },
+      "stats": {
+        "red": 34,
+        "black": 32,
+        "draw": 29,
+        "unfinished": 1,
+        "decisions": 11197,
+        "unlabeled": 360,
+        "incompleteDepth": 0,
+        "duplicates": 442
+      }
+    }
+  ],
+  "settings": {
+    "seed": 100103,
+    "hidden": 16,
+    "epochs": 32,
+    "batchSize": 128,
+    "learningRate": 0.003,
+    "searchMix": 0.65,
+    "searchTemperature": 180,
+    "wdlTemperature": 390,
+    "residualPenalty": 0.08,
+    "residualCap": 96,
+    "dense": 8,
+    "patience": 5
+  },
+  "optimizer": "Adam",
+  "selection": "minimum validation quantized WDL cross-entropy",
+  "selectedEpoch": 1,
+  "validationCrossEntropy": [
+    0.4929577560458375,
+    0.4943151017058969,
+    0.4944652402433138,
+    0.4946782258663841,
+    0.49323669036979384,
+    0.49546917250347206
+  ],
+  "results": {
+    "train": {
+      "openings": 16,
+      "games": 124,
+      "additionalDuplicates": 537,
+      "positions": 14731,
+      "prior": {
+        "crossEntropy": 0.5600198210001273,
+        "mse": 0.09061632099708901,
+        "searchCrossEntropy": 0.4645611999646176
+      },
+      "phase8": {
+        "crossEntropy": 0.5555966340802451,
+        "mse": 0.08862511656523774,
+        "searchCrossEntropy": 0.46356800359328604
+      },
+      "floating": {
+        "crossEntropy": 0.5516855114606148,
+        "mse": 0.08697139081448362,
+        "searchCrossEntropy": 0.46275811988630844
+      },
+      "quantized": {
+        "crossEntropy": 0.5516781525216894,
+        "mse": 0.0869688799028095,
+        "searchCrossEntropy": 0.46276137677135987
+      },
+      "meanAbsoluteResidual": 23.82207589437241,
+      "clipped": 24,
+      "quantization": {
+        "meanAbsoluteError": 0.2990275968628756,
+        "maxAbsoluteError": 1.278653987031337
+      }
+    },
+    "validation": {
+      "openings": 4,
+      "games": 31,
+      "additionalDuplicates": 88,
+      "positions": 3023,
+      "prior": {
+        "crossEntropy": 0.49180332132880517,
+        "mse": 0.11911166936503026,
+        "searchCrossEntropy": 0.44409285232782314
+      },
+      "phase8": {
+        "crossEntropy": 0.4921666448411866,
+        "mse": 0.1190446163002547,
+        "searchCrossEntropy": 0.4442390807626664
+      },
+      "floating": {
+        "crossEntropy": 0.49295846647018904,
+        "mse": 0.11960441572832128,
+        "searchCrossEntropy": 0.444530819227855
+      },
+      "quantized": {
+        "crossEntropy": 0.4929577560458375,
+        "mse": 0.11960367596090521,
+        "searchCrossEntropy": 0.4445335455271135
+      },
+      "meanAbsoluteResidual": 26.091300033079722,
+      "clipped": 1,
+      "quantization": {
+        "meanAbsoluteError": 0.30623382962336754,
+        "maxAbsoluteError": 1.2122765377936418
+      }
+    },
+    "test": {
+      "openings": 4,
+      "games": 31,
+      "additionalDuplicates": 152,
+      "positions": 3515,
+      "prior": {
+        "crossEntropy": 0.5784081281878831,
+        "mse": 0.08084789399069006,
+        "searchCrossEntropy": 0.48504149034671773
+      },
+      "phase8": {
+        "crossEntropy": 0.5771661084517518,
+        "mse": 0.0800806573529055,
+        "searchCrossEntropy": 0.4853476812368816
+      },
+      "floating": {
+        "crossEntropy": 0.577365320089266,
+        "mse": 0.08024004929048291,
+        "searchCrossEntropy": 0.48548095800450386
+      },
+      "quantized": {
+        "crossEntropy": 0.5773515522768997,
+        "mse": 0.08023380277175653,
+        "searchCrossEntropy": 0.4854873104714106
+      },
+      "meanAbsoluteResidual": 22.4199146514936,
+      "clipped": 0,
+      "quantization": {
+        "meanAbsoluteError": 0.29683298286240917,
+        "maxAbsoluteError": 1.1197885802874108
+      }
+    }
+  }
+}

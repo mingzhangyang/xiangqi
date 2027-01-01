@@ -88,3 +88,39 @@ test('fixed-depth labels reject bounds, stale depths and secondary lines', async
   exact = ''
   await assert.rejects(engine.label([], 6), /Missing exact/)
 })
+
+test('the arena must select an advertised evaluation mode before requesting a game', async () => {
+  const sent: string[] = []
+  const uci = new UciSession((command) => {
+    sent.push(command)
+    if (command === 'uci') {
+      uci.receive('id name fixture')
+      uci.receive('option name Eval type combo default classic var classic var deep')
+      uci.receive('uciok')
+    }
+    if (command.endsWith('isready')) uci.receive('readyok')
+  })
+  await uci.initialize('deep')
+  assert.equal(sent.at(-1), 'setoption name Eval value deep\nisready')
+  await assert.rejects(uci.initialize('nnue'), /Unsupported Eval/)
+  await assert.rejects(uci.initialize('classic\nquit'), /Unsupported Eval/)
+})
+
+test('a loss review accepts early mate but never a different move or a partial layer', async () => {
+  const sent: string[] = []
+  let info = 'info depth 4 score mate 2 time 10 nodes 300 nps 30000 pv h0g2 h9g7'
+  const uci = new UciSession((command) => {
+    sent.push(command)
+    if (command.endsWith('isready')) uci.receive('readyok')
+    if (command.includes('go depth ')) {
+      uci.receive(info)
+      uci.receive('bestmove h0g2')
+    }
+  })
+  const move = parseUciMove('h0g2', false)
+  assert.deepEqual(await uci.review([], 6, move), { depth: 4, score: 10000, pv: 'h0g2 h9g7' })
+  assert.deepEqual(sent, ['ucinewgame\nisready', 'position startpos\ngo depth 6 searchmoves h0g2'])
+  await assert.rejects(uci.review([], 6, parseUciMove('b0c2', false)), /Unexpected review/)
+  info = info.replace('mate 2', 'cp 20')
+  await assert.rejects(uci.review([], 6), /Unexpected review/)
+})

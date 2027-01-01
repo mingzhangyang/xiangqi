@@ -2,29 +2,29 @@ use crate::board::{Board, Move};
 
 // Compile the canonical, minified training artifact once. Reject an incompatible
 // schema, shape or quantization range at build time. No runtime model loader.
-const JSON: &[u8] = include_bytes!("../../../engine/phase8.json");
+const DENSE: usize = 8;
 const HIDDEN: usize = 16;
 const FEATURES: usize = 700;
 type Row = [i32; HIDDEN * 2];
 
-const fn expect(pos: &mut usize, token: &[u8]) {
+const fn expect(json: &[u8], pos: &mut usize, token: &[u8]) {
     let mut i = 0;
     while i < token.len() {
-        assert!(JSON[*pos] == token[i], "Unexpected phase8.json format");
+        assert!(json[*pos] == token[i], "Unexpected NNUE format");
         *pos += 1;
         i += 1;
     }
 }
 
-const fn number(pos: &mut usize, limit: i32) -> i32 {
-    let negative = JSON[*pos] == b'-';
+const fn number(json: &[u8], pos: &mut usize, limit: i32) -> i32 {
+    let negative = json[*pos] == b'-';
     if negative {
         *pos += 1;
     }
-    assert!(JSON[*pos].is_ascii_digit());
+    assert!(json[*pos].is_ascii_digit());
     let mut n = 0;
-    while JSON[*pos].is_ascii_digit() {
-        n = n * 10 + (JSON[*pos] - b'0') as i32;
+    while json[*pos].is_ascii_digit() {
+        n = n * 10 + (json[*pos] - b'0') as i32;
         assert!(n <= limit);
         *pos += 1;
     }
@@ -41,19 +41,35 @@ struct Model {
     rows: [Row; FEATURES + 1],
     bias: Row,
     output: [i32; HIDDEN],
+    weights: [[i32; HIDDEN]; DENSE],
+    bias2: [i32; DENSE],
 }
 
-static MODEL: Model = {
+static MODEL: Model = parse(include_bytes!("../../../engine/phase8.json"), false);
+static DEEP: Model = parse(include_bytes!("../../../engine/phase10.json"), true);
+
+const fn parse(json: &[u8], deep: bool) -> Model {
     let mut m = Model {
         rows: [[0; HIDDEN * 2]; FEATURES + 1],
         bias: [0; HIDDEN * 2],
         output: [0; HIDDEN],
+        weights: [[0; HIDDEN]; DENSE],
+        bias2: [0; DENSE],
     };
     let mut pos = 0;
-    expect(
-        &mut pos,
-        br#"{"schema":"yijing-nnue-v1","hidden":16,"input":["#,
-    );
+    if deep {
+        expect(
+            json,
+            &mut pos,
+            br#"{"schema":"yijing-nnue-v2","hidden":16,"dense":8,"input":["#,
+        );
+    } else {
+        expect(
+            json,
+            &mut pos,
+            br#"{"schema":"yijing-nnue-v1","hidden":16,"input":["#,
+        );
+    }
     let mut feature = 0;
     while feature < FEATURES {
         // Opposite color plane, mirrored rank, same folded file.
@@ -62,50 +78,71 @@ static MODEL: Model = {
         let mut j = 0;
         while j < HIDDEN {
             if feature != 0 || j != 0 {
-                expect(&mut pos, b",");
+                expect(json, &mut pos, b",");
             }
-            let w = number(&mut pos, 4096);
+            let w = number(json, &mut pos, 4096);
             m.rows[feature][j] = w;
             m.rows[opposite][j + HIDDEN] = w;
             j += 1;
         }
         feature += 1;
     }
-    expect(&mut pos, br#"],"bias":["#);
+    expect(json, &mut pos, br#"],"bias":["#);
     let mut i = 0;
     while i < HIDDEN {
         if i > 0 {
-            expect(&mut pos, b",");
+            expect(json, &mut pos, b",");
         }
-        m.bias[i] = number(&mut pos, 4096);
+        m.bias[i] = number(json, &mut pos, 4096);
         m.bias[i + HIDDEN] = m.bias[i];
         i += 1;
     }
-    expect(&mut pos, br#"],"output":["#);
-    i = 0;
-    while i < HIDDEN {
-        if i > 0 {
-            expect(&mut pos, b",");
+    if deep {
+        expect(json, &mut pos, br#"],"weights":["#);
+        i = 0;
+        while i < HIDDEN * DENSE {
+            if i > 0 {
+                expect(json, &mut pos, b",");
+            }
+            m.weights[i / HIDDEN][i % HIDDEN] = number(json, &mut pos, 4096);
+            i += 1;
         }
-        m.output[i] = number(&mut pos, 8192);
+        expect(json, &mut pos, br#"],"bias2":["#);
+        i = 0;
+        while i < DENSE {
+            if i > 0 {
+                expect(json, &mut pos, b",");
+            }
+            m.bias2[i] = number(json, &mut pos, 1048576);
+            i += 1;
+        }
+    }
+    expect(json, &mut pos, br#"],"output":["#);
+    i = 0;
+    let outputs = if deep { DENSE } else { HIDDEN };
+    while i < outputs {
+        if i > 0 {
+            expect(json, &mut pos, b",");
+        }
+        m.output[i] = number(json, &mut pos, 8192);
         i += 1;
     }
-    expect(&mut pos, b"]}");
-    while pos < JSON.len() {
-        assert!(JSON[pos].is_ascii_whitespace());
+    expect(json, &mut pos, b"]}");
+    while pos < json.len() {
+        assert!(json[pos].is_ascii_whitespace());
         pos += 1;
     }
     m
-};
+}
 
 #[inline]
-fn row(piece: i8, square: usize) -> &'static Row {
+fn row(model: &Model, piece: i8, square: usize) -> &Row {
     if piece == 0 {
-        return &MODEL.rows[FEATURES];
+        return &model.rows[FEATURES];
     }
     let plane = if piece > 0 { piece - 1 } else { 6 - piece };
     let file = square % 9;
-    &MODEL.rows[plane as usize * 50 + square / 9 * 5 + file.min(8 - file)]
+    &model.rows[plane as usize * 50 + square / 9 * 5 + file.min(8 - file)]
 }
 
 #[inline]
@@ -120,39 +157,78 @@ fn update(prev: &Row, src: &Row, dst: &Row, victim: &Row) -> Row {
 /// One immutable frame per ply. Siblings derive from the same parent, so
 /// unmaking a move never requires reversing rounded or clipped activations.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct Accumulator(Row);
+pub struct Accumulator {
+    sums: Row,
+    deep: bool,
+}
 
 impl Accumulator {
     pub fn new(b: &Board) -> Self {
-        let mut sums = MODEL.bias;
+        Self::from_board(b, false)
+    }
+
+    pub fn deep(b: &Board) -> Self {
+        Self::from_board(b, true)
+    }
+
+    fn from_board(b: &Board, deep: bool) -> Self {
+        let model = if deep { &DEEP } else { &MODEL };
+        let mut sums = model.bias;
         for (i, &p) in b.cells.iter().enumerate() {
             if p == 0 {
                 continue;
             }
-            for (sum, w) in sums.iter_mut().zip(row(p, i)) {
+            for (sum, w) in sums.iter_mut().zip(row(model, p, i)) {
                 *sum += w;
             }
         }
-        Self(sums)
+        Self { sums, deep }
     }
 
     /// Call before applying the move to the board.
     pub fn child(&self, b: &Board, m: Move) -> Self {
         let (from, to) = (m.from as usize, m.to as usize);
         let p = b.cells[from];
-        Self(update(
-            &self.0,
-            row(p, from),
-            row(p, to),
-            row(b.cells[to], to),
-        ))
+        let model = if self.deep { &DEEP } else { &MODEL };
+        Self {
+            sums: update(
+                &self.sums,
+                row(model, p, from),
+                row(model, p, to),
+                row(model, b.cells[to], to),
+            ),
+            deep: self.deep,
+        }
     }
 
     pub(super) fn red_score(&self) -> i32 {
-        let sum = dot(&self.0);
+        let sum = if self.deep {
+            dense_dot(&self.sums)
+        } else {
+            dot(&self.sums)
+        };
         // 256 × 16 quantization scale. Round ties away from zero.
         sum.signum() * ((sum.abs() + 2048) / 4096).min(96)
     }
+}
+
+// Both views share the same weights. Each dense sum is bounded by
+// 2^20 + 16 * 4096 * 256, including the bias in scale 256^2.
+fn dense_dot(row: &Row) -> i32 {
+    let clipped = row.map(|n| n.clamp(0, 256));
+    let activate = |n: i32| (n.clamp(0, 65536) + 128) >> 8;
+    let mut sum = 0;
+    for j in 0..DENSE {
+        let mut red = DEEP.bias2[j];
+        let mut black = red;
+        for i in 0..HIDDEN {
+            let w = DEEP.weights[j][i];
+            red += w * clipped[i];
+            black += w * clipped[i + HIDDEN];
+        }
+        sum += (activate(red) - activate(black)) * DEEP.output[j];
+    }
+    sum
 }
 
 #[cfg(any(test, not(target_arch = "x86_64"), feature = "scalar"))]

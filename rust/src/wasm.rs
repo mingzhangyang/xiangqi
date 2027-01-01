@@ -2,7 +2,7 @@
 //! by the previous boards in chronological order. No WASI or JS glue.
 use crate::{
     board::Board,
-    search::{search, Limits},
+    search::{search, Eval, Limits},
     table::Table,
 };
 use std::{cell::RefCell, sync::atomic::AtomicBool};
@@ -28,10 +28,13 @@ pub extern "C" fn input() -> *mut i8 {
 }
 
 #[no_mangle]
-pub extern "C" fn analyze(side: i32, count: usize, depth: u32, ms: u32, nnue: u32) -> *const i32 {
+pub extern "C" fn analyze(side: i32, count: usize, depth: u32, ms: u32, mode: u32) -> *const i32 {
     if !matches!(side, -1 | 1) || count > 10 || !(1..=64).contains(&depth) {
         return std::ptr::null();
     }
+    let Some(eval) = Eval::from_code(mode) else {
+        return std::ptr::null();
+    };
     let boards = INPUT.with(|x| *x.borrow());
     for cells in &boards[..=count] {
         if cells.iter().any(|p| !(-7..=7).contains(p))
@@ -56,7 +59,7 @@ pub extern "C" fn analyze(side: i32, count: usize, depth: u32, ms: u32, nnue: u3
     let limits = Limits {
         depth: depth as u8,
         time_ms: ms.into(),
-        nnue: nnue != 0,
+        eval,
         previous,
         ..Default::default()
     };

@@ -4,7 +4,7 @@ import * as engine from '../engine/index.ts'
 
 type Profile = {
   evaluator?: engine.Evaluator
-  network?: engine.NetworkSpec
+  network?: engine.NetworkSpec | engine.DeepNetworkSpec
   candidateNetwork?: { schema: string; hidden: number; sha256: string }
 }
 
@@ -14,7 +14,7 @@ export function readProfile(file?: string): Profile {
   if (!file) return {}
   const bytes = readFileSync(file)
   const data = JSON.parse(bytes.toString('utf8'))
-  if (data?.schema === 'yijing-nnue-v1') {
+  if (data?.schema === 'yijing-nnue-v1' || data?.schema === 'yijing-nnue-v2') {
     const network = engine.compileNetwork(data)
     return {
       evaluator: engine.compileEvaluation(engine.phase5Weights, network),

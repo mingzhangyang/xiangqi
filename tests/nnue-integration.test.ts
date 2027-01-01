@@ -2,7 +2,15 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { analyzeArgs } from '../engine/cli.ts'
-import { analyze, explainEvaluation, formatFen, iccs, phase5Weights } from '../engine/index.ts'
+import {
+  analyze,
+  moves,
+  play,
+  explainEvaluation,
+  formatFen,
+  iccs,
+  phase5Weights,
+} from '../engine/index.ts'
 import { dataset } from '../tools/dataset.ts'
 import { matchOpenings } from '../tools/positions.ts'
 import { loadProfile, readProfile } from '../tools/profile.ts'
@@ -63,4 +71,22 @@ test('an interrupted NNUE iteration retains only the last completed score', () =
   assert.equal(budget.score, previous.score)
   assert.deepEqual(budget.move, previous.move)
   assert.equal(budget.completedNodes, previous.nodes)
+})
+
+test('the v2 CLI and incremental TS search agree with full evaluation after captures and undo', () => {
+  const file = path('engine/phase10.json')
+  const { evaluator, candidateNetwork } = readProfile(file)
+  assert.ok(evaluator?.network)
+  assert.equal(candidateNetwork?.schema, 'yijing-nnue-v2')
+  const { board, side } = matchOpenings[0]
+  const result = analyzeArgs(['--network', file, '2', formatFen(board, side)])
+  assert.equal(result.nnue, true)
+  assert.deepEqual(result.staticEvaluation, explainEvaluation(board, side, evaluator))
+  const frame = evaluator.network.createAccumulator(board)
+  for (const m of moves(board, side)) {
+    frame.make(m, board[m.from], board[m.to])
+    assert.equal(frame.score(-side), explainEvaluation(play(board, m), -side, evaluator).neural)
+    frame.undo()
+    assert.equal(frame.score(side), result.staticEvaluation.neural)
+  }
 })

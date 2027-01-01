@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto'
+import { continuations } from './continuations10.ts'
 import { readFileSync } from 'node:fs'
 import { loadEngine } from '../src/wasm.ts'
 import { readProfile } from './profile.ts'
@@ -20,20 +22,31 @@ const web = process.env.YIJING_WASM
 if ((native && web) || ((native || web) && weightsFile))
   throw new Error('Select one Rust backend with the compiled default evaluator')
 const external = reference?.startsWith('uci:')
+const wasmReference = reference?.startsWith('wasm:')
+const profile = process.env.YIJING_EVAL
+const opponentProfile = process.env.YIJING_REFERENCE_EVAL
+if ((profile !== undefined && !native) || (opponentProfile !== undefined && !external))
+  throw new Error('Eval options require a native UCI player')
 const book =
-  suite === 'validation' ? validationOpenings : suite === 'extended' ? matchOpenings : openings
+  suite === 'continuations'
+    ? continuations()
+    : suite === 'validation'
+      ? validationOpenings
+      : suite === 'extended'
+        ? matchOpenings
+        : openings
 const workers = Number(jobs)
 const timeMs = Number(time),
   maxPlies = Number(limit)
 if (
   !reference ||
   reference === 'uci:' ||
-  !['classic', 'extended', 'validation'].includes(suite) ||
+  !['classic', 'extended', 'validation', 'continuations'].includes(suite) ||
   workers > book.length ||
   ![timeMs, maxPlies, workers].every((n) => Number.isSafeInteger(n) && n > 0)
 )
   throw new Error(
-    'Usage: node tools/arena.ts <reference-module|uci:executable> [ms-per-move] [max-plies-after-opening] [classic|extended|validation] [workers] [candidate-profile.json]',
+    'Usage: node tools/arena.ts <reference-module|uci:executable|wasm:binary> [ms-per-move] [max-plies-after-opening] [classic|extended|validation|continuations] [workers] [candidate-profile.json]',
   )
 const totals = { win: 0, draw: 0, loss: 0, unfinished: 0 }
 type GameRecord = Awaited<ReturnType<typeof playGame>>
@@ -100,9 +113,13 @@ async function playGame(
 // Both colors for each opening stay on the same worker, alternating which
 // engine plays Red first. Sorting by opening index keeps the report stable.
 async function playPairs(worker: number) {
+  const bytes = wasmReference ? readFileSync(reference.slice(5)) : undefined
+  const oldWasm = bytes ? loadEngine(new Uint8Array(bytes)) : undefined
   const baseline: typeof search | UciOpponent = external
     ? new UciOpponent(resolve(reference.slice(4)))
-    : (await import(pathToFileURL(resolve(reference)).href)).search
+    : oldWasm
+      ? (board, side, _level, previous, budget) => oldWasm(board, side, 7, budget, false, previous).move
+      : (await import(pathToFileURL(resolve(reference)).href)).search
   const wasm = web ? loadEngine(new Uint8Array(readFileSync(web))) : undefined
   const candidate: typeof search | UciOpponent = native
     ? new UciOpponent(resolve(native))
@@ -112,12 +129,12 @@ async function playPairs(worker: number) {
   try {
     const name =
       candidate instanceof UciOpponent
-        ? await candidate.initialize()
+        ? await candidate.initialize(profile)
         : wasm
-          ? 'Yijing 0.9 WASM'
+          ? 'Yijing 1.0 WASM'
           : undefined
-    let id = reference
-    if (baseline instanceof UciOpponent) id = 'uci:' + (await baseline.initialize())
+    let id = bytes ? 'wasm:sha256:' + createHash('sha256').update(bytes).digest('hex') : reference
+    if (baseline instanceof UciOpponent) id = 'uci:' + (await baseline.initialize(opponentProfile))
     else {
       if (typeof baseline !== 'function') throw new Error('Reference must export search()')
       baseline(initial.slice(), 1, 2, [], timeMs)
@@ -179,6 +196,8 @@ if (!isMainThread) {
         node: process.version,
         candidate: groups[0].name,
         reference: groups[0].id,
+        profile,
+        opponentProfile,
         candidateWeights: evaluator?.weights,
         candidateNetwork,
         timeMs,

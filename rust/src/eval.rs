@@ -1,5 +1,5 @@
-//! Phase 5 classical weights (the Phase 8 default), with the optional
-//! independently trained Phase 8 residual. All public scores favor the mover.
+//! Shared line scan for the 1.0 and reference (0.9) classical profiles.
+//! All public scores favor the mover.
 use crate::board::Board;
 mod endgame;
 mod nnue;
@@ -57,19 +57,66 @@ const fn square_value(p: i8, square: usize) -> i16 {
     (base + positional) * p.signum() as i16
 }
 
-static SQUARE: [[i16; 15]; 90] = {
+// 0.9 often collects wing pawns with its cannon while leaving a rook
+// in the corner. Value open lines, developed horses and pressure near the
+// palace. Pawns gain most of their value on reaching the enemy palace,
+// not on the first step across the river.
+const fn development(p: i8, square: usize) -> i16 {
+    let row = square / 9;
+    let advance = if p > 0 { 9 - row } else { row };
+    let center = 4 - (square as i16 % 9 - 4).abs();
+    let value = match p.abs() {
+        ROOK => {
+            let rank = [0, 8, 10, 10, 15, 20, 29, 32, 28, 20][advance];
+            let corner = if advance == 0 && center == 0 { 32 } else { 0 };
+            698 + rank + 3 * center - corner
+        }
+        HORSE => {
+            let rank = [-18, 0, 11, 15, 23, 32, 46, 48, 38, 5][advance];
+            let palace = if advance >= 6 && advance <= 8 && center >= 2 {
+                16
+            } else {
+                0
+            };
+            318 + rank + 8 * center + palace
+        }
+        CANNON => 338 + 4 * center + [0, 6, 8, 2, 0, -4, -7, -9, -5, 2][advance],
+        PAWN if advance < 5 => 32 + center * 6 + if advance == 4 { 4 } else { 0 },
+        PAWN => {
+            let rank = [67, 76, 88, 97, 39][advance - 5];
+            let palace = if advance >= 7 && advance <= 8 && center >= 3 {
+                38
+            } else {
+                0
+            };
+            rank + 9 * center + palace
+        }
+        _ => return square_value(p, square),
+    };
+    value * p.signum() as i16
+}
+
+const fn squares(modern: bool) -> [[i16; 15]; 90] {
     let mut t = [[0; 15]; 90];
     let mut i = 0;
     while i < 90 {
         let mut j = 0;
         while j < 15 {
-            t[i][j] = square_value(j as i8 - 7, i);
+            let piece = j as i8 - 7;
+            t[i][j] = if modern {
+                development(piece, i)
+            } else {
+                square_value(piece, i)
+            };
             j += 1;
         }
         i += 1;
     }
     t
-};
+}
+
+static SQUARE: [[i16; 15]; 90] = squares(false);
+static DEVELOPED: [[i16; 15]; 90] = squares(true);
 
 // Signed reward for one direction, including geometric recaptures.
 const fn relation(p: i8, q: i8, screens: usize) -> i8 {
@@ -163,7 +210,17 @@ fn blocked(cells: &[i8; 90], i: usize, file: usize, rank: usize) -> i32 {
         + vertical * (1 + i32::from(file > 0 && file < 8))
 }
 
+/// Reference evaluator for differential checks and the original NNUE.
 pub fn evaluate(b: &Board, acc: Option<&Accumulator>) -> i32 {
+    (score_red::<false>(b) + acc.map_or(0, Accumulator::red_score)) * i32::from(b.side)
+}
+
+pub fn classical(b: &Board) -> i32 {
+    score_red::<true>(b) * i32::from(b.side)
+}
+
+fn score_red<const MODERN: bool>(b: &Board) -> i32 {
+    let squares = if MODERN { &DEVELOPED } else { &SQUARE };
     let mut score = 0;
     let mut balance = 0;
     let mut files = [Line::EMPTY; 9];
@@ -176,9 +233,14 @@ pub fn evaluate(b: &Board, acc: Option<&Accumulator>) -> i32 {
             let i = y * 9 + x;
             let id = (piece + 7) as usize;
             let sign = i32::from(piece.signum());
-            let reach = if piece.abs() == ROOK { 2 * sign } else { 0 };
+            let reach = match piece.abs() {
+                ROOK if MODERN => 5 * sign,
+                CANNON if MODERN => sign,
+                ROOK => 2 * sign,
+                _ => 0,
+            };
             score += rank.push(x, id, reach) + files[x].push(y, id, reach);
-            score += i32::from(SQUARE[i][id]);
+            score += i32::from(squares[i][id]);
             match piece.abs() {
                 HORSE => {
                     score -= sign * 5 * blocked(&b.cells, i, x, y);
@@ -197,7 +259,7 @@ pub fn evaluate(b: &Board, acc: Option<&Accumulator>) -> i32 {
         score += file.finish(10);
     }
     score += balance * (20 - i32::from(b.pieces)).max(0);
-    (score + acc.map_or(0, Accumulator::red_score)) * i32::from(b.side)
+    score
 }
 
 #[cfg(test)]

@@ -11,7 +11,14 @@ export function loadEngine(bytes: Uint8Array<ArrayBuffer>) {
   const module = new WebAssembly.Module(bytes)
   const api = new WebAssembly.Instance(module, { env: { clock: () => performance.now() } })
     .exports as unknown as Engine
-  return (b: Board, side: number, depth: number, ms = 0, nnue = false, previous: string[] = []) => {
+  return (
+    b: Board,
+    side: number,
+    depth: number,
+    ms = 0,
+    nnue: boolean | 'deep' | 'legacy' = false,
+    previous: string[] = [],
+  ) => {
     const boards = [b, ...previous.slice(-10).map((s) => s.split(',').map(Number))]
     const offset = api.input()
     const input = new Int8Array(api.memory.buffer, offset, 990)
@@ -20,7 +27,8 @@ export function loadEngine(bytes: Uint8Array<ArrayBuffer>) {
         throw new Error('Invalid WASM board')
       input.set(cells, i * 90)
     })
-    const ptr = api.analyze(side, boards.length - 1, depth, ms, Number(nnue))
+    const mode = nnue === 'deep' ? 2 : nnue === 'legacy' ? 3 : Number(nnue)
+    const ptr = api.analyze(side, boards.length - 1, depth, ms, mode)
     if (!ptr) throw new Error('Invalid WASM search')
     const [code, score, completed, nodes] = new Int32Array(api.memory.buffer, ptr, 4)
     const move: Move | undefined = code < 0 ? undefined : { from: Math.floor(code / 90), to: code % 90 }

@@ -2,12 +2,17 @@
 
 一款面向桌面和触屏浏览器的中文象棋应用。产品体验参考了 [Cloud Chess Room](https://github.com/mingzhangyang/chess) 的房间邀请、人机和复盘流程。界面、象棋规则、搜索和棋室服务均为本项目实现。
 
-## Yijing Engine · 自研象棋引擎
+## Yijing Engine 1.0 · 自研象棋引擎
+
+[第十阶段报告](benchmarks/phase10.md)记录搜索与经典评估升级、双隐藏层 NNUE 训练和换色赛。Native 与网页 WASM 在每手 60 毫秒的各 48 盘比赛中，对 0.9 均取得 70.83% 的得分率。外战仍有明显差距，未标定等级分。
+
+高级对弈与提示默认使用 1.0 WASM 经典搜索。加 `?engine=deep` 可试用第十阶段模型，加 `?engine=nnue` 选择第八阶段模型，加 `?engine=ts` 切回 TypeScript。初中级和残局解题继续使用 TypeScript。
 
 [引擎源码与接口](engine/README.md)可独立运行，使用 Node.js 24 即可分析棋局。[Rust 共享核心](rust/README.md)提供 Native 和 WASM 两个版本。
 
 ```sh
 node engine/cli.ts 4
+node engine/cli.ts 4 --network engine/phase10.json
 node engine/cli.ts 1 '4k4/8R/9/9/9/9/9/9/9/3K5 w'
 npm test
 npm run bench
@@ -25,7 +30,7 @@ npm run bench
 
 [第八阶段报告](benchmarks/phase8.md)介绍自研 NNUE 的训练、量化、增量验算和换色对局。运行 `node engine/cli.ts 4 --nnue` 可试用模型。网页与普通命令行搜索沿用默认评估。
 
-[第九阶段报告](benchmarks/phase9.md)记录 Rust 移植、同局面差分、速度、内存、战术和 240 盘换色赛。高级对弈和提示默认使用 WASM 经典搜索，初中级及残局解题保留 TypeScript。网址可加 `?engine=ts` 切回原版，或加 `?engine=nnue` 试用 WASM 神经修正。原有 Node 命令行不变。
+[第九阶段报告](benchmarks/phase9.md)记录 Rust 移植、同局面差分、速度、内存、战术和 240 盘换色赛。
 
 ## 运行完整版
 

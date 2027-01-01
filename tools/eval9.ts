@@ -17,11 +17,18 @@ import type { Archive } from './selfplay.ts'
 
 const network = compileNetwork(JSON.parse(readFileSync('engine/phase8.json', 'utf8')))
 const neural = compileEvaluation(phase5Weights, network)
-const archive: Archive = JSON.parse(readFileSync('benchmarks/phase7-games.json', 'utf8'))
+const deep = compileEvaluation(
+  phase5Weights,
+  compileNetwork(JSON.parse(readFileSync('engine/phase10.json', 'utf8'))),
+)
+const games = [7, 10].flatMap(
+  (phase) =>
+    (JSON.parse(readFileSync('benchmarks/phase' + phase + '-games.json', 'utf8')) as Archive).games,
+)
 const cases: string[] = []
 let plies = 0,
   captures = 0
-for (const { prefix, trace } of archive.games) {
+for (const { prefix, trace } of games) {
   const { history } = line([...prefix, ...trace.map(([move]) => move)].join(' '))
   let b = initial,
     side = 1
@@ -30,7 +37,12 @@ for (const { prefix, trace } of archive.games) {
     if (b[m.to]) captures++
     b = play(b, m)
     side = -side
-    tokens.push(iccs(m), String(evaluate(b, side)), String(evaluate(b, side, true, neural)))
+    tokens.push(
+      iccs(m),
+      String(evaluate(b, side)),
+      String(evaluate(b, side, true, neural)),
+      String(evaluate(b, side, true, deep)),
+    )
     plies++
   }
   cases.push(tokens.join(' '))
@@ -72,6 +84,6 @@ for (const black of palace)
     }
     board[black] = board[red] = 0
   }
-const summary = { games: archive.games.length, plies, captures, undos: plies, endings, hits }
+const summary = { games: games.length, plies, captures, undos: plies, endings, hits }
 cases.push('done ' + cases.length + ' ' + JSON.stringify(summary))
 console.log(cases.join('\n'))

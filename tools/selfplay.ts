@@ -8,6 +8,7 @@ import {
   type Evaluator,
   type Weights,
   type NetworkSpec,
+  type DeepNetworkSpec,
 } from '../engine/index.ts'
 import { create, defaults, makeMove, turn, type Game } from '../src/game.ts'
 import { matchOpenings } from './positions.ts'
@@ -18,6 +19,7 @@ export const defaultsForTraining: Config = { seed: 1701, rounds: 4, depth: 3, no
 export const schema = 'yijing-selfplay-v1'
 export const engine = 'Yijing phase 6 / phase5Weights'
 export const neuralEngine = 'Yijing phase 8 / NNUE'
+export const deepEngine = 'Yijing phase 10 / deep NNUE'
 export const customEngine = 'Yijing phase 6 / custom'
 export type Trace = [move: string, score: number | null, depth: number, nodes: number]
 export type RecordGame = {
@@ -31,7 +33,7 @@ export type Archive = {
   schema: string
   engine: string
   weights?: Weights
-  network?: NetworkSpec
+  network?: NetworkSpec | DeepNetworkSpec
   config: Config
   games: RecordGame[]
 }
@@ -56,8 +58,8 @@ export function apply(g: Game, m: Move) {
 
 export const start = () => create({ ...defaults, mode: 'local', minutes: 0 })
 // The four exploration plies are setup moves. Never use them as policy labels.
-export function prefix(config: Config, index: number) {
-  const opening = matchOpenings[index % matchOpenings.length]
+export function prefix(config: Pick<Config, 'seed'>, index: number, book = matchOpenings) {
+  const opening = book[index % book.length]
   let g = start()
   for (const m of opening.history) g = apply(g, m)
   let state = (config.seed + 104729 * index) % 2147483647 || 1
@@ -123,7 +125,14 @@ export function generateArchive(args: string[], onGame?: (n: number, g: RecordGa
   }
   return {
     schema,
-    engine: network ? neuralEngine : evaluator ? customEngine : engine,
+    engine:
+      network?.schema === 'yijing-nnue-v2'
+        ? deepEngine
+        : network
+          ? neuralEngine
+          : evaluator
+            ? customEngine
+            : engine,
     network,
     weights: evaluator?.weights,
     config,

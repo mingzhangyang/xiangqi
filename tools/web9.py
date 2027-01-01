@@ -13,7 +13,7 @@ with sync_playwright() as api:
     browser = api.chromium.launch(executable_path="/usr/bin/chromium")
     for offline in (False, True):
         url = "http://127.0.0.1/Yijing.html" if offline else f"http://127.0.0.1:{server.server_port}/"
-        for mode in ("default", "ts", "wasm", "nnue"):
+        for mode in ("default", "ts", "wasm", "nnue", "deep"):
             page = browser.new_page()
             page.set_default_timeout(10000)
             errors = []
