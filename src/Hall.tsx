@@ -19,12 +19,13 @@ export function Hall({ room, enter, start, close }: Props) {
   const [privateRoom, choose] = useState(false)
   const [minutes, time] = useState(15)
   const [increment, add] = useState(0)
+  const [visibility, permit] = useState(0)
   const [side, pick] = useState(0)
   const [pending, wait] = useState(false)
   const [search, setSearch] = useState('')
   const [elapsed, count] = useState(0)
   const socket = useRef<WebSocket | null>(null)
-  const rules = { minutes, increment }
+  const rules = { minutes, increment, visibility }
   useEffect(() => {
     const ac = new AbortController()
     async function fetchHall() {
@@ -170,6 +171,14 @@ export function Hall({ room, enter, start, close }: Props) {
                   </button>
                 ))}
               </div>
+              <h4>观战权限 · 延迟 15 秒</h4>
+              <div className="options">
+                {['不开放', '凭链接', '公开'].map((v, i) => (
+                  <button key={v} className={visibility === i ? 'on' : ''} onClick={() => permit(i)}>
+                    {v}
+                  </button>
+                ))}
+              </div>
             </>
           )}
           {minutes > 0 && (
@@ -238,7 +247,19 @@ export function Hall({ room, enter, start, close }: Props) {
         </>
       )}
       {error && <p role="alert">{error}</p>}
-      {!!data?.recent.length && (
+      {!resume && !!data?.publicGames.length && (
+        <>
+          <h4>公开棋桌 · 延迟 15 秒</h4>
+          {data.publicGames.map((g) => (
+            <button key={g.key} className="hall-row" onClick={() => enter('watch:' + g.key)}>
+              <b>{g.names.join(' 对 ')}</b>
+              <small>{pace(g)}</small>
+              <span>观战 · {g.viewers}</span>
+            </button>
+          ))}
+        </>
+      )}
+      {!resume && !!data?.recent.length && (
         <>
           <h4>最近棋桌 · 24 小时内</h4>
           {data.recent.map((g) => (
@@ -251,7 +272,7 @@ export function Hall({ room, enter, start, close }: Props) {
           ))}
         </>
       )}
-      {room && (
+      {room && !resume && (
         <button className="hall-row" onClick={() => enter('')}>
           <ArrowLeft />
           返回本机对局

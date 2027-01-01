@@ -6,6 +6,13 @@ export const network =
   location.protocol !== 'file:' &&
   !import.meta.env.DEV
 export type Room = {
+  watching?: boolean
+  visibility?: number
+  names?: string[]
+  watch?: string
+  viewers?: number
+  delay?: number
+  praise?: number[]
   matched?: boolean
   increment: number
   opponent?: string
@@ -22,7 +29,11 @@ export function connect() {
   return new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/live')
 }
 export function useRoom() {
-  const [id, setId] = useState(network ? new URLSearchParams(location.search).get('room') || '' : '')
+  const params = new URLSearchParams(location.search)
+  const muted = useRef(false)
+  const [id, setId] = useState(
+    network ? (params.get('watch') ? 'watch:' + params.get('watch') : params.get('room') || '') : '',
+  )
   const [status, setStatus] = useState('')
   const [fatal, fail] = useState(false)
   const [notice, announce] = useState('')
@@ -30,7 +41,16 @@ export function useRoom() {
   const socket = useRef<WebSocket | null>(null)
   function enter(next: string) {
     if (next === id) return
-    history.replaceState(null, '', location.pathname + (next ? '?room=' + encodeURIComponent(next) : ''))
+    history.replaceState(
+      null,
+      '',
+      location.pathname +
+        (next.startsWith('watch:')
+          ? '?watch=' + encodeURIComponent(next.slice(6))
+          : next
+            ? '?room=' + encodeURIComponent(next)
+            : ''),
+    )
     setStatus('')
     fail(false)
     setId(next)
@@ -60,7 +80,8 @@ export function useRoom() {
       const ws = connect()
       socket.current = ws
       last = Date.now()
-      ws.onopen = () => ws.send(JSON.stringify({ id }))
+      ws.onopen = () =>
+        ws.send(JSON.stringify(id.startsWith('watch:') ? { watch: id.slice(6) } : { id }))
       ws.onmessage = (e) => {
         if (!alive || socket.current !== ws) return
         last = Date.now()
@@ -71,15 +92,26 @@ export function useRoom() {
           setStatus(data.error)
           return
         }
+        if (data.count !== undefined) {
+          setRoom((r) => r && { ...r, viewers: data.count })
+          return
+        }
+        if (data.note || data.info) {
+          if (data.note && muted.current) return
+          announce(data.info || '对方 · ' + data.note)
+          const mark = data.mark || (data.note === '好棋' && data.ply)
+          if (mark) setRoom((r) => r && { ...r, praise: [...(r.praise ?? []), mark] })
+          return
+        }
         if (data.pong) {
           offset = data.now - (last + data.pong) / 2
-          setRoom((r) => r && { ...r, offset: offset! })
+          setRoom((r) => r && { ...r, offset: offset! - (r.delay ?? 0) })
           return
         }
         if (received && attempt) announce('已重连 · 局面已同步')
         received = true
         attempt = 0
-        setRoom({ ...data, offset: offset ?? data.now - last })
+        setRoom({ ...data, offset: (offset ?? data.now - last) - (data.delay ?? 0) })
         setStatus('')
       }
       ws.onclose = (e) => {
@@ -137,5 +169,5 @@ export function useRoom() {
       socket.current.send(JSON.stringify({ ...message, gameId: room?.game.id, rev: room?.rev }))
     else announce('未发送，请等待同步')
   }
-  return { id, room, enter, send, status, fatal, notice }
+  return { muted, id, room, enter, send, status, fatal, notice }
 }

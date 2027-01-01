@@ -88,3 +88,27 @@ test('queue checks both sockets, partitions rules and ignores stale ready / clos
   queue.join(ticket('e'))
   assert.deepEqual(found, ['ac'])
 })
+
+import { project, record, delay } from '../service/gallery.ts'
+test('delay gates moves, clocks, result and rematches independently', () => {
+  const t = start()
+  assert.equal(record(t), undefined)
+  t.visibility = 1
+  const b = record(t)!
+  const [a, other] = t.seats
+  function act(s: typeof a, cmd: object, now: number) {
+    assert.ok(apply(t, s, { gameId: t.game.id, rev: t.rev, ...cmd }, now))
+    record(t)
+  }
+  act(a, { move: { from: 70, to: 67 } }, 500)
+  act(other, { resign: true }, 1000)
+  assert.deepEqual(project(b, 499 + delay).steps.length, 1)
+  assert.equal(project(b, 500 + delay).steps.length, 2)
+  assert.equal(project(b, 999 + delay).result, undefined)
+  assert.equal(project(b, 999 + delay).steps[1].clock[1], 300000)
+  assert.equal(project(b, 1000 + delay).steps[1].clock[1], 299500)
+  act(a, { offer: 'rematch' }, 1100)
+  act(other, { answer: 'accept', offerId: t.offer!.id }, 1200)
+  assert.notEqual(b.key, t.casts![0].key)
+  assert.equal(project(b, 1000 + delay).result?.reason, '认输')
+})

@@ -8,12 +8,44 @@ import { type Table, type Seat, apply, table, settle, sit, expired, grace } from
 import { openStore } from './service/store.ts'
 
 import { matchmaking, type Ticket } from './service/queue.ts'
-function alias(user: string) {
-  return (
-    '松竹梅兰溪云湖江'[parseInt(user[0], 16) % 8] +
-    '风雨雪月舟山石泉'[parseInt(user[1], 16) % 8] +
-    user.slice(2, 4).toUpperCase()
-  )
+import { alias, delay, project, type Broadcast } from './service/gallery.ts'
+import { availableNotes } from './src/hall.ts'
+import { turn } from './src/game.ts'
+
+const viewers = new Map<Broadcast, Map<string, WebSocket>>()
+const sent = new WeakMap<Broadcast, string>()
+function audience(b?: Broadcast) {
+  return b ? (viewers.get(b)?.size ?? 0) : 0
+}
+function relay(b: Broadcast, force = false) {
+  const group = viewers.get(b)
+  if (!group) return
+  const now = Date.now()
+  const stamp =
+    b.times.findLastIndex((t) => t <= now - delay) + '/' + !!(b.ended && b.ended <= now - delay)
+  if (!force && sent.get(b) === stamp) return
+  sent.set(b, stamp)
+  const game = project(b, now)
+  for (const ws of group.values())
+    emit(ws, {
+      game,
+      now,
+      side: 0,
+      watching: true,
+      names: b.names,
+      viewers: group.size,
+      joined: true,
+      delay,
+    })
+}
+function attendance(t: Table, b: Broadcast) {
+  if (t.casts?.[0] === b) for (const s of t.seats) emit(sockets.get(s), { count: audience(b) })
+  if (audience(b)) relay(b, true)
+  else viewers.delete(b)
+}
+function stop(b: Broadcast) {
+  for (const ws of viewers.get(b)?.values() ?? []) reject(ws, '观战已结束。')
+  viewers.delete(b)
 }
 const queue = matchmaking((a, b) => {
   if (rooms.size >= 500 || active(a.user) || active(b.user)) {
@@ -72,6 +104,19 @@ const server = createServer(async (req, res) => {
     )
   }
   if (path === '/api/hall' && user) {
+    const publicGames = [...rooms.values()]
+      .filter((t) => t.visibility === 2)
+      .flatMap((t) =>
+        (t.casts ?? [])
+          .filter((b) => !b.ended || b.ended + delay > Date.now())
+          .map((b) => ({
+            key: b.key,
+            names: b.names,
+            viewers: audience(b),
+            minutes: b.game.minutes,
+            increment: t.increment,
+          })),
+      )
     const recent = [...rooms.values()]
       .filter((t) => t.seats.some((s) => s.user === user))
       .sort((a, b) => Number(!!a.game.result) - Number(!!b.game.result) || b.updated - a.updated)
@@ -90,20 +135,21 @@ const server = createServer(async (req, res) => {
       })
     return res
       .writeHead(200, { 'Content-Type': 'application/json' })
-      .end(JSON.stringify({ name: alias(user), recent }))
+      .end(JSON.stringify({ name: alias(user), recent, publicGames }))
   }
   if (path === '/api/rooms' && req.method === 'POST') {
     if (!user || !sameSite(req)) return res.writeHead(403).end()
     if (rooms.size >= 500 || active(user)) return res.writeHead(409).end()
-    let minutes, side, increment
+    let minutes, side, increment, visibility
     try {
       let raw = ''
       for await (const chunk of req) {
         raw += chunk
         if (raw.length > 1024) throw Error()
       }
-      ;({ minutes, side, increment = 0 } = JSON.parse(raw))
+      ;({ minutes, side, increment = 0, visibility = 0 } = JSON.parse(raw))
       if (
+        ![0, 1, 2].includes(visibility) ||
         !(minutes ? [0, 3] : [0]).includes(increment) ||
         ![1, -1, 0].includes(side) ||
         ![0, 5, 15, 30].includes(minutes)
@@ -116,6 +162,7 @@ const server = createServer(async (req, res) => {
     const existing = [...rooms.values()].find((t) => t.seats.length === 1 && t.seats[0].user === user)
     if (existing) retire(existing)
     const t = table(user, minutes, side)
+    t.visibility = visibility
     t.increment = increment
     save(t)
     res.writeHead(201, { 'Content-Type': 'application/json' }).end(JSON.stringify({ id: t.id }))
@@ -142,6 +189,7 @@ function reject(ws: WebSocket, error: string) {
   ws.close(4000)
 }
 function retire(t: Table) {
+  for (const b of t.casts ?? []) stop(b)
   remove(t)
   for (const seat of t.seats) {
     const ws = sockets.get(seat)
@@ -154,6 +202,10 @@ function snapshot(t: Table, s: Seat) {
   emit(sockets.get(s), {
     game: t.game,
     matched: t.matched,
+    visibility: t.visibility,
+    watch: t.casts?.[0]?.key,
+    viewers: audience(t.casts?.[0]),
+    praise: t.praise,
     increment: t.increment,
     opponent: other ? alias(other.user) : undefined,
     offer: t.offer,
@@ -176,6 +228,7 @@ wss.on('connection', (ws, req) => {
   const user = identity(req)
   ws.on('error', () => ws.terminate())
   if (!user || !sameSite(req)) return reject(ws, '请允许本站 Cookie 后刷新。')
+  let broadcast: Broadcast | undefined
   let ticket: Ticket | undefined
   let room: Table | undefined, seat: Seat | undefined
   const limit = setTimeout(() => ws.close(), 10000)
@@ -196,6 +249,11 @@ wss.on('connection', (ws, req) => {
       return ws.close()
     }
     if (!data || typeof data !== 'object') return ws.close()
+    if (broadcast) {
+      if (data.ping) return emit(ws, { pong: data.ping, now: Date.now() })
+      if (data.sync) relay(broadcast, true)
+      return
+    }
     if (ticket) {
       if (data.cancel) {
         queue.leave(ticket)
@@ -206,6 +264,24 @@ wss.on('connection', (ws, req) => {
     }
     if (!room) {
       clearTimeout(limit)
+      if (data.watch) {
+        for (const t of rooms.values()) {
+          const b = t.casts?.find((x) => x.key === data.watch)
+          if (!b) continue
+          if (t.seats.some((s) => s.user === user) || active(user) || queue.has(user))
+            return reject(ws, '棋手请从棋馆回座。')
+          room = t
+          broadcast = b
+          const group = viewers.get(b) ?? new Map<string, WebSocket>()
+          const previous = group.get(user)
+          if (previous) reject(previous, '已在另一个页面观战。')
+          group.set(user, ws)
+          viewers.set(b, group)
+          attendance(t, b)
+          return
+        }
+        return reject(ws, '观战链接已失效或未开放。')
+      }
       if (data.queue) {
         const { minutes, increment } = data.queue
         if (active(user) || ![5, 15, 30].includes(minutes) || ![0, 3].includes(increment))
@@ -249,6 +325,29 @@ wss.on('connection', (ws, req) => {
     if (data.sync) return snapshot(room, seat)
     if (room.game.result && room.seats.some((s) => active(s.user) || queue.has(s.user)))
       return reject(ws, '棋手已有进行中的对局。')
+    if (data.note) {
+      const g = room.game,
+        ply = g.steps.length - 1,
+        other = room.seats.find((s) => s !== seat)
+      const now = Date.now()
+      if (
+        !other ||
+        !sockets.has(other) ||
+        data.gameId !== g.id ||
+        data.rev !== room.rev ||
+        !availableNotes(!!g.result, ply, turn(g) === seat.side).includes(data.note)
+      )
+        return
+      if (seat.lastNote && now - seat.lastNote < 8000) return emit(ws, { info: '稍候再致意' })
+      seat.lastNote = now
+      if (data.note === '好棋') {
+        room.praise = [...new Set([...(room.praise ?? []), ply])]
+        save(room)
+      }
+      emit(sockets.get(other), { note: data.note, ply })
+      emit(ws, { info: '已致意 · ' + data.note, mark: data.note === '好棋' ? ply : undefined })
+      return
+    }
     if (apply(room, seat, data)) publish(room)
     else snapshot(room, seat)
   })
@@ -256,6 +355,10 @@ wss.on('connection', (ws, req) => {
     if (ticket) queue.leave(ticket)
     pending.delete(ws)
     clearTimeout(limit)
+    if (broadcast && room && viewers.get(broadcast)?.get(user) === ws) {
+      viewers.get(broadcast)!.delete(user)
+      attendance(room, broadcast)
+    }
     if (!room || !seat || sockets.get(seat) !== ws) return
     sockets.delete(seat)
     seat.away = Date.now()
@@ -267,7 +370,16 @@ wss.on('connection', (ws, req) => {
 setInterval(() => {
   const now = Date.now()
   queue.tick(now)
+  for (const b of viewers.keys()) relay(b)
   for (const t of rooms.values()) {
+    if (t.casts?.some((b) => b.ended && now - b.ended > 86400000)) {
+      t.casts = t.casts.filter((b) => {
+        if (!b.ended || now - b.ended <= 86400000) return true
+        stop(b)
+        return false
+      })
+      if (t.casts.length) save(t)
+    }
     if (expired(t, now)) retire(t)
     else if (settle(t, now)) publish(t)
   }

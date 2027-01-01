@@ -120,11 +120,62 @@ def matching():
     b.close()
     print('Matching passed',flush=True)
 
+
+def gallery():
+    a=visit()
+    for label in ['棋馆','邀请好友','红先','公开']: click(a,label)
+    snap(a,'create')
+    click(a,'创建棋室')
+    button(a,'复制邀请链接').wait_for()
+    snap(a,'invitation')
+    b=visit(390,844)
+    click(b,'棋馆')
+    b.get_by_label('房间号或邀请链接').fill(a.url.split('=')[-1])
+    click(b,'入座')
+    expect(a.locator('dialog')).to_have_count(0)
+    c=visit(390,844)
+    click(c,'棋馆')
+    c.locator('.hall-row').filter(has_text='观战').click()
+    expect(c.locator('.mode')).to_contain_text('观战')
+    assert '?watch=' in c.url and a.url.split('=')[-1] not in c.url
+    expect(button(c,'认输')).to_have_count(0)
+    expect(button(c,'和棋')).to_have_count(0)
+    expect(a.locator('.limit')).to_contain_text('1 人观战')
+    click(a,'分享')
+    button(a,'复制观战链接').wait_for()
+    click(a,'关闭')
+    at=time.monotonic()
+    play(a,b,70,67)
+    click(b,'致意')
+    click(b,'好棋')
+    expect(a.locator('.limit')).to_contain_text('好棋')
+    play(b,a,7,24)
+    expect(c.locator('.steps button')).to_have_count(0)
+    c.reload()
+    expect(c.locator('.mode')).to_contain_text('观战')
+    if time.monotonic()-at<14:
+        expect(c.locator('.steps button')).to_have_count(0)
+    expect(c.locator('.steps button')).to_have_count(2,timeout=21000)
+    assert time.monotonic()-at>=15
+    click(c,'上一步')
+    snap(c,'watch')
+    click(c,'返回直播')
+    click(a,'认输')
+    click(a,'确认认输')
+    click(b,'换先再来一局')
+    click(a,'接受重赛')
+    play(b,a,82,65)
+    expect(c.locator('dialog')).to_contain_text('认输',timeout=20000)
+    expect(button(c,'换先再来一局')).to_have_count(0)
+    for p in [a,b,c]: p.close()
+    print('Gallery passed', flush=True)
+
 with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     errors=[]
     browser=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM'))
     server=start()
     try:
+        gallery()
         matching()
         recovery()
         assert not errors, errors

@@ -57,22 +57,24 @@ export function Duel({
     const mine = human === side,
       ai = !mine && ['ai', 'puzzle'].includes(g.mode)
     const active = (!room || room.joined) && turn(g) === side && !g.result && !review
-    const waiting = room?.joined && !mine && !room.online
+    const waiting = room?.joined && !room.watching && !mine && !room.online
     const time = times[side === 1 ? 0 : 1]
     return (
       <div className={'player ' + (active ? 'active' : '')}>
-        <div className={'portrait ' + (mine ? 'hero' : 'rival')} />
+        <div className={'portrait ' + (mine || (room?.watching && side === 1) ? 'hero' : 'rival')} />
         <div className="identity">
           <div className="name">
-            {g.mode === 'local'
-              ? sideName(side) + '棋手'
-              : ai
-                ? '玄策'
-                : mine
-                  ? '我'
-                  : !room || room.joined
-                    ? (room?.opponent ?? '棋友')
-                    : '待入座'}
+            {room?.watching
+              ? room.names?.[side === 1 ? 0 : 1]
+              : g.mode === 'local'
+                ? sideName(side) + '棋手'
+                : ai
+                  ? '玄策'
+                  : mine
+                    ? '我'
+                    : !room || room.joined
+                      ? (room?.opponent ?? '棋友')
+                      : '待入座'}
             {ai && <small>AI{!puzzle && ' · ' + levels[g.level]}</small>}
           </div>
           <div className="side">
@@ -96,11 +98,22 @@ export function Duel({
       <div className="section-head">
         <button className="mode" onClick={open}>
           {puzzle ? <Target /> : <Swords />}
-          {puzzle ? puzzles[g.puzzle!].title : room?.matched ? '匹配对弈' : modes[g.mode]}
+          {puzzle
+            ? puzzles[g.puzzle!].title
+            : room?.watching
+              ? '观战'
+              : room?.matched
+                ? '匹配对弈'
+                : modes[g.mode]}
           {!review && <ChevronDown size={16} />}
         </button>
         <span className={status ? 'limit notice' : 'limit'} role="status">
           {status ||
+            (room?.watching
+              ? '延迟 15 秒 · ' + room.viewers + ' 人'
+              : room?.watch && room.viewers
+                ? room.viewers + ' 人观战'
+                : '') ||
             (!g.result && room?.deadline
               ? '对方离线 · ' +
                 Math.max(0, Math.ceil((room.deadline - Date.now() - room.offset) / 1000)) +
@@ -228,6 +241,9 @@ interface ActionsProps {
   allowStudy: boolean
   disableStudy: boolean
   over: boolean
+  watching?: boolean
+  ended?: boolean
+  canShare?: boolean
   seated?: boolean
   room: boolean
   review: boolean
@@ -238,6 +254,9 @@ interface ActionsProps {
 export function Actions({
   draw,
   seated,
+  watching,
+  ended,
+  canShare,
   disableDraw,
   disableUndo,
   disableHint,
@@ -254,9 +273,11 @@ export function Actions({
     <div className="actions">
       <div className="tool-row panel">
         {room ? (
-          <button onClick={() => run('invite')}>
+          <button
+            onClick={() => run(watching ? 'quit' : canShare ? 'watch' : seated ? 'hall' : 'invite')}
+          >
             <Link2 />
-            {seated ? '棋馆' : '邀请'}
+            {watching ? '离席' : canShare ? '分享' : seated ? '棋室' : '邀请'}
           </button>
         ) : (
           <button disabled={disableUndo} onClick={() => run('undo')}>
@@ -286,7 +307,7 @@ export function Actions({
           <FlipVertical2 />
           翻转
         </button>
-        {puzzle ? (
+        {watching ? null : puzzle ? (
           <button disabled={review} onClick={() => run('reset')}>
             <RotateCcw />
             重试
@@ -300,13 +321,41 @@ export function Actions({
       </div>
       <button
         className="gold new"
-        onClick={() => run(review ? 'exit' : back ? 'latest' : puzzle ? 'puzzles' : 'new')}
+        onClick={() =>
+          run(
+            review
+              ? 'exit'
+              : back
+                ? 'latest'
+                : room
+                  ? watching
+                    ? 'hall'
+                    : ended
+                      ? 'end'
+                      : seated
+                        ? 'salute'
+                        : 'invite'
+                  : puzzle
+                    ? 'puzzles'
+                    : 'new',
+          )
+        }
       >
         {review || back ? (
           <>
             <ArrowLeft />
-            {review ? '退出复盘' : '返回对局'}
+            {review ? '退出复盘' : watching ? '返回直播' : '返回对局'}
           </>
+        ) : room ? (
+          watching ? (
+            '回棋馆'
+          ) : ended ? (
+            '终局'
+          ) : seated ? (
+            '致意'
+          ) : (
+            '邀好友'
+          )
         ) : puzzle ? (
           <>
             <Target />

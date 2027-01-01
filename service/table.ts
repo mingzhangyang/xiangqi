@@ -1,10 +1,14 @@
+import type { Broadcast } from './gallery.ts'
 import { randomBytes, randomInt } from 'node:crypto'
 import { create, finish, makeMove, turn, type Game } from '../src/game.ts'
 import { negotiate, type Offer } from '../src/offers.ts'
 
 export const grace = 90_000
-export type Seat = { user: string; side: number; away?: number }
+export type Seat = { user: string; side: number; away?: number; lastNote?: number; lastOffer?: number }
 export type Table = {
+  visibility?: number
+  casts?: Broadcast[]
+  praise?: number[]
   matched?: boolean
   increment: number
   id: string
@@ -81,10 +85,14 @@ export function apply(t: Table, seat: Seat, c: Command, now = Date.now()) {
   const g = t.game
   if (c.offer || c.answer) {
     if (t.seats.some((s) => s.away !== undefined)) return false
+    if (c.offer && seat.lastOffer && now - seat.lastOffer < 500) return false
     const next = negotiate(t, seat.side, c)
     if (next === t) return false
+    if (c.offer) seat.lastOffer = now
     if (next.game.id !== g.id) {
       for (const s of t.seats) s.side = -s.side
+      t.praise = []
+      for (const s of t.seats) s.lastOffer = s.lastNote = undefined
       next.game.since = now
     }
     t.game = next.game

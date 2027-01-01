@@ -1,4 +1,5 @@
-import { Hall, Invitation } from './Hall.tsx'
+import { availableNotes } from './hall.ts'
+import { Hall, Invitation, ShareLink } from './Hall.tsx'
 import { createRoot } from 'react-dom/client'
 import { useEffect, useState, useRef, useMemo } from 'react'
 import { Scene } from './Scene.tsx'
@@ -50,6 +51,8 @@ import './training.css'
 import { useReview } from './useReview.ts'
 
 const titles: Record<string, string> = {
+  salute: '棋礼',
+  watch: '分享观战',
   hall: '在线棋馆',
   save: '保存研究',
   draw: '提议和棋',
@@ -75,6 +78,7 @@ function App() {
   const [prefs, setPrefs] = useState<Record<string, boolean>>(() =>
     read('prefs', { sound: true, numbers: true, targets: true, motion: true }),
   )
+  live.muted.current = !!prefs.quiet
   const [modal, show] = useState('')
   const [editing, edit] = useState<Position>()
   const [reportIndex, reportAt] = useState<number>()
@@ -136,7 +140,7 @@ function App() {
     allowStudy && last > 0 && !!(g.result || review),
     !review && !!g.result && !puzzle,
   )
-  const training = useJournal(g, mine, !review, controller.report)
+  const training = useJournal(g, mine, !review && !room?.watching, controller.report)
   const [lesson, practice] = useState<string>()
   const learn = allowStudy && lesson !== undefined
   function leaveTraining() {
@@ -255,7 +259,7 @@ function App() {
   useEffect(() => {
     // Reloading an unchanged local game must not re-add a deleted archive.
     if ((live.id && !live.room) || current === restored) return
-    if (archive(live.room ? { ...current, side: live.room.side } : current) === false)
+    if (archive(live.room ? { ...current, side: live.room.side || 1 } : current) === false)
       say('存档失败，请导出棋谱备份')
     if (current.mode === 'puzzle' && current.result?.winner === 1) {
       write('solved', [...new Set([...read<number[]>('solved', []), current.puzzle!])])
@@ -351,7 +355,7 @@ function App() {
     say,
   })
   async function start(options: Options, position?: Position) {
-    if (live.room?.joined && !live.room.game.result) throw Error()
+    if (live.room?.joined && !live.room.watching && !live.room.game.result) throw Error()
     if (options.mode === 'room') {
       const r = await fetch('/api/rooms', {
         method: 'POST',
@@ -411,8 +415,12 @@ function App() {
       show('invite')
       return
     }
+    if (!study && room?.watching) {
+      say('只读观战 · 可回看棋谱')
+      return
+    }
     if (!canMove) {
-      say(thinking ? '玄策正在思考' : '等待好友落子')
+      say(thinking ? '玄策正在思考' : '等待对方落子')
       return
     }
     if (board[i] * side > 0) {
@@ -435,6 +443,19 @@ function App() {
     else setLocal(makeMove(g, move))
   }
   function run(a: string) {
+    if (a === 'quit') {
+      enter('')
+      return
+    }
+    if (a === 'end') {
+      dismiss('')
+      return
+    }
+    if (a === 'hall' && room?.watching) {
+      enter('')
+      show('hall')
+      return
+    }
     if (a === 'invite' && room?.joined) {
       show('hall')
       return
@@ -682,7 +703,7 @@ function App() {
                     <Actions
                       run={run}
                       draw={
-                        !review && !g.result && (room || g.mode === 'local')
+                        !review && !room?.watching && !g.result && (room || g.mode === 'local')
                           ? offer
                             ? '撤回'
                             : '和棋'
@@ -702,6 +723,9 @@ function App() {
                       over={!!g.result || waiting}
                       room={!!room}
                       seated={room?.joined}
+                      watching={room?.watching}
+                      ended={!!g.result}
+                      canShare={!!room?.watch}
                       review={!!review}
                       back={cursor !== null}
                       puzzle={puzzle}
@@ -734,6 +758,50 @@ function App() {
             />
           )}
           {dialog === 'settings' && <Settings prefs={prefs} change={change} />}
+          {dialog === 'watch' && room?.watch && (
+            <>
+              <p>
+                {room.visibility === 2 ? '公开棋桌' : '仅凭观战链接进入'} · 延迟 15 秒 · {room.viewers}{' '}
+                人观战
+              </p>
+              <ShareLink
+                label="观战链接"
+                url={location.origin + location.pathname + '?watch=' + room.watch}
+              />
+            </>
+          )}
+          {dialog === 'salute' && room && (
+            <>
+              <p>
+                {room.opponent} · {room.online ? '同席' : '暂时离线'}
+              </p>
+              <div className="options">
+                {availableNotes(!!g.result, last, turn(g) === mine).map((note) => (
+                  <button
+                    className="on"
+                    key={note}
+                    disabled={!room.online}
+                    onClick={() => {
+                      live.send({ note })
+                      close()
+                    }}
+                  >
+                    {note}
+                  </button>
+                ))}
+              </div>
+              {!g.result && <p>开局可以致意，轮到你时可赞赏对方刚走的妙手。每八秒一次。</p>}
+              <button
+                role="switch"
+                className="switch"
+                aria-checked={!!prefs.quiet}
+                onClick={() => change('quiet')}
+              >
+                静音棋礼
+                <i />
+              </button>
+            </>
+          )}
           {dialog === 'hall' && <Hall enter={enter} room={live.room} start={start} close={close} />}
           {dialog === 'invite' && room && !room.joined && <Invitation room={room} id={live.id} />}
           {dialog === 'puzzles' && (
@@ -779,8 +847,8 @@ function App() {
             <>
               <p>
                 {offer.type === 'draw'
-                  ? '好友提议和棋，同意后本局将以和棋结束。计时仍在继续。'
-                  : '好友邀请再来一局，将交换先后手并沿用本局时限。'}
+                  ? '棋友提议和棋，同意后本局将以和棋结束。计时仍在继续。'
+                  : '棋友邀请再来一局，将交换先后手并沿用本局时限。'}
               </p>
               <div className="options">
                 <button onClick={() => answer()}>拒绝</button>
@@ -794,7 +862,7 @@ function App() {
             <>
               <p>
                 {room
-                  ? '向好友提议和棋，任一方落子即撤销提议。'
+                  ? '向棋友提议和棋，任一方落子即撤销提议。'
                   : '请双方确认，同意后本局将以和棋结束。'}
               </p>
               <div className="options">
@@ -839,13 +907,23 @@ function App() {
               <p>
                 {g.result?.reason} · 共 {last} 手
               </p>
+              {room && !room.watching && (
+                <div className="options">
+                  {['承让', '后会有期'].map((note) => (
+                    <button key={note} disabled={!room.online} onClick={() => live.send({ note })}>
+                      {note}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {room && live.notice && <p role="status">{live.notice}</p>}
               {controller.available && (
                 <ReportStatus total={last} controller={controller} open={openReport} />
               )}
               {training.journal.cards.some((c) => c.gameId === g.id) && (
                 <p className="practice-saved">已收录到「修习 · 实战再练」</p>
               )}
-              {!puzzle && (
+              {!puzzle && !room?.watching && (
                 <button
                   className="gold rematch"
                   disabled={!!room && !room.online}
@@ -865,7 +943,7 @@ function App() {
                       ? '等待回应 · 撤回邀请'
                       : room.online
                         ? '换先再来一局'
-                        : '好友已离线'
+                        : '棋友已离线'
                     : '再来一局'}
                 </button>
               )}

@@ -1,3 +1,4 @@
+import { record } from './gallery.ts'
 import { DatabaseSync } from 'node:sqlite'
 import { mkdirSync } from 'node:fs'
 import { dirname } from 'node:path'
@@ -14,6 +15,7 @@ export function openStore(path = process.env.YIJING_DB || 'data/hall.sqlite', no
   const drop = db.prepare('DELETE FROM rooms WHERE id=?')
   const rooms = new Map<string, Table>()
   function save(t: Table) {
+    record(t)
     put.run(t.id, JSON.stringify(t))
     rooms.set(t.id, t)
   }
