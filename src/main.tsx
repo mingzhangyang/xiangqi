@@ -190,6 +190,7 @@ function App() {
       )
     }
     w.postMessage({
+      engine: new URLSearchParams(location.search).get('engine'),
       b: local.steps.at(-1)!.board,
       side: turn(local),
       level: local.level,
@@ -213,6 +214,7 @@ function App() {
       if (!data.line.length) say('当前局面无解，请悔棋重试')
     }
     w.postMessage({
+      engine: new URLSearchParams(location.search).get('engine'),
       b: board,
       side,
       level: 3,

@@ -14,7 +14,8 @@
     "build": "tsc --noEmit && vite build",
     "start": "node server.ts",
     "offline": "npm run build && node offline.mjs",
-    "format": "prettier --write engine tools src tests server.ts offline.mjs"
+    "format": "prettier --write engine tools src tests server.ts offline.mjs",
+    "wasm": "node tools/wasm.mjs"
   },
   "keywords": [],
   "author": "",

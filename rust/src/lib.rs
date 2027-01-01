@@ -2,6 +2,12 @@ pub mod board;
 pub mod search;
 pub mod table;
 
+#[cfg(target_arch = "wasm32")]
+mod wasm;
+#[cfg(target_arch = "wasm32")]
+use wasm::now_ms;
+
+#[cfg(not(target_arch = "wasm32"))]
 fn now_ms() -> f64 {
     use std::{sync::OnceLock, time::Instant};
     static START: OnceLock<Instant> = OnceLock::new();
