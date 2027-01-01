@@ -202,13 +202,28 @@ struct Guard {
     proofs: Vec<(Move, i32)>,
 }
 
+fn third_occurrence(path: &[u64], hash: u64) -> bool {
+    path.contains(&hash) && path.iter().filter(|&&h| h == hash).nth(1).is_some()
+}
+
 impl Guard {
     // Exhaustive short-mate proof includes quiet threats and stalemate.
     // It consumes the same budget as the preceding iteration.
-    fn loss(&mut self, root: &Board, candidate: Move, budget: &mut Budget) -> SearchResult<i32> {
+    fn loss(
+        &mut self,
+        root: &Board,
+        candidate: Move,
+        path: &[u64],
+        budget: &mut Budget,
+    ) -> SearchResult<i32> {
         budget.visit()?;
         let mut b = root.clone();
         b.make(candidate);
+        // Positions in a legal three-ply sequence are all distinct.
+        // Only the earlier history can make one the third occurrence.
+        if third_occurrence(path, b.hash) {
+            return Ok(0);
+        }
         let (mut attacks, mut defenses, mut replies) = (Vec::new(), Vec::new(), Vec::new());
         b.generate(&mut attacks, false);
         prefer(&mut attacks, self.threat);
@@ -216,6 +231,10 @@ impl Guard {
         for attack in attacks {
             budget.visit()?;
             let a = b.make(attack);
+            if third_occurrence(path, b.hash) {
+                b.unmake(attack, a);
+                continue;
+            }
             if forced {
                 if !b.has_move() {
                     return Ok(2);
@@ -229,6 +248,11 @@ impl Guard {
                 for &defense in &defenses {
                     budget.visit()?;
                     let d = b.make(defense);
+                    if third_occurrence(path, b.hash) {
+                        b.unmake(defense, d);
+                        forced = false;
+                        break;
+                    }
                     b.generate(&mut replies, false);
                     prefer(&mut replies, self.finish);
                     let mut terminal = false;
@@ -359,10 +383,7 @@ impl Search<'_> {
         } = node;
         self.pv[ply].clear();
         let draws = self.draws;
-        if !synthetic
-            && self.path.contains(&b.hash)
-            && self.path.iter().filter(|&&k| k == b.hash).nth(1).is_some()
-        {
+        if !synthetic && third_occurrence(&self.path, b.hash) {
             self.draws += 1;
             return Ok(0);
         }
@@ -577,7 +598,7 @@ impl Search<'_> {
             {
                 return Ok((best, score));
             }
-            let loss = self.guard.loss(b, best, &mut self.budget)?;
+            let loss = self.guard.loss(b, best, &self.path, &mut self.budget)?;
             self.guard.proofs.push((best, loss));
             if loss == 0 {
                 return Ok((best, score));

@@ -102,3 +102,28 @@ fn a_forced_third_occurrence_is_a_draw() {
     assert_eq!(r.score, 0);
     assert_eq!(r.nodes, 3);
 }
+
+#[test]
+fn mate_guard_does_not_play_past_a_draw() {
+    // Game from phase5-fairy-validation. Without repetition every defense
+    // loses immediately, including e8f6 d8d3. Replay a cycle to its penultimate ply.
+    let mut b = Board::from_fen("r1bakab2/1CNR5/6n2/p1p1pn2p/6p2/9/5c2P/3C5/9/2BAKAB2 w").unwrap();
+    let mut previous = vec![];
+    let mut moves = vec![];
+    for token in ["b8a8", "f6e8", "a8b8", "e8f6", "b8a8", "f6e8", "a8b8"] {
+        let m = Move::parse(token).unwrap();
+        b.generate(&mut moves, false);
+        assert!(moves.contains(&m));
+        previous.push(b.hash);
+        b.make(m);
+    }
+    assert_eq!(run(&b, 2, 0).score, -99_998);
+    let limits = Limits {
+        depth: 2,
+        previous,
+        ..Default::default()
+    };
+    let result = search(&b, &limits, &Table::new(1), &AtomicBool::new(false));
+    assert_eq!(result.best, Move::parse("e8f6"));
+    assert_eq!(result.score, 0);
+}
