@@ -4,7 +4,7 @@ import {
   Moon,
   Focus,
   BookOpen,
-  Target,
+  GraduationCap,
   Volume2,
   VolumeX,
   Maximize,
@@ -15,6 +15,8 @@ import { useEffect, useState, type RefObject } from 'react'
 export function Scene({
   prefs,
   puzzle,
+  learn,
+  practicing,
   review,
   show,
   toLive,
@@ -25,6 +27,8 @@ export function Scene({
 }: {
   prefs: Record<string, boolean>
   puzzle: boolean
+  learn?: () => void
+  practicing?: boolean
   review: boolean
   show: (name: string) => void
   toLive: () => void
@@ -64,15 +68,20 @@ export function Scene({
         </div>
         <nav>
           <button
-            className={!puzzle && !review ? 'on' : ''}
-            onClick={() => (review ? toLive() : show('new'))}
+            className={!puzzle && !review && !practicing ? 'on' : ''}
+            onClick={() => (review || practicing ? toLive() : show('new'))}
           >
             <Swords />
             对弈
           </button>
-          <button className={puzzle && !review ? 'on' : ''} onClick={() => show('puzzles')}>
-            <Target />
-            残局挑战
+          <button
+            className={practicing || (puzzle && !review) ? 'on' : ''}
+            disabled={!learn}
+            title={learn ? '修习' : '好友对局结束后可修习'}
+            onClick={learn}
+          >
+            <GraduationCap />
+            修习
           </button>
           <button className={review ? 'on' : ''} onClick={() => show('games')}>
             <BookOpen />

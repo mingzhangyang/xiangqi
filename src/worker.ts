@@ -1,3 +1,4 @@
+import { grade, hintFor } from './grading.ts'
 import binary from './yijing.wasm?url&inline'
 import { loadEngine } from './wasm.ts'
 import { compareMoves, type Search } from './review.ts'
@@ -13,7 +14,7 @@ import {
 } from '../engine/index.ts'
 
 self.onmessage = async ({
-  data: { b, side, level, previous, remaining, forecast, engine, review, from },
+  data: { b, side, level, previous, remaining, forecast, engine, review, from, drill },
 }) => {
   let wasm: ReturnType<typeof loadEngine> | undefined
   let backend = 'ts'
@@ -49,7 +50,7 @@ self.onmessage = async ({
       engine = 'ts'
     }
   }
-  if (review) {
+  if (review || drill) {
     // A review has one backend and one evaluation profile for its entire run.
     if (useWasm() && !wasm) {
       try {
@@ -63,6 +64,10 @@ self.onmessage = async ({
         ? wasm(board, turn, depth, ms, false, previous)
         : analyze(board, turn, { depth, timeMs: ms, timeManagement: false, previous })
     try {
+      if (drill) {
+        self.postMessage(drill.move ? { verdict: grade(drill, probe) } : { hint: hintFor(drill) })
+        return
+      }
       for (let index = from; index < review.steps.length - 1; index++) {
         const decision = compareMoves(review, index, review.steps[index + 1].move, probe)
         self.postMessage({ decision, index, backend: wasm ? 'WASM' : 'TS' })

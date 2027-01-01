@@ -118,6 +118,7 @@ def friends(visit):
     button(a, '关闭').click()
     b = visit(390, 844, a.url)
     for page in [a, b]:
+        expect(button(page, '修习')).to_be_disabled()
         expect(button(page, '试走')).to_have_count(0)
         expect(button(page, '提示')).to_have_count(0)
     cell(a, 70).click()
@@ -158,6 +159,7 @@ def offline(visit):
     button(page, '试走').click()
     expect(page.locator('.branch button')).to_have_count(2)
     button(page, '退出试走').click()
+    button(page, '修习').click()
     button(page, '残局挑战').click()
     page.get_by_text('双车错').click()
     button(page, '提示').click()

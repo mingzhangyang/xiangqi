@@ -175,6 +175,7 @@ export function ReviewDesk({
   reverse,
   leave,
   trial,
+  train,
   initialIndex,
   initialChoice,
 }: {
@@ -184,6 +185,7 @@ export function ReviewDesk({
   numbers: boolean
   reverse: () => void
   leave: () => void
+  train: (index: number, d: Decision) => void
   trial: (index: number, line: Move[], choice: number) => void
   initialIndex: number
   initialChoice: number
@@ -244,6 +246,15 @@ export function ReviewDesk({
             >
               <ChevronRight />
             </button>
+            {decision?.loss ? (
+              <button
+                className="train-move"
+                onClick={() => train(index, decision)}
+                aria-label="收录并再练这手"
+              >
+                再练
+              </button>
+            ) : null}
             <button
               disabled={
                 !keyMoves.length || (keyMoves.length === 1 && keyNext === index && !choice && !preview)

@@ -42,6 +42,10 @@ import { restore } from './books.ts'
 import { Editor } from './Editor.tsx'
 import type { Position } from './position.ts'
 import { ReviewDesk, ReportStatus } from './ReviewDesk.tsx'
+import { Training } from './Training.tsx'
+import { useJournal } from './useJournal.ts'
+import { addCard, cardFrom, today } from './training.ts'
+import './training.css'
 import { useReview } from './useReview.ts'
 
 const titles: Record<string, string> = {
@@ -130,6 +134,20 @@ function App() {
     allowStudy && last > 0 && !!(g.result || review),
     !review && !!g.result && !puzzle,
   )
+  const training = useJournal(g, mine, !review, controller.report)
+  const [lesson, practice] = useState<string>()
+  const learn = allowStudy && lesson !== undefined
+  function leaveTraining() {
+    practice(undefined)
+  }
+  function enterTraining(id = 'today') {
+    if (!allowStudy) return
+    reset()
+    auto(false)
+    show('')
+    controller.pause()
+    practice(id)
+  }
   const inReport = reportIndex !== undefined && !study && controller.available
   function openReport() {
     edit(undefined)
@@ -185,6 +203,7 @@ function App() {
     requestAnimationFrame(() => focusButton.current?.focus({ preventScroll: true }))
   }
   function toLive() {
+    leaveTraining()
     edit(undefined)
     reportAt(undefined)
     setStudy(undefined)
@@ -242,6 +261,10 @@ function App() {
     const press = (e: KeyboardEvent) => {
       if (document.querySelector('dialog[open]')) return
       if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return
+      if (learn) {
+        if (e.key === 'Escape') leaveTraining()
+        return
+      }
       if (editing || inReport) {
         if (e.key === 'Escape') {
           if (editing) edit(undefined)
@@ -264,7 +287,7 @@ function App() {
     return () => {
       document.removeEventListener('keydown', press)
     }
-  }, [index, last, focus, study, selected, hint, busy, editing, inReport])
+  }, [index, last, focus, study, selected, hint, busy, editing, inReport, learn])
   useEffect(() => {
     if (live.id || !local.since || local.result || !local.minutes) return
     const t = setInterval(() => setLocal((game) => timeout(game)), 250)
@@ -289,6 +312,7 @@ function App() {
       toLive()
       say('已交换先后手，红方先行')
     }
+    if (current.result && !prev.result && !review) leaveTraining()
     if (current.result && !prev.result && (modal === 'draw' || modal === 'resign')) show('')
     if (prev.id === current.id && current.steps.length > prev.steps.length) {
       const m = current.steps.at(-1)!.move!
@@ -471,13 +495,36 @@ function App() {
       className={[
         'app',
         prefs.night ? 'night' : 'day',
-        editing || inReport ? 'research' : '',
+        learn ? 'learning' : editing || inReport ? 'research' : '',
         focus ? 'focused' : '',
-        study && !editing ? 'studying' : '',
+        study && !editing && !learn ? 'studying' : '',
         hint && !study ? 'forecasting' : '',
       ].join(' ')}
     >
-      {editing ? (
+      {learn ? (
+        <>
+          <Scene
+            prefs={prefs}
+            puzzle={false}
+            review={false}
+            practicing
+            learn={leaveTraining}
+            show={show}
+            toLive={leaveTraining}
+            change={change}
+            say={say}
+            focusButton={focusButton}
+          />
+          <Training
+            openId={lesson}
+            store={training}
+            prefs={prefs}
+            exit={leaveTraining}
+            puzzles={() => show('puzzles')}
+            timed={!!current.since && !!current.minutes && !current.result}
+          />
+        </>
+      ) : editing ? (
         <Editor
           origin={editing}
           flip={flip}
@@ -497,6 +544,14 @@ function App() {
           numbers={prefs.numbers}
           reverse={() => reverse(!reversed)}
           leave={leaveReport}
+          train={(i, d) => {
+            const card = cardFrom(g, i, d, today(), !!review)
+            if (!card) return
+            training.update((j) => addCard(j, card))
+            reportAt(i)
+            rememberChoice(0)
+            enterTraining(card.id)
+          }}
           trial={(i, line, choice) => {
             rememberChoice(choice)
             go(i)
@@ -509,6 +564,7 @@ function App() {
           <Scene
             prefs={prefs}
             puzzle={puzzle}
+            learn={allowStudy ? () => enterTraining() : undefined}
             review={!!review}
             show={show}
             toLive={toLive}
@@ -764,6 +820,9 @@ function App() {
               </p>
               {controller.available && (
                 <ReportStatus total={last} controller={controller} open={openReport} />
+              )}
+              {training.journal.cards.some((c) => c.gameId === g.id) && (
+                <p className="practice-saved">已收录到「修习 · 实战再练」</p>
               )}
               {!puzzle && (
                 <button
