@@ -36,3 +36,26 @@ jobs:
             endgame.json
             nnue-bench.json
             nnue-training.json
+
+  rust:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: rustup toolchain install 1.91.1 --profile minimal --component rustfmt,clippy --target wasm32-unknown-unknown
+      - run: rustup override set 1.91.1
+      - run: bash tools/check9.sh
+      - run: git diff --exit-code -- src/yijing.wasm
+      - run: npm ci && npm run offline && node tools/fallback9.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: yijing-linux-wasm-${{ github.sha }}
+          path: |
+            rust/target/release/yijing
+            src/yijing.wasm
+            dist/Yijing.html

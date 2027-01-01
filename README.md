@@ -4,7 +4,7 @@
 
 ## Yijing Engine · 自研象棋引擎
 
-[引擎源码与接口](engine/README.md)可独立运行，使用 Node.js 24 即可分析棋局。网页人机对弈、提示和残局挑战共用这一套实现。
+[引擎源码与接口](engine/README.md)可独立运行，使用 Node.js 24 即可分析棋局。[Rust 共享核心](rust/README.md)提供 Native 和 WASM 两个版本。
 
 ```sh
 node engine/cli.ts 4
@@ -24,6 +24,8 @@ npm run bench
 [第七阶段报告](benchmarks/phase7.md)介绍自博弈生成、按开局分组、训练与复验。运行 `node tools/learn.ts benchmarks/phase7-games.json /tmp/yijing-data` 可生成三个 JSONL 数据集和权重报告。
 
 [第八阶段报告](benchmarks/phase8.md)介绍自研 NNUE 的训练、量化、增量验算和换色对局。运行 `node engine/cli.ts 4 --nnue` 可试用模型。网页与普通命令行搜索沿用默认评估。
+
+[第九阶段报告](benchmarks/phase9.md)记录 Rust 移植、同局面差分、速度、内存、战术和 240 盘换色赛。高级对弈和提示默认使用 WASM 经典搜索，初中级及残局解题保留 TypeScript。网址可加 `?engine=ts` 切回原版，或加 `?engine=nnue` 试用 WASM 神经修正。原有 Node 命令行不变。
 
 ## 运行完整版
 
@@ -61,6 +63,6 @@ npm run offline
 
 - `engine/rules.ts` 实现合法走法、将军检测、记谱。开局前四层节点数为 44、1920、79666、3290240。
 - `src/game.ts` 统一前后端棋局状态与时钟。好友房由服务端检查轮次、着法和结果。
-- `src/worker.ts` 在浏览器后台调用 `engine/index.ts`。`src/engine.ts` 和 `src/search.ts` 保留原有导入路径。
+- `src/worker.ts` 在浏览器后台调用 Rust WASM 或 `engine/index.ts`，并用原有规则核验 WASM 应手。`src/engine.ts` 和 `src/search.ts` 保留原有导入路径。
 - `tests/` 覆盖走法、时钟、重复、困毙、电脑应手和残局最短步数。
 - 美术为本项目生成的山水、棋手和孤舟插画，棋盘、棋子和标志由 SVG 与 CSS 绘制。题字使用 Ma Shan Zheng 的字体子集，许可见 `public/OFL.txt`。界面图标采用 Lucide。

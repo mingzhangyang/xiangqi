@@ -1,0 +1,168 @@
+{
+  "perf": [
+    {
+      "name": "ts-1-classic",
+      "ms": 321.2290770000004,
+      "nps": 362333,
+      "depth": 4.4,
+      "peakMiB": 168.078125
+    },
+    {
+      "name": "native-1-classic",
+      "ms": 114.58289099999999,
+      "nps": 1015789,
+      "depth": 5.4,
+      "peakMiB": 5.50390625
+    },
+    {
+      "name": "wasm-1-classic",
+      "ms": 129.88886400000013,
+      "nps": 896089,
+      "depth": 5,
+      "peakMiB": 76.45703125
+    },
+    {
+      "name": "native-2-classic",
+      "ms": 110.646254,
+      "nps": 1847871,
+      "depth": 5.2,
+      "peakMiB": 5.703125
+    },
+    {
+      "name": "native-4-classic",
+      "ms": 85.817713,
+      "nps": 3764613,
+      "depth": 5.4,
+      "peakMiB": 5.98046875
+    },
+    {
+      "name": "ts-1-nnue",
+      "ms": 195.7406450000001,
+      "nps": 464773,
+      "depth": 4.4,
+      "peakMiB": 161.01171875
+    },
+    {
+      "name": "native-1-nnue",
+      "ms": 74.57386299999999,
+      "nps": 1219931,
+      "depth": 5.4,
+      "peakMiB": 5.48046875
+    },
+    {
+      "name": "scalar-1-nnue",
+      "ms": 75.021404,
+      "nps": 1212654,
+      "depth": 5.4,
+      "peakMiB": 5.54296875
+    },
+    {
+      "name": "wasm-1-nnue",
+      "ms": 94.31573499999996,
+      "nps": 964579,
+      "depth": 5.4,
+      "peakMiB": 77.33203125
+    }
+  ],
+  "matches": [
+    {
+      "name": "vs-057d9aa",
+      "win": 38,
+      "draw": 6,
+      "loss": 4,
+      "unfinished": 0,
+      "count": 24,
+      "excluded": 0,
+      "scoreRate": 0.8541666666666666,
+      "interval95": [
+        0.7708333333333334,
+        0.9270833333333334
+      ],
+      "plies": 6462,
+      "candidateMs": 57.95820201576362,
+      "referenceMs": 55.797957875948626
+    },
+    {
+      "name": "wasm-vs-057d9aa",
+      "win": 24,
+      "draw": 15,
+      "loss": 9,
+      "unfinished": 0,
+      "count": 24,
+      "excluded": 0,
+      "scoreRate": 0.65625,
+      "interval95": [
+        0.53125,
+        0.78125
+      ],
+      "plies": 6449,
+      "candidateMs": 52.220971764996726,
+      "referenceMs": 56.627080955760896
+    },
+    {
+      "name": "fairy",
+      "win": 2,
+      "draw": 2,
+      "loss": 44,
+      "unfinished": 0,
+      "count": 24,
+      "excluded": 0,
+      "scoreRate": 0.0625,
+      "interval95": [
+        0.010416666666666666,
+        0.125
+      ],
+      "plies": 3586,
+      "candidateMs": 59.416739016981026,
+      "referenceMs": 62.09887366024839,
+      "versusBaseline": {
+        "difference": 0.03125,
+        "interval95": [
+          0,
+          0.08333333333333333
+        ]
+      }
+    },
+    {
+      "name": "wasm-fairy",
+      "win": 0,
+      "draw": 3,
+      "loss": 45,
+      "unfinished": 0,
+      "count": 24,
+      "excluded": 0,
+      "scoreRate": 0.03125,
+      "interval95": [
+        0,
+        0.07291666666666667
+      ],
+      "plies": 3151,
+      "candidateMs": 58.251176668125495,
+      "referenceMs": 65.30454453443323,
+      "versusBaseline": {
+        "difference": 0,
+        "interval95": [
+          -0.0625,
+          0.052083333333333336
+        ]
+      }
+    },
+    {
+      "name": "baseline-fairy",
+      "win": 1,
+      "draw": 1,
+      "loss": 46,
+      "unfinished": 0,
+      "count": 24,
+      "excluded": 0,
+      "scoreRate": 0.03125,
+      "interval95": [
+        0,
+        0.08333333333333333
+      ],
+      "plies": 3096,
+      "candidateMs": 57.558463973214224,
+      "referenceMs": 62.64079098389455
+    }
+  ]
+}

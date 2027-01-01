@@ -28,12 +28,20 @@ const cases = [
   },
 ]
 
+type Analyze = (
+  board: Board,
+  side: number,
+  limits: Limits,
+) => Pick<ReturnType<typeof analyze>, 'move' | 'score' | 'depth' | 'nodes'> & {
+  defenseExtensions?: number
+}
+
 // The search must find a move. Only the independent puzzle solver judges it.
-export function tactics(features: SearchFeatures = {}) {
+export function tactics(features: SearchFeatures = {}, run: Analyze = analyze) {
   return cases.flatMap(({ title, board, limit }) =>
     [1, -1].map((side) => {
       const start = side === 1 ? board : rotate(board)
-      const { move, depth, score, nodes } = analyze(start, side, { depth: 2 * limit - 1, ...features })
+      const { move, depth, score, nodes } = run(start, side, { depth: 2 * limit - 1, ...features })
       const next = move && play(start, move)
       const passed = !!next && !defense(side === 1 ? next : rotate(next), limit - 1)
       return { title, side, limit, move: move && iccs(move), depth, score, nodes, passed }
@@ -74,14 +82,14 @@ const defenses = [
   ['d9172c5', 8, 36],
 ] as const
 
-export function defensiveTactics(features: SearchFeatures = {}) {
+export function defensiveTactics(features: SearchFeatures = {}, run: Analyze = analyze) {
   const history = { '7688e76': records('7688e76'), d9172c5: records('d9172c5') }
   return defenses.flatMap(([source, game, ply]) => {
     const position = replay(history[source][game - 1], ply)
     return [false, true].map((rotated) => {
       const board = rotated ? rotate(position.board) : position.board
       const side = rotated ? -position.side : position.side
-      const { move, nodes, score, defenseExtensions } = analyze(board, side, { depth: 3, ...features })
+      const { move, nodes, score, defenseExtensions } = run(board, side, { depth: 3, ...features })
       if (!move) throw new Error('Expected a legal defense')
       // After our move, normalize the attacker to Red for the exhaustive solver.
       const next = play(board, move)

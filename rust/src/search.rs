@@ -27,6 +27,8 @@ pub struct Limits {
     pub previous: Vec<u64>,
     /// Zero is the main search. Helpers vary root ordering.
     pub worker: usize,
+    /// UCCI banmoves or the complement of UCI searchmoves. Root only.
+    pub excluded: Vec<Move>,
 }
 
 impl Default for Limits {
@@ -38,6 +40,7 @@ impl Default for Limits {
             nnue: false,
             previous: Vec::new(),
             worker: 0,
+            excluded: Vec::new(),
         }
     }
 }
@@ -618,6 +621,7 @@ pub fn search(board: &Board, limits: &Limits, tt: &Table, stop: &AtomicBool) -> 
     let mut b = board.clone();
     let mut root = Vec::new();
     b.generate(&mut root, false);
+    root.retain(|m| !limits.excluded.contains(m));
     let Some(&fallback) = root.first() else {
         return Report {
             score: -MATE,

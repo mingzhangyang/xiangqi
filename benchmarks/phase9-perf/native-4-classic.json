@@ -1,0 +1,746 @@
+{
+  "engine": "native",
+  "workers": 4,
+  "profile": "classic",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "node": "v24.22.3",
+  "peakKiB": 6124,
+  "depth4": {
+    "ms": 85.817713,
+    "nps": 3764613,
+    "depth": 4,
+    "nodes": 353634,
+    "rounds": [
+      {
+        "ms": 78.436767,
+        "nodes": 325696,
+        "nps": 4152338,
+        "depth": 4
+      },
+      {
+        "ms": 85.817713,
+        "nodes": 366927,
+        "nps": 4275656,
+        "depth": 4
+      },
+      {
+        "ms": 117.65270100000001,
+        "nodes": 394790,
+        "nps": 3355554,
+        "depth": 4
+      },
+      {
+        "ms": 118.21691100000001,
+        "nodes": 353634,
+        "nps": 2991399,
+        "depth": 4
+      },
+      {
+        "ms": 82.491083,
+        "nodes": 310547,
+        "nps": 3764613,
+        "depth": 4
+      }
+    ]
+  },
+  "ms150": {
+    "ms": 685.848709,
+    "nps": 3833628,
+    "depth": 5.4,
+    "nodes": 2746937,
+    "rounds": [
+      {
+        "ms": 677.231604,
+        "nodes": 2448162,
+        "nps": 3614955,
+        "depth": 5.4
+      },
+      {
+        "ms": 730.106043,
+        "nodes": 2501130,
+        "nps": 3425708,
+        "depth": 5.4
+      },
+      {
+        "ms": 716.537104,
+        "nodes": 2746937,
+        "nps": 3833628,
+        "depth": 5.4
+      },
+      {
+        "ms": 685.848709,
+        "nodes": 3023695,
+        "nps": 4408691,
+        "depth": 5.4
+      },
+      {
+        "ms": 678.900476,
+        "nodes": 2959117,
+        "nps": 4358690,
+        "depth": 5.4
+      }
+    ]
+  },
+  "samples": [
+    {
+      "name": "初始局面",
+      "round": -1,
+      "timeMs": 0,
+      "move": "b2c2",
+      "score": 0,
+      "depth": 4,
+      "nodes": 39420,
+      "ms": 16.041972,
+      "peakKiB": 5652
+    },
+    {
+      "name": "中炮对屏风马",
+      "round": -1,
+      "timeMs": 0,
+      "move": "h0h6",
+      "score": 17,
+      "depth": 4,
+      "nodes": 136507,
+      "ms": 33.356454,
+      "peakKiB": 6088
+    },
+    {
+      "name": "仙人指路",
+      "round": -1,
+      "timeMs": 0,
+      "move": "h7h3",
+      "score": 17,
+      "depth": 4,
+      "nodes": 50142,
+      "ms": 9.271928,
+      "peakKiB": 6092
+    },
+    {
+      "name": "飞相局",
+      "round": -1,
+      "timeMs": 0,
+      "move": "b2b9",
+      "score": -71,
+      "depth": 4,
+      "nodes": 18565,
+      "ms": 3.549735,
+      "peakKiB": 6100
+    },
+    {
+      "name": "顺炮",
+      "round": -1,
+      "timeMs": 0,
+      "move": "d8d4",
+      "score": -20,
+      "depth": 4,
+      "nodes": 99176,
+      "ms": 23.257909,
+      "peakKiB": 6100
+    },
+    {
+      "name": "初始局面",
+      "round": 0,
+      "timeMs": 0,
+      "move": "b2c2",
+      "score": 0,
+      "depth": 4,
+      "nodes": 66061,
+      "ms": 13.636999000000001,
+      "peakKiB": 6100
+    },
+    {
+      "name": "中炮对屏风马",
+      "round": 0,
+      "timeMs": 0,
+      "move": "h0h6",
+      "score": 17,
+      "depth": 4,
+      "nodes": 105078,
+      "ms": 26.087152,
+      "peakKiB": 6100
+    },
+    {
+      "name": "仙人指路",
+      "round": 0,
+      "timeMs": 0,
+      "move": "h7h3",
+      "score": 17,
+      "depth": 4,
+      "nodes": 48640,
+      "ms": 10.866454,
+      "peakKiB": 6100
+    },
+    {
+      "name": "飞相局",
+      "round": 0,
+      "timeMs": 0,
+      "move": "b2b9",
+      "score": -71,
+      "depth": 4,
+      "nodes": 17654,
+      "ms": 3.911973,
+      "peakKiB": 6100
+    },
+    {
+      "name": "顺炮",
+      "round": 0,
+      "timeMs": 0,
+      "move": "d8d4",
+      "score": -20,
+      "depth": 4,
+      "nodes": 88263,
+      "ms": 23.934189,
+      "peakKiB": 6100
+    },
+    {
+      "name": "初始局面",
+      "round": 1,
+      "timeMs": 0,
+      "move": "b2c2",
+      "score": 0,
+      "depth": 4,
+      "nodes": 61839,
+      "ms": 12.829876,
+      "peakKiB": 6100
+    },
+    {
+      "name": "中炮对屏风马",
+      "round": 1,
+      "timeMs": 0,
+      "move": "h0h6",
+      "score": 17,
+      "depth": 4,
+      "nodes": 146388,
+      "ms": 38.511983,
+      "peakKiB": 6100
+    },
+    {
+      "name": "仙人指路",
+      "round": 1,
+      "timeMs": 0,
+      "move": "h7h3",
+      "score": 17,
+      "depth": 4,
+      "nodes": 52096,
+      "ms": 10.281581999999998,
+      "peakKiB": 6100
+    },
+    {
+      "name": "飞相局",
+      "round": 1,
+      "timeMs": 0,
+      "move": "b2b9",
+      "score": -71,
+      "depth": 4,
+      "nodes": 18710,
+      "ms": 4.809636,
+      "peakKiB": 6100
+    },
+    {
+      "name": "顺炮",
+      "round": 1,
+      "timeMs": 0,
+      "move": "d8d4",
+      "score": -20,
+      "depth": 4,
+      "nodes": 87894,
+      "ms": 19.384636,
+      "peakKiB": 6100
+    },
+    {
+      "name": "初始局面",
+      "round": 2,
+      "timeMs": 0,
+      "move": "b2c2",
+      "score": 0,
+      "depth": 4,
+      "nodes": 77901,
+      "ms": 18.562655,
+      "peakKiB": 6100
+    },
+    {
+      "name": "中炮对屏风马",
+      "round": 2,
+      "timeMs": 0,
+      "move": "h0h6",
+      "score": 17,
+      "depth": 4,
+      "nodes": 112401,
+      "ms": 35.582163,
+      "peakKiB": 6100
+    },
+    {
+      "name": "仙人指路",
+      "round": 2,
+      "timeMs": 0,
+      "move": "h7h0",
+      "score": 0,
+      "depth": 4,
+      "nodes": 84928,
+      "ms": 33.342022,
+      "peakKiB": 6100
+    },
+    {
+      "name": "飞相局",
+      "round": 2,
+      "timeMs": 0,
+      "move": "b2b9",
+      "score": -71,
+      "depth": 4,
+      "nodes": 18794,
+      "ms": 4.874114,
+      "peakKiB": 6100
+    },
+    {
+      "name": "顺炮",
+      "round": 2,
+      "timeMs": 0,
+      "move": "d8d4",
+      "score": -20,
+      "depth": 4,
+      "nodes": 100766,
+      "ms": 25.291747,
+      "peakKiB": 6100
+    },
+    {
+      "name": "初始局面",
+      "round": 3,
+      "timeMs": 0,
+      "move": "b2c2",
+      "score": 0,
+      "depth": 4,
+      "nodes": 69129,
+      "ms": 17.377686999999998,
+      "peakKiB": 6100
+    },
+    {
+      "name": "中炮对屏风马",
+      "round": 3,
+      "timeMs": 0,
+      "move": "h0h6",
+      "score": 17,
+      "depth": 4,
+      "nodes": 110905,
+      "ms": 40.467983,
+      "peakKiB": 6100
+    },
+    {
+      "name": "仙人指路",
+      "round": 3,
+      "timeMs": 0,
+      "move": "h7h3",
+      "score": 17,
+      "depth": 4,
+      "nodes": 51278,
+      "ms": 19.58656,
+      "peakKiB": 6100
+    },
+    {
+      "name": "飞相局",
+      "round": 3,
+      "timeMs": 0,
+      "move": "b2b9",
+      "score": -71,
+      "depth": 4,
+      "nodes": 20958,
+      "ms": 6.587278,
+      "peakKiB": 6100
+    },
+    {
+      "name": "顺炮",
+      "round": 3,
+      "timeMs": 0,
+      "move": "d8d4",
+      "score": -20,
+      "depth": 4,
+      "nodes": 101364,
+      "ms": 34.197403,
+      "peakKiB": 6100
+    },
+    {
+      "name": "初始局面",
+      "round": 4,
+      "timeMs": 0,
+      "move": "b2c2",
+      "score": 0,
+      "depth": 4,
+      "nodes": 58561,
+      "ms": 15.131398,
+      "peakKiB": 6100
+    },
+    {
+      "name": "中炮对屏风马",
+      "round": 4,
+      "timeMs": 0,
+      "move": "h0h6",
+      "score": 17,
+      "depth": 4,
+      "nodes": 75010,
+      "ms": 24.913256,
+      "peakKiB": 6100
+    },
+    {
+      "name": "仙人指路",
+      "round": 4,
+      "timeMs": 0,
+      "move": "h7h3",
+      "score": 17,
+      "depth": 4,
+      "nodes": 50346,
+      "ms": 9.753114,
+      "peakKiB": 6100
+    },
+    {
+      "name": "飞相局",
+      "round": 4,
+      "timeMs": 0,
+      "move": "b2b9",
+      "score": -71,
+      "depth": 4,
+      "nodes": 21430,
+      "ms": 4.89783,
+      "peakKiB": 6100
+    },
+    {
+      "name": "顺炮",
+      "round": 4,
+      "timeMs": 0,
+      "move": "d8d4",
+      "score": -20,
+      "depth": 4,
+      "nodes": 105200,
+      "ms": 27.795485000000003,
+      "peakKiB": 6100
+    },
+    {
+      "name": "初始局面",
+      "round": -1,
+      "timeMs": 150,
+      "move": "b2c2",
+      "score": 30,
+      "depth": 5,
+      "nodes": 437686,
+      "ms": 153.88449400000002,
+      "peakKiB": 6100
+    },
+    {
+      "name": "中炮对屏风马",
+      "round": -1,
+      "timeMs": 150,
+      "move": "b2c2",
+      "score": 57,
+      "depth": 5,
+      "nodes": 460596,
+      "ms": 152.845957,
+      "peakKiB": 6104
+    },
+    {
+      "name": "仙人指路",
+      "round": -1,
+      "timeMs": 150,
+      "move": "h9g7",
+      "score": 11,
+      "depth": 5,
+      "nodes": 520560,
+      "ms": 150.520358,
+      "peakKiB": 6104
+    },
+    {
+      "name": "飞相局",
+      "round": -1,
+      "timeMs": 150,
+      "move": "b2b9",
+      "score": -73,
+      "depth": 7,
+      "nodes": 425796,
+      "ms": 114.813057,
+      "peakKiB": 6120
+    },
+    {
+      "name": "顺炮",
+      "round": -1,
+      "timeMs": 150,
+      "move": "d8d3",
+      "score": 20,
+      "depth": 5,
+      "nodes": 482790,
+      "ms": 150.969285,
+      "peakKiB": 6120
+    },
+    {
+      "name": "初始局面",
+      "round": 0,
+      "timeMs": 150,
+      "move": "b2c2",
+      "score": 30,
+      "depth": 5,
+      "nodes": 606230,
+      "ms": 150.501941,
+      "peakKiB": 6120
+    },
+    {
+      "name": "中炮对屏风马",
+      "round": 0,
+      "timeMs": 150,
+      "move": "b2c2",
+      "score": 57,
+      "depth": 5,
+      "nodes": 540815,
+      "ms": 151.24998,
+      "peakKiB": 6120
+    },
+    {
+      "name": "仙人指路",
+      "round": 0,
+      "timeMs": 150,
+      "move": "h9g7",
+      "score": 11,
+      "depth": 5,
+      "nodes": 493907,
+      "ms": 152.276898,
+      "peakKiB": 6120
+    },
+    {
+      "name": "飞相局",
+      "round": 0,
+      "timeMs": 150,
+      "move": "b2b9",
+      "score": -73,
+      "depth": 7,
+      "nodes": 266653,
+      "ms": 71.977417,
+      "peakKiB": 6120
+    },
+    {
+      "name": "顺炮",
+      "round": 0,
+      "timeMs": 150,
+      "move": "d8d3",
+      "score": 20,
+      "depth": 5,
+      "nodes": 540557,
+      "ms": 151.225368,
+      "peakKiB": 6120
+    },
+    {
+      "name": "初始局面",
+      "round": 1,
+      "timeMs": 150,
+      "move": "b2c2",
+      "score": 30,
+      "depth": 5,
+      "nodes": 579631,
+      "ms": 150.430232,
+      "peakKiB": 6120
+    },
+    {
+      "name": "中炮对屏风马",
+      "round": 1,
+      "timeMs": 150,
+      "move": "b2c2",
+      "score": 57,
+      "depth": 5,
+      "nodes": 602282,
+      "ms": 150.392746,
+      "peakKiB": 6120
+    },
+    {
+      "name": "仙人指路",
+      "round": 1,
+      "timeMs": 150,
+      "move": "h9g7",
+      "score": 11,
+      "depth": 5,
+      "nodes": 441852,
+      "ms": 150.73308999999998,
+      "peakKiB": 6120
+    },
+    {
+      "name": "飞相局",
+      "round": 1,
+      "timeMs": 150,
+      "move": "b2b9",
+      "score": -73,
+      "depth": 7,
+      "nodes": 362229,
+      "ms": 128.097745,
+      "peakKiB": 6120
+    },
+    {
+      "name": "顺炮",
+      "round": 1,
+      "timeMs": 150,
+      "move": "d8d3",
+      "score": 20,
+      "depth": 5,
+      "nodes": 515136,
+      "ms": 150.45223,
+      "peakKiB": 6120
+    },
+    {
+      "name": "初始局面",
+      "round": 2,
+      "timeMs": 150,
+      "move": "b2c2",
+      "score": 30,
+      "depth": 5,
+      "nodes": 485028,
+      "ms": 150.575989,
+      "peakKiB": 6120
+    },
+    {
+      "name": "中炮对屏风马",
+      "round": 2,
+      "timeMs": 150,
+      "move": "b2c2",
+      "score": 57,
+      "depth": 5,
+      "nodes": 548029,
+      "ms": 150.36734399999997,
+      "peakKiB": 6120
+    },
+    {
+      "name": "仙人指路",
+      "round": 2,
+      "timeMs": 150,
+      "move": "h9g7",
+      "score": 11,
+      "depth": 5,
+      "nodes": 609560,
+      "ms": 150.445763,
+      "peakKiB": 6120
+    },
+    {
+      "name": "飞相局",
+      "round": 2,
+      "timeMs": 150,
+      "move": "b2b9",
+      "score": -73,
+      "depth": 7,
+      "nodes": 469951,
+      "ms": 114.722716,
+      "peakKiB": 6120
+    },
+    {
+      "name": "顺炮",
+      "round": 2,
+      "timeMs": 150,
+      "move": "d8d3",
+      "score": 20,
+      "depth": 5,
+      "nodes": 634369,
+      "ms": 150.42529199999998,
+      "peakKiB": 6120
+    },
+    {
+      "name": "初始局面",
+      "round": 3,
+      "timeMs": 150,
+      "move": "b2c2",
+      "score": 30,
+      "depth": 5,
+      "nodes": 652991,
+      "ms": 150.40563200000003,
+      "peakKiB": 6120
+    },
+    {
+      "name": "中炮对屏风马",
+      "round": 3,
+      "timeMs": 150,
+      "move": "b2c2",
+      "score": 57,
+      "depth": 5,
+      "nodes": 634178,
+      "ms": 150.42040400000002,
+      "peakKiB": 6124
+    },
+    {
+      "name": "仙人指路",
+      "round": 3,
+      "timeMs": 150,
+      "move": "h9g7",
+      "score": 11,
+      "depth": 5,
+      "nodes": 716007,
+      "ms": 150.612094,
+      "peakKiB": 6124
+    },
+    {
+      "name": "飞相局",
+      "round": 3,
+      "timeMs": 150,
+      "move": "b2b9",
+      "score": -73,
+      "depth": 7,
+      "nodes": 377281,
+      "ms": 83.972754,
+      "peakKiB": 6124
+    },
+    {
+      "name": "顺炮",
+      "round": 3,
+      "timeMs": 150,
+      "move": "d8d3",
+      "score": 20,
+      "depth": 5,
+      "nodes": 643238,
+      "ms": 150.437825,
+      "peakKiB": 6124
+    },
+    {
+      "name": "初始局面",
+      "round": 4,
+      "timeMs": 150,
+      "move": "b2c2",
+      "score": 30,
+      "depth": 5,
+      "nodes": 708416,
+      "ms": 150.443454,
+      "peakKiB": 6124
+    },
+    {
+      "name": "中炮对屏风马",
+      "round": 4,
+      "timeMs": 150,
+      "move": "b2c2",
+      "score": 57,
+      "depth": 5,
+      "nodes": 580617,
+      "ms": 150.365822,
+      "peakKiB": 6124
+    },
+    {
+      "name": "仙人指路",
+      "round": 4,
+      "timeMs": 150,
+      "move": "h9g7",
+      "score": 11,
+      "depth": 5,
+      "nodes": 611763,
+      "ms": 150.466975,
+      "peakKiB": 6124
+    },
+    {
+      "name": "飞相局",
+      "round": 4,
+      "timeMs": 150,
+      "move": "b2b9",
+      "score": -73,
+      "depth": 7,
+      "nodes": 379673,
+      "ms": 77.145723,
+      "peakKiB": 6124
+    },
+    {
+      "name": "顺炮",
+      "round": 4,
+      "timeMs": 150,
+      "move": "d8d3",
+      "score": 20,
+      "depth": 5,
+      "nodes": 678648,
+      "ms": 150.478502,
+      "peakKiB": 6124
+    }
+  ]
+}

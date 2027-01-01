@@ -1,0 +1,2630 @@
+[
+  {
+    "engine": "ts",
+    "nnue": false,
+    "attacksPassed": 18,
+    "defensesPassed": 24,
+    "attack": [
+      {
+        "title": "双车错",
+        "side": 1,
+        "limit": 1,
+        "move": "i6i9",
+        "depth": 1,
+        "score": 99999,
+        "nodes": 61,
+        "passed": true
+      },
+      {
+        "title": "双车错",
+        "side": -1,
+        "limit": 1,
+        "move": "a3a0",
+        "depth": 1,
+        "score": 99999,
+        "nodes": 38,
+        "passed": true
+      },
+      {
+        "title": "重炮叠影",
+        "side": 1,
+        "limit": 1,
+        "move": "b1e1",
+        "depth": 1,
+        "score": 99999,
+        "nodes": 34,
+        "passed": true
+      },
+      {
+        "title": "重炮叠影",
+        "side": -1,
+        "limit": 1,
+        "move": "h8e8",
+        "depth": 1,
+        "score": 99999,
+        "nodes": 29,
+        "passed": true
+      },
+      {
+        "title": "马后炮",
+        "side": 1,
+        "limit": 1,
+        "move": "h4e4",
+        "depth": 1,
+        "score": 99999,
+        "nodes": 29,
+        "passed": true
+      },
+      {
+        "title": "马后炮",
+        "side": -1,
+        "limit": 1,
+        "move": "b5e5",
+        "depth": 1,
+        "score": 99999,
+        "nodes": 28,
+        "passed": true
+      },
+      {
+        "title": "铁门栓",
+        "side": 1,
+        "limit": 2,
+        "move": "d5c7",
+        "depth": 2,
+        "score": 99997,
+        "nodes": 648,
+        "passed": true
+      },
+      {
+        "title": "铁门栓",
+        "side": -1,
+        "limit": 2,
+        "move": "f4g2",
+        "depth": 2,
+        "score": 99997,
+        "nodes": 659,
+        "passed": true
+      },
+      {
+        "title": "长驱直入",
+        "side": 1,
+        "limit": 2,
+        "move": "h6g8",
+        "depth": 3,
+        "score": 99997,
+        "nodes": 1678,
+        "passed": true
+      },
+      {
+        "title": "长驱直入",
+        "side": -1,
+        "limit": 2,
+        "move": "b3c1",
+        "depth": 3,
+        "score": 99997,
+        "nodes": 2048,
+        "passed": true
+      },
+      {
+        "title": "卧槽惊雷",
+        "side": 1,
+        "limit": 3,
+        "move": "i7g8",
+        "depth": 2,
+        "score": 99995,
+        "nodes": 166,
+        "passed": true
+      },
+      {
+        "title": "卧槽惊雷",
+        "side": -1,
+        "limit": 3,
+        "move": "a2c1",
+        "depth": 2,
+        "score": 99995,
+        "nodes": 141,
+        "passed": true
+      },
+      {
+        "title": "单车困毙",
+        "side": 1,
+        "limit": 1,
+        "move": "i8f8",
+        "depth": 1,
+        "score": 99999,
+        "nodes": 18,
+        "passed": true
+      },
+      {
+        "title": "单车困毙",
+        "side": -1,
+        "limit": 1,
+        "move": "a1d1",
+        "depth": 1,
+        "score": 99999,
+        "nodes": 18,
+        "passed": true
+      },
+      {
+        "title": "顺炮 · 双车",
+        "side": 1,
+        "limit": 3,
+        "move": "c3f3",
+        "depth": 3,
+        "score": 99995,
+        "nodes": 3325,
+        "passed": true
+      },
+      {
+        "title": "顺炮 · 双车",
+        "side": -1,
+        "limit": 3,
+        "move": "g6d6",
+        "depth": 3,
+        "score": 99995,
+        "nodes": 3055,
+        "passed": true
+      },
+      {
+        "title": "顺炮 · 应将反杀",
+        "side": 1,
+        "limit": 3,
+        "move": "c2e1",
+        "depth": 4,
+        "score": 99995,
+        "nodes": 3017,
+        "passed": true
+      },
+      {
+        "title": "顺炮 · 应将反杀",
+        "side": -1,
+        "limit": 3,
+        "move": "g7e8",
+        "depth": 4,
+        "score": 99995,
+        "nodes": 2852,
+        "passed": true
+      }
+    ],
+    "defense": [
+      {
+        "source": "7688e76",
+        "game": 2,
+        "ply": 67,
+        "side": -1,
+        "move": "e9e8",
+        "nodes": 1695,
+        "score": -49,
+        "defenseExtensions": 4,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 2,
+        "ply": 67,
+        "side": 1,
+        "move": "e0e1",
+        "nodes": 1705,
+        "score": -49,
+        "defenseExtensions": 4,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 2,
+        "ply": 71,
+        "side": -1,
+        "move": "g4f4",
+        "nodes": 6780,
+        "score": -223,
+        "defenseExtensions": 76,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 2,
+        "ply": 71,
+        "side": 1,
+        "move": "c5d5",
+        "nodes": 6820,
+        "score": -223,
+        "defenseExtensions": 76,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 3,
+        "ply": 58,
+        "side": 1,
+        "move": "b5c7",
+        "nodes": 2383,
+        "score": -615,
+        "defenseExtensions": 7,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 3,
+        "ply": 58,
+        "side": -1,
+        "move": "h4g2",
+        "nodes": 2071,
+        "score": -615,
+        "defenseExtensions": 12,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 4,
+        "ply": 69,
+        "side": -1,
+        "move": "f3a3",
+        "nodes": 1735,
+        "score": -1569,
+        "defenseExtensions": 8,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 4,
+        "ply": 69,
+        "side": 1,
+        "move": "d6i6",
+        "nodes": 1965,
+        "score": -1569,
+        "defenseExtensions": 8,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 5,
+        "ply": 67,
+        "side": -1,
+        "move": "a5a0",
+        "nodes": 516,
+        "score": -466,
+        "defenseExtensions": 3,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 5,
+        "ply": 67,
+        "side": 1,
+        "move": "i4i9",
+        "nodes": 458,
+        "score": -466,
+        "defenseExtensions": 3,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 6,
+        "ply": 158,
+        "side": 1,
+        "move": "e1d2",
+        "nodes": 1816,
+        "score": -1253,
+        "defenseExtensions": 28,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 6,
+        "ply": 158,
+        "side": -1,
+        "move": "e8f7",
+        "nodes": 1631,
+        "score": -1253,
+        "defenseExtensions": 28,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 7,
+        "ply": 24,
+        "side": 1,
+        "move": "a0b0",
+        "nodes": 2579,
+        "score": -532,
+        "defenseExtensions": 1,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 7,
+        "ply": 24,
+        "side": -1,
+        "move": "i9h9",
+        "nodes": 2505,
+        "score": -532,
+        "defenseExtensions": 1,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 8,
+        "ply": 32,
+        "side": 1,
+        "move": "g5f5",
+        "nodes": 5107,
+        "score": -99994,
+        "defenseExtensions": 13,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 8,
+        "ply": 32,
+        "side": -1,
+        "move": "c4d4",
+        "nodes": 5834,
+        "score": -99994,
+        "defenseExtensions": 13,
+        "passed": true
+      },
+      {
+        "source": "d9172c5",
+        "game": 5,
+        "ply": 57,
+        "side": -1,
+        "move": "c5e6",
+        "nodes": 4075,
+        "score": -880,
+        "defenseExtensions": 32,
+        "passed": true
+      },
+      {
+        "source": "d9172c5",
+        "game": 5,
+        "ply": 57,
+        "side": 1,
+        "move": "g4e3",
+        "nodes": 4103,
+        "score": -880,
+        "defenseExtensions": 31,
+        "passed": true
+      },
+      {
+        "source": "d9172c5",
+        "game": 7,
+        "ply": 51,
+        "side": -1,
+        "move": "f5g7",
+        "nodes": 5049,
+        "score": -178,
+        "defenseExtensions": 4,
+        "passed": true
+      },
+      {
+        "source": "d9172c5",
+        "game": 7,
+        "ply": 51,
+        "side": 1,
+        "move": "d4c2",
+        "nodes": 5197,
+        "score": -178,
+        "defenseExtensions": 4,
+        "passed": true
+      },
+      {
+        "source": "d9172c5",
+        "game": 7,
+        "ply": 53,
+        "side": -1,
+        "move": "g7e8",
+        "nodes": 3313,
+        "score": -691,
+        "defenseExtensions": 1,
+        "passed": true
+      },
+      {
+        "source": "d9172c5",
+        "game": 7,
+        "ply": 53,
+        "side": 1,
+        "move": "c2e1",
+        "nodes": 2898,
+        "score": -691,
+        "defenseExtensions": 1,
+        "passed": true
+      },
+      {
+        "source": "d9172c5",
+        "game": 8,
+        "ply": 36,
+        "side": 1,
+        "move": "h8e8",
+        "nodes": 3023,
+        "score": -1139,
+        "defenseExtensions": 0,
+        "passed": true
+      },
+      {
+        "source": "d9172c5",
+        "game": 8,
+        "ply": 36,
+        "side": -1,
+        "move": "b1e1",
+        "nodes": 3285,
+        "score": -1139,
+        "defenseExtensions": 0,
+        "passed": true
+      }
+    ]
+  },
+  {
+    "engine": "native",
+    "nnue": false,
+    "attacksPassed": 18,
+    "defensesPassed": 24,
+    "attack": [
+      {
+        "title": "双车错",
+        "side": 1,
+        "limit": 1,
+        "move": "i6i9",
+        "depth": 1,
+        "score": 99999,
+        "nodes": 61,
+        "passed": true
+      },
+      {
+        "title": "双车错",
+        "side": -1,
+        "limit": 1,
+        "move": "a3a0",
+        "depth": 1,
+        "score": 99999,
+        "nodes": 38,
+        "passed": true
+      },
+      {
+        "title": "重炮叠影",
+        "side": 1,
+        "limit": 1,
+        "move": "b1e1",
+        "depth": 1,
+        "score": 99999,
+        "nodes": 34,
+        "passed": true
+      },
+      {
+        "title": "重炮叠影",
+        "side": -1,
+        "limit": 1,
+        "move": "h8e8",
+        "depth": 1,
+        "score": 99999,
+        "nodes": 29,
+        "passed": true
+      },
+      {
+        "title": "马后炮",
+        "side": 1,
+        "limit": 1,
+        "move": "h4e4",
+        "depth": 1,
+        "score": 99999,
+        "nodes": 29,
+        "passed": true
+      },
+      {
+        "title": "马后炮",
+        "side": -1,
+        "limit": 1,
+        "move": "b5e5",
+        "depth": 1,
+        "score": 99999,
+        "nodes": 28,
+        "passed": true
+      },
+      {
+        "title": "铁门栓",
+        "side": 1,
+        "limit": 2,
+        "move": "d5c7",
+        "depth": 2,
+        "score": 99997,
+        "nodes": 648,
+        "passed": true
+      },
+      {
+        "title": "铁门栓",
+        "side": -1,
+        "limit": 2,
+        "move": "f4g2",
+        "depth": 2,
+        "score": 99997,
+        "nodes": 659,
+        "passed": true
+      },
+      {
+        "title": "长驱直入",
+        "side": 1,
+        "limit": 2,
+        "move": "h6g8",
+        "depth": 3,
+        "score": 99997,
+        "nodes": 1678,
+        "passed": true
+      },
+      {
+        "title": "长驱直入",
+        "side": -1,
+        "limit": 2,
+        "move": "b3c1",
+        "depth": 3,
+        "score": 99997,
+        "nodes": 2048,
+        "passed": true
+      },
+      {
+        "title": "卧槽惊雷",
+        "side": 1,
+        "limit": 3,
+        "move": "i7g8",
+        "depth": 2,
+        "score": 99995,
+        "nodes": 166,
+        "passed": true
+      },
+      {
+        "title": "卧槽惊雷",
+        "side": -1,
+        "limit": 3,
+        "move": "a2c1",
+        "depth": 2,
+        "score": 99995,
+        "nodes": 141,
+        "passed": true
+      },
+      {
+        "title": "单车困毙",
+        "side": 1,
+        "limit": 1,
+        "move": "i8f8",
+        "depth": 1,
+        "score": 99999,
+        "nodes": 18,
+        "passed": true
+      },
+      {
+        "title": "单车困毙",
+        "side": -1,
+        "limit": 1,
+        "move": "a1d1",
+        "depth": 1,
+        "score": 99999,
+        "nodes": 18,
+        "passed": true
+      },
+      {
+        "title": "顺炮 · 双车",
+        "side": 1,
+        "limit": 3,
+        "move": "c3f3",
+        "depth": 3,
+        "score": 99995,
+        "nodes": 3325,
+        "passed": true
+      },
+      {
+        "title": "顺炮 · 双车",
+        "side": -1,
+        "limit": 3,
+        "move": "g6d6",
+        "depth": 3,
+        "score": 99995,
+        "nodes": 3055,
+        "passed": true
+      },
+      {
+        "title": "顺炮 · 应将反杀",
+        "side": 1,
+        "limit": 3,
+        "move": "c2e1",
+        "depth": 4,
+        "score": 99995,
+        "nodes": 3017,
+        "passed": true
+      },
+      {
+        "title": "顺炮 · 应将反杀",
+        "side": -1,
+        "limit": 3,
+        "move": "g7e8",
+        "depth": 4,
+        "score": 99995,
+        "nodes": 2852,
+        "passed": true
+      }
+    ],
+    "defense": [
+      {
+        "source": "7688e76",
+        "game": 2,
+        "ply": 67,
+        "side": -1,
+        "move": "e9e8",
+        "nodes": 1695,
+        "score": -49,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 2,
+        "ply": 67,
+        "side": 1,
+        "move": "e0e1",
+        "nodes": 1705,
+        "score": -49,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 2,
+        "ply": 71,
+        "side": -1,
+        "move": "g4f4",
+        "nodes": 6780,
+        "score": -223,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 2,
+        "ply": 71,
+        "side": 1,
+        "move": "c5d5",
+        "nodes": 6820,
+        "score": -223,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 3,
+        "ply": 58,
+        "side": 1,
+        "move": "b5c7",
+        "nodes": 2383,
+        "score": -615,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 3,
+        "ply": 58,
+        "side": -1,
+        "move": "h4g2",
+        "nodes": 2071,
+        "score": -615,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 4,
+        "ply": 69,
+        "side": -1,
+        "move": "f3a3",
+        "nodes": 1735,
+        "score": -1569,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 4,
+        "ply": 69,
+        "side": 1,
+        "move": "d6i6",
+        "nodes": 1965,
+        "score": -1569,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 5,
+        "ply": 67,
+        "side": -1,
+        "move": "a5a0",
+        "nodes": 516,
+        "score": -466,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 5,
+        "ply": 67,
+        "side": 1,
+        "move": "i4i9",
+        "nodes": 458,
+        "score": -466,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 6,
+        "ply": 158,
+        "side": 1,
+        "move": "e1d2",
+        "nodes": 1816,
+        "score": -1253,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 6,
+        "ply": 158,
+        "side": -1,
+        "move": "e8f7",
+        "nodes": 1631,
+        "score": -1253,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 7,
+        "ply": 24,
+        "side": 1,
+        "move": "a0b0",
+        "nodes": 2579,
+        "score": -532,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 7,
+        "ply": 24,
+        "side": -1,
+        "move": "i9h9",
+        "nodes": 2505,
+        "score": -532,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 8,
+        "ply": 32,
+        "side": 1,
+        "move": "g5f5",
+        "nodes": 5107,
+        "score": -99994,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 8,
+        "ply": 32,
+        "side": -1,
+        "move": "c4d4",
+        "nodes": 5834,
+        "score": -99994,
+        "passed": true
+      },
+      {
+        "source": "d9172c5",
+        "game": 5,
+        "ply": 57,
+        "side": -1,
+        "move": "c5e6",
+        "nodes": 4075,
+        "score": -880,
+        "passed": true
+      },
+      {
+        "source": "d9172c5",
+        "game": 5,
+        "ply": 57,
+        "side": 1,
+        "move": "g4e3",
+        "nodes": 4103,
+        "score": -880,
+        "passed": true
+      },
+      {
+        "source": "d9172c5",
+        "game": 7,
+        "ply": 51,
+        "side": -1,
+        "move": "f5g7",
+        "nodes": 5049,
+        "score": -178,
+        "passed": true
+      },
+      {
+        "source": "d9172c5",
+        "game": 7,
+        "ply": 51,
+        "side": 1,
+        "move": "d4c2",
+        "nodes": 5197,
+        "score": -178,
+        "passed": true
+      },
+      {
+        "source": "d9172c5",
+        "game": 7,
+        "ply": 53,
+        "side": -1,
+        "move": "g7e8",
+        "nodes": 3313,
+        "score": -691,
+        "passed": true
+      },
+      {
+        "source": "d9172c5",
+        "game": 7,
+        "ply": 53,
+        "side": 1,
+        "move": "c2e1",
+        "nodes": 2898,
+        "score": -691,
+        "passed": true
+      },
+      {
+        "source": "d9172c5",
+        "game": 8,
+        "ply": 36,
+        "side": 1,
+        "move": "h8e8",
+        "nodes": 3023,
+        "score": -1139,
+        "passed": true
+      },
+      {
+        "source": "d9172c5",
+        "game": 8,
+        "ply": 36,
+        "side": -1,
+        "move": "b1e1",
+        "nodes": 3285,
+        "score": -1139,
+        "passed": true
+      }
+    ]
+  },
+  {
+    "engine": "wasm",
+    "nnue": false,
+    "attacksPassed": 18,
+    "defensesPassed": 24,
+    "attack": [
+      {
+        "title": "双车错",
+        "side": 1,
+        "limit": 1,
+        "move": "i6i9",
+        "depth": 1,
+        "score": 99999,
+        "nodes": 61,
+        "passed": true
+      },
+      {
+        "title": "双车错",
+        "side": -1,
+        "limit": 1,
+        "move": "a3a0",
+        "depth": 1,
+        "score": 99999,
+        "nodes": 38,
+        "passed": true
+      },
+      {
+        "title": "重炮叠影",
+        "side": 1,
+        "limit": 1,
+        "move": "b1e1",
+        "depth": 1,
+        "score": 99999,
+        "nodes": 34,
+        "passed": true
+      },
+      {
+        "title": "重炮叠影",
+        "side": -1,
+        "limit": 1,
+        "move": "h8e8",
+        "depth": 1,
+        "score": 99999,
+        "nodes": 29,
+        "passed": true
+      },
+      {
+        "title": "马后炮",
+        "side": 1,
+        "limit": 1,
+        "move": "h4e4",
+        "depth": 1,
+        "score": 99999,
+        "nodes": 29,
+        "passed": true
+      },
+      {
+        "title": "马后炮",
+        "side": -1,
+        "limit": 1,
+        "move": "b5e5",
+        "depth": 1,
+        "score": 99999,
+        "nodes": 28,
+        "passed": true
+      },
+      {
+        "title": "铁门栓",
+        "side": 1,
+        "limit": 2,
+        "move": "d5c7",
+        "depth": 2,
+        "score": 99997,
+        "nodes": 648,
+        "passed": true
+      },
+      {
+        "title": "铁门栓",
+        "side": -1,
+        "limit": 2,
+        "move": "f4g2",
+        "depth": 2,
+        "score": 99997,
+        "nodes": 659,
+        "passed": true
+      },
+      {
+        "title": "长驱直入",
+        "side": 1,
+        "limit": 2,
+        "move": "h6g8",
+        "depth": 3,
+        "score": 99997,
+        "nodes": 1678,
+        "passed": true
+      },
+      {
+        "title": "长驱直入",
+        "side": -1,
+        "limit": 2,
+        "move": "b3c1",
+        "depth": 3,
+        "score": 99997,
+        "nodes": 2048,
+        "passed": true
+      },
+      {
+        "title": "卧槽惊雷",
+        "side": 1,
+        "limit": 3,
+        "move": "i7g8",
+        "depth": 2,
+        "score": 99995,
+        "nodes": 166,
+        "passed": true
+      },
+      {
+        "title": "卧槽惊雷",
+        "side": -1,
+        "limit": 3,
+        "move": "a2c1",
+        "depth": 2,
+        "score": 99995,
+        "nodes": 141,
+        "passed": true
+      },
+      {
+        "title": "单车困毙",
+        "side": 1,
+        "limit": 1,
+        "move": "i8f8",
+        "depth": 1,
+        "score": 99999,
+        "nodes": 18,
+        "passed": true
+      },
+      {
+        "title": "单车困毙",
+        "side": -1,
+        "limit": 1,
+        "move": "a1d1",
+        "depth": 1,
+        "score": 99999,
+        "nodes": 18,
+        "passed": true
+      },
+      {
+        "title": "顺炮 · 双车",
+        "side": 1,
+        "limit": 3,
+        "move": "c3f3",
+        "depth": 3,
+        "score": 99995,
+        "nodes": 3325,
+        "passed": true
+      },
+      {
+        "title": "顺炮 · 双车",
+        "side": -1,
+        "limit": 3,
+        "move": "g6d6",
+        "depth": 3,
+        "score": 99995,
+        "nodes": 3055,
+        "passed": true
+      },
+      {
+        "title": "顺炮 · 应将反杀",
+        "side": 1,
+        "limit": 3,
+        "move": "c2e1",
+        "depth": 4,
+        "score": 99995,
+        "nodes": 3017,
+        "passed": true
+      },
+      {
+        "title": "顺炮 · 应将反杀",
+        "side": -1,
+        "limit": 3,
+        "move": "g7e8",
+        "depth": 4,
+        "score": 99995,
+        "nodes": 2852,
+        "passed": true
+      }
+    ],
+    "defense": [
+      {
+        "source": "7688e76",
+        "game": 2,
+        "ply": 67,
+        "side": -1,
+        "move": "e9e8",
+        "nodes": 1695,
+        "score": -49,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 2,
+        "ply": 67,
+        "side": 1,
+        "move": "e0e1",
+        "nodes": 1705,
+        "score": -49,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 2,
+        "ply": 71,
+        "side": -1,
+        "move": "g4f4",
+        "nodes": 6780,
+        "score": -223,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 2,
+        "ply": 71,
+        "side": 1,
+        "move": "c5d5",
+        "nodes": 6820,
+        "score": -223,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 3,
+        "ply": 58,
+        "side": 1,
+        "move": "b5c7",
+        "nodes": 2383,
+        "score": -615,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 3,
+        "ply": 58,
+        "side": -1,
+        "move": "h4g2",
+        "nodes": 2071,
+        "score": -615,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 4,
+        "ply": 69,
+        "side": -1,
+        "move": "f3a3",
+        "nodes": 1735,
+        "score": -1569,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 4,
+        "ply": 69,
+        "side": 1,
+        "move": "d6i6",
+        "nodes": 1965,
+        "score": -1569,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 5,
+        "ply": 67,
+        "side": -1,
+        "move": "a5a0",
+        "nodes": 516,
+        "score": -466,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 5,
+        "ply": 67,
+        "side": 1,
+        "move": "i4i9",
+        "nodes": 458,
+        "score": -466,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 6,
+        "ply": 158,
+        "side": 1,
+        "move": "e1d2",
+        "nodes": 1816,
+        "score": -1253,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 6,
+        "ply": 158,
+        "side": -1,
+        "move": "e8f7",
+        "nodes": 1631,
+        "score": -1253,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 7,
+        "ply": 24,
+        "side": 1,
+        "move": "a0b0",
+        "nodes": 2579,
+        "score": -532,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 7,
+        "ply": 24,
+        "side": -1,
+        "move": "i9h9",
+        "nodes": 2505,
+        "score": -532,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 8,
+        "ply": 32,
+        "side": 1,
+        "move": "g5f5",
+        "nodes": 5107,
+        "score": -99994,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 8,
+        "ply": 32,
+        "side": -1,
+        "move": "c4d4",
+        "nodes": 5834,
+        "score": -99994,
+        "passed": true
+      },
+      {
+        "source": "d9172c5",
+        "game": 5,
+        "ply": 57,
+        "side": -1,
+        "move": "c5e6",
+        "nodes": 4075,
+        "score": -880,
+        "passed": true
+      },
+      {
+        "source": "d9172c5",
+        "game": 5,
+        "ply": 57,
+        "side": 1,
+        "move": "g4e3",
+        "nodes": 4103,
+        "score": -880,
+        "passed": true
+      },
+      {
+        "source": "d9172c5",
+        "game": 7,
+        "ply": 51,
+        "side": -1,
+        "move": "f5g7",
+        "nodes": 5049,
+        "score": -178,
+        "passed": true
+      },
+      {
+        "source": "d9172c5",
+        "game": 7,
+        "ply": 51,
+        "side": 1,
+        "move": "d4c2",
+        "nodes": 5197,
+        "score": -178,
+        "passed": true
+      },
+      {
+        "source": "d9172c5",
+        "game": 7,
+        "ply": 53,
+        "side": -1,
+        "move": "g7e8",
+        "nodes": 3313,
+        "score": -691,
+        "passed": true
+      },
+      {
+        "source": "d9172c5",
+        "game": 7,
+        "ply": 53,
+        "side": 1,
+        "move": "c2e1",
+        "nodes": 2898,
+        "score": -691,
+        "passed": true
+      },
+      {
+        "source": "d9172c5",
+        "game": 8,
+        "ply": 36,
+        "side": 1,
+        "move": "h8e8",
+        "nodes": 3023,
+        "score": -1139,
+        "passed": true
+      },
+      {
+        "source": "d9172c5",
+        "game": 8,
+        "ply": 36,
+        "side": -1,
+        "move": "b1e1",
+        "nodes": 3285,
+        "score": -1139,
+        "passed": true
+      }
+    ]
+  },
+  {
+    "engine": "ts",
+    "nnue": true,
+    "attacksPassed": 18,
+    "defensesPassed": 24,
+    "attack": [
+      {
+        "title": "双车错",
+        "side": 1,
+        "limit": 1,
+        "move": "i6i9",
+        "depth": 1,
+        "score": 99999,
+        "nodes": 62,
+        "passed": true
+      },
+      {
+        "title": "双车错",
+        "side": -1,
+        "limit": 1,
+        "move": "a3a0",
+        "depth": 1,
+        "score": 99999,
+        "nodes": 38,
+        "passed": true
+      },
+      {
+        "title": "重炮叠影",
+        "side": 1,
+        "limit": 1,
+        "move": "b1e1",
+        "depth": 1,
+        "score": 99999,
+        "nodes": 35,
+        "passed": true
+      },
+      {
+        "title": "重炮叠影",
+        "side": -1,
+        "limit": 1,
+        "move": "h8e8",
+        "depth": 1,
+        "score": 99999,
+        "nodes": 29,
+        "passed": true
+      },
+      {
+        "title": "马后炮",
+        "side": 1,
+        "limit": 1,
+        "move": "h4e4",
+        "depth": 1,
+        "score": 99999,
+        "nodes": 29,
+        "passed": true
+      },
+      {
+        "title": "马后炮",
+        "side": -1,
+        "limit": 1,
+        "move": "b5e5",
+        "depth": 1,
+        "score": 99999,
+        "nodes": 28,
+        "passed": true
+      },
+      {
+        "title": "铁门栓",
+        "side": 1,
+        "limit": 2,
+        "move": "d5c7",
+        "depth": 2,
+        "score": 99997,
+        "nodes": 648,
+        "passed": true
+      },
+      {
+        "title": "铁门栓",
+        "side": -1,
+        "limit": 2,
+        "move": "f4g2",
+        "depth": 2,
+        "score": 99997,
+        "nodes": 657,
+        "passed": true
+      },
+      {
+        "title": "长驱直入",
+        "side": 1,
+        "limit": 2,
+        "move": "h6g8",
+        "depth": 3,
+        "score": 99997,
+        "nodes": 1778,
+        "passed": true
+      },
+      {
+        "title": "长驱直入",
+        "side": -1,
+        "limit": 2,
+        "move": "b3c1",
+        "depth": 3,
+        "score": 99997,
+        "nodes": 1873,
+        "passed": true
+      },
+      {
+        "title": "卧槽惊雷",
+        "side": 1,
+        "limit": 3,
+        "move": "i7g8",
+        "depth": 2,
+        "score": 99995,
+        "nodes": 166,
+        "passed": true
+      },
+      {
+        "title": "卧槽惊雷",
+        "side": -1,
+        "limit": 3,
+        "move": "a2c1",
+        "depth": 2,
+        "score": 99995,
+        "nodes": 141,
+        "passed": true
+      },
+      {
+        "title": "单车困毙",
+        "side": 1,
+        "limit": 1,
+        "move": "i8f8",
+        "depth": 1,
+        "score": 99999,
+        "nodes": 18,
+        "passed": true
+      },
+      {
+        "title": "单车困毙",
+        "side": -1,
+        "limit": 1,
+        "move": "a1d1",
+        "depth": 1,
+        "score": 99999,
+        "nodes": 18,
+        "passed": true
+      },
+      {
+        "title": "顺炮 · 双车",
+        "side": 1,
+        "limit": 3,
+        "move": "c3f3",
+        "depth": 3,
+        "score": 99995,
+        "nodes": 3267,
+        "passed": true
+      },
+      {
+        "title": "顺炮 · 双车",
+        "side": -1,
+        "limit": 3,
+        "move": "g6d6",
+        "depth": 3,
+        "score": 99995,
+        "nodes": 3031,
+        "passed": true
+      },
+      {
+        "title": "顺炮 · 应将反杀",
+        "side": 1,
+        "limit": 3,
+        "move": "d0e1",
+        "depth": 4,
+        "score": 99995,
+        "nodes": 2611,
+        "passed": true
+      },
+      {
+        "title": "顺炮 · 应将反杀",
+        "side": -1,
+        "limit": 3,
+        "move": "f9e8",
+        "depth": 4,
+        "score": 99995,
+        "nodes": 2492,
+        "passed": true
+      }
+    ],
+    "defense": [
+      {
+        "source": "7688e76",
+        "game": 2,
+        "ply": 67,
+        "side": -1,
+        "move": "e9e8",
+        "nodes": 1709,
+        "score": -76,
+        "defenseExtensions": 3,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 2,
+        "ply": 67,
+        "side": 1,
+        "move": "e0e1",
+        "nodes": 1657,
+        "score": -76,
+        "defenseExtensions": 3,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 2,
+        "ply": 71,
+        "side": -1,
+        "move": "g4f4",
+        "nodes": 6725,
+        "score": -162,
+        "defenseExtensions": 75,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 2,
+        "ply": 71,
+        "side": 1,
+        "move": "c5d5",
+        "nodes": 6739,
+        "score": -162,
+        "defenseExtensions": 74,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 3,
+        "ply": 58,
+        "side": 1,
+        "move": "b5c7",
+        "nodes": 2194,
+        "score": -594,
+        "defenseExtensions": 6,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 3,
+        "ply": 58,
+        "side": -1,
+        "move": "h4g2",
+        "nodes": 2017,
+        "score": -594,
+        "defenseExtensions": 12,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 4,
+        "ply": 69,
+        "side": -1,
+        "move": "f3a3",
+        "nodes": 1706,
+        "score": -1510,
+        "defenseExtensions": 8,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 4,
+        "ply": 69,
+        "side": 1,
+        "move": "d6i6",
+        "nodes": 1952,
+        "score": -1510,
+        "defenseExtensions": 8,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 5,
+        "ply": 67,
+        "side": -1,
+        "move": "a5a0",
+        "nodes": 516,
+        "score": -370,
+        "defenseExtensions": 3,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 5,
+        "ply": 67,
+        "side": 1,
+        "move": "i4i9",
+        "nodes": 458,
+        "score": -370,
+        "defenseExtensions": 3,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 6,
+        "ply": 158,
+        "side": 1,
+        "move": "e1d2",
+        "nodes": 1815,
+        "score": -1258,
+        "defenseExtensions": 30,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 6,
+        "ply": 158,
+        "side": -1,
+        "move": "e8f7",
+        "nodes": 1664,
+        "score": -1258,
+        "defenseExtensions": 28,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 7,
+        "ply": 24,
+        "side": 1,
+        "move": "a0b0",
+        "nodes": 2629,
+        "score": -538,
+        "defenseExtensions": 1,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 7,
+        "ply": 24,
+        "side": -1,
+        "move": "i9h9",
+        "nodes": 2426,
+        "score": -538,
+        "defenseExtensions": 1,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 8,
+        "ply": 32,
+        "side": 1,
+        "move": "g5f5",
+        "nodes": 5033,
+        "score": -99994,
+        "defenseExtensions": 13,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 8,
+        "ply": 32,
+        "side": -1,
+        "move": "c4d4",
+        "nodes": 5870,
+        "score": -99994,
+        "defenseExtensions": 13,
+        "passed": true
+      },
+      {
+        "source": "d9172c5",
+        "game": 5,
+        "ply": 57,
+        "side": -1,
+        "move": "c5e6",
+        "nodes": 3672,
+        "score": -871,
+        "defenseExtensions": 23,
+        "passed": true
+      },
+      {
+        "source": "d9172c5",
+        "game": 5,
+        "ply": 57,
+        "side": 1,
+        "move": "g4e3",
+        "nodes": 3801,
+        "score": -871,
+        "defenseExtensions": 24,
+        "passed": true
+      },
+      {
+        "source": "d9172c5",
+        "game": 7,
+        "ply": 51,
+        "side": -1,
+        "move": "f5g7",
+        "nodes": 5006,
+        "score": -239,
+        "defenseExtensions": 4,
+        "passed": true
+      },
+      {
+        "source": "d9172c5",
+        "game": 7,
+        "ply": 51,
+        "side": 1,
+        "move": "d4c2",
+        "nodes": 5294,
+        "score": -239,
+        "defenseExtensions": 4,
+        "passed": true
+      },
+      {
+        "source": "d9172c5",
+        "game": 7,
+        "ply": 53,
+        "side": -1,
+        "move": "g7e8",
+        "nodes": 3255,
+        "score": -764,
+        "defenseExtensions": 1,
+        "passed": true
+      },
+      {
+        "source": "d9172c5",
+        "game": 7,
+        "ply": 53,
+        "side": 1,
+        "move": "c2e1",
+        "nodes": 2873,
+        "score": -764,
+        "defenseExtensions": 1,
+        "passed": true
+      },
+      {
+        "source": "d9172c5",
+        "game": 8,
+        "ply": 36,
+        "side": 1,
+        "move": "h8e8",
+        "nodes": 2855,
+        "score": -1164,
+        "defenseExtensions": 0,
+        "passed": true
+      },
+      {
+        "source": "d9172c5",
+        "game": 8,
+        "ply": 36,
+        "side": -1,
+        "move": "b1e1",
+        "nodes": 3128,
+        "score": -1164,
+        "defenseExtensions": 0,
+        "passed": true
+      }
+    ]
+  },
+  {
+    "engine": "native",
+    "nnue": true,
+    "attacksPassed": 18,
+    "defensesPassed": 24,
+    "attack": [
+      {
+        "title": "双车错",
+        "side": 1,
+        "limit": 1,
+        "move": "i6i9",
+        "depth": 1,
+        "score": 99999,
+        "nodes": 62,
+        "passed": true
+      },
+      {
+        "title": "双车错",
+        "side": -1,
+        "limit": 1,
+        "move": "a3a0",
+        "depth": 1,
+        "score": 99999,
+        "nodes": 38,
+        "passed": true
+      },
+      {
+        "title": "重炮叠影",
+        "side": 1,
+        "limit": 1,
+        "move": "b1e1",
+        "depth": 1,
+        "score": 99999,
+        "nodes": 35,
+        "passed": true
+      },
+      {
+        "title": "重炮叠影",
+        "side": -1,
+        "limit": 1,
+        "move": "h8e8",
+        "depth": 1,
+        "score": 99999,
+        "nodes": 29,
+        "passed": true
+      },
+      {
+        "title": "马后炮",
+        "side": 1,
+        "limit": 1,
+        "move": "h4e4",
+        "depth": 1,
+        "score": 99999,
+        "nodes": 29,
+        "passed": true
+      },
+      {
+        "title": "马后炮",
+        "side": -1,
+        "limit": 1,
+        "move": "b5e5",
+        "depth": 1,
+        "score": 99999,
+        "nodes": 28,
+        "passed": true
+      },
+      {
+        "title": "铁门栓",
+        "side": 1,
+        "limit": 2,
+        "move": "d5c7",
+        "depth": 2,
+        "score": 99997,
+        "nodes": 648,
+        "passed": true
+      },
+      {
+        "title": "铁门栓",
+        "side": -1,
+        "limit": 2,
+        "move": "f4g2",
+        "depth": 2,
+        "score": 99997,
+        "nodes": 657,
+        "passed": true
+      },
+      {
+        "title": "长驱直入",
+        "side": 1,
+        "limit": 2,
+        "move": "h6g8",
+        "depth": 3,
+        "score": 99997,
+        "nodes": 1778,
+        "passed": true
+      },
+      {
+        "title": "长驱直入",
+        "side": -1,
+        "limit": 2,
+        "move": "b3c1",
+        "depth": 3,
+        "score": 99997,
+        "nodes": 1873,
+        "passed": true
+      },
+      {
+        "title": "卧槽惊雷",
+        "side": 1,
+        "limit": 3,
+        "move": "i7g8",
+        "depth": 2,
+        "score": 99995,
+        "nodes": 166,
+        "passed": true
+      },
+      {
+        "title": "卧槽惊雷",
+        "side": -1,
+        "limit": 3,
+        "move": "a2c1",
+        "depth": 2,
+        "score": 99995,
+        "nodes": 141,
+        "passed": true
+      },
+      {
+        "title": "单车困毙",
+        "side": 1,
+        "limit": 1,
+        "move": "i8f8",
+        "depth": 1,
+        "score": 99999,
+        "nodes": 18,
+        "passed": true
+      },
+      {
+        "title": "单车困毙",
+        "side": -1,
+        "limit": 1,
+        "move": "a1d1",
+        "depth": 1,
+        "score": 99999,
+        "nodes": 18,
+        "passed": true
+      },
+      {
+        "title": "顺炮 · 双车",
+        "side": 1,
+        "limit": 3,
+        "move": "c3f3",
+        "depth": 3,
+        "score": 99995,
+        "nodes": 3267,
+        "passed": true
+      },
+      {
+        "title": "顺炮 · 双车",
+        "side": -1,
+        "limit": 3,
+        "move": "g6d6",
+        "depth": 3,
+        "score": 99995,
+        "nodes": 3031,
+        "passed": true
+      },
+      {
+        "title": "顺炮 · 应将反杀",
+        "side": 1,
+        "limit": 3,
+        "move": "d0e1",
+        "depth": 4,
+        "score": 99995,
+        "nodes": 2611,
+        "passed": true
+      },
+      {
+        "title": "顺炮 · 应将反杀",
+        "side": -1,
+        "limit": 3,
+        "move": "f9e8",
+        "depth": 4,
+        "score": 99995,
+        "nodes": 2492,
+        "passed": true
+      }
+    ],
+    "defense": [
+      {
+        "source": "7688e76",
+        "game": 2,
+        "ply": 67,
+        "side": -1,
+        "move": "e9e8",
+        "nodes": 1709,
+        "score": -76,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 2,
+        "ply": 67,
+        "side": 1,
+        "move": "e0e1",
+        "nodes": 1657,
+        "score": -76,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 2,
+        "ply": 71,
+        "side": -1,
+        "move": "g4f4",
+        "nodes": 6725,
+        "score": -162,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 2,
+        "ply": 71,
+        "side": 1,
+        "move": "c5d5",
+        "nodes": 6739,
+        "score": -162,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 3,
+        "ply": 58,
+        "side": 1,
+        "move": "b5c7",
+        "nodes": 2194,
+        "score": -594,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 3,
+        "ply": 58,
+        "side": -1,
+        "move": "h4g2",
+        "nodes": 2017,
+        "score": -594,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 4,
+        "ply": 69,
+        "side": -1,
+        "move": "f3a3",
+        "nodes": 1706,
+        "score": -1510,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 4,
+        "ply": 69,
+        "side": 1,
+        "move": "d6i6",
+        "nodes": 1952,
+        "score": -1510,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 5,
+        "ply": 67,
+        "side": -1,
+        "move": "a5a0",
+        "nodes": 516,
+        "score": -370,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 5,
+        "ply": 67,
+        "side": 1,
+        "move": "i4i9",
+        "nodes": 458,
+        "score": -370,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 6,
+        "ply": 158,
+        "side": 1,
+        "move": "e1d2",
+        "nodes": 1815,
+        "score": -1258,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 6,
+        "ply": 158,
+        "side": -1,
+        "move": "e8f7",
+        "nodes": 1664,
+        "score": -1258,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 7,
+        "ply": 24,
+        "side": 1,
+        "move": "a0b0",
+        "nodes": 2629,
+        "score": -538,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 7,
+        "ply": 24,
+        "side": -1,
+        "move": "i9h9",
+        "nodes": 2426,
+        "score": -538,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 8,
+        "ply": 32,
+        "side": 1,
+        "move": "g5f5",
+        "nodes": 5033,
+        "score": -99994,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 8,
+        "ply": 32,
+        "side": -1,
+        "move": "c4d4",
+        "nodes": 5870,
+        "score": -99994,
+        "passed": true
+      },
+      {
+        "source": "d9172c5",
+        "game": 5,
+        "ply": 57,
+        "side": -1,
+        "move": "c5e6",
+        "nodes": 3672,
+        "score": -871,
+        "passed": true
+      },
+      {
+        "source": "d9172c5",
+        "game": 5,
+        "ply": 57,
+        "side": 1,
+        "move": "g4e3",
+        "nodes": 3801,
+        "score": -871,
+        "passed": true
+      },
+      {
+        "source": "d9172c5",
+        "game": 7,
+        "ply": 51,
+        "side": -1,
+        "move": "f5g7",
+        "nodes": 5006,
+        "score": -239,
+        "passed": true
+      },
+      {
+        "source": "d9172c5",
+        "game": 7,
+        "ply": 51,
+        "side": 1,
+        "move": "d4c2",
+        "nodes": 5294,
+        "score": -239,
+        "passed": true
+      },
+      {
+        "source": "d9172c5",
+        "game": 7,
+        "ply": 53,
+        "side": -1,
+        "move": "g7e8",
+        "nodes": 3255,
+        "score": -764,
+        "passed": true
+      },
+      {
+        "source": "d9172c5",
+        "game": 7,
+        "ply": 53,
+        "side": 1,
+        "move": "c2e1",
+        "nodes": 2873,
+        "score": -764,
+        "passed": true
+      },
+      {
+        "source": "d9172c5",
+        "game": 8,
+        "ply": 36,
+        "side": 1,
+        "move": "h8e8",
+        "nodes": 2855,
+        "score": -1164,
+        "passed": true
+      },
+      {
+        "source": "d9172c5",
+        "game": 8,
+        "ply": 36,
+        "side": -1,
+        "move": "b1e1",
+        "nodes": 3128,
+        "score": -1164,
+        "passed": true
+      }
+    ]
+  },
+  {
+    "engine": "wasm",
+    "nnue": true,
+    "attacksPassed": 18,
+    "defensesPassed": 24,
+    "attack": [
+      {
+        "title": "双车错",
+        "side": 1,
+        "limit": 1,
+        "move": "i6i9",
+        "depth": 1,
+        "score": 99999,
+        "nodes": 62,
+        "passed": true
+      },
+      {
+        "title": "双车错",
+        "side": -1,
+        "limit": 1,
+        "move": "a3a0",
+        "depth": 1,
+        "score": 99999,
+        "nodes": 38,
+        "passed": true
+      },
+      {
+        "title": "重炮叠影",
+        "side": 1,
+        "limit": 1,
+        "move": "b1e1",
+        "depth": 1,
+        "score": 99999,
+        "nodes": 35,
+        "passed": true
+      },
+      {
+        "title": "重炮叠影",
+        "side": -1,
+        "limit": 1,
+        "move": "h8e8",
+        "depth": 1,
+        "score": 99999,
+        "nodes": 29,
+        "passed": true
+      },
+      {
+        "title": "马后炮",
+        "side": 1,
+        "limit": 1,
+        "move": "h4e4",
+        "depth": 1,
+        "score": 99999,
+        "nodes": 29,
+        "passed": true
+      },
+      {
+        "title": "马后炮",
+        "side": -1,
+        "limit": 1,
+        "move": "b5e5",
+        "depth": 1,
+        "score": 99999,
+        "nodes": 28,
+        "passed": true
+      },
+      {
+        "title": "铁门栓",
+        "side": 1,
+        "limit": 2,
+        "move": "d5c7",
+        "depth": 2,
+        "score": 99997,
+        "nodes": 648,
+        "passed": true
+      },
+      {
+        "title": "铁门栓",
+        "side": -1,
+        "limit": 2,
+        "move": "f4g2",
+        "depth": 2,
+        "score": 99997,
+        "nodes": 657,
+        "passed": true
+      },
+      {
+        "title": "长驱直入",
+        "side": 1,
+        "limit": 2,
+        "move": "h6g8",
+        "depth": 3,
+        "score": 99997,
+        "nodes": 1778,
+        "passed": true
+      },
+      {
+        "title": "长驱直入",
+        "side": -1,
+        "limit": 2,
+        "move": "b3c1",
+        "depth": 3,
+        "score": 99997,
+        "nodes": 1873,
+        "passed": true
+      },
+      {
+        "title": "卧槽惊雷",
+        "side": 1,
+        "limit": 3,
+        "move": "i7g8",
+        "depth": 2,
+        "score": 99995,
+        "nodes": 166,
+        "passed": true
+      },
+      {
+        "title": "卧槽惊雷",
+        "side": -1,
+        "limit": 3,
+        "move": "a2c1",
+        "depth": 2,
+        "score": 99995,
+        "nodes": 141,
+        "passed": true
+      },
+      {
+        "title": "单车困毙",
+        "side": 1,
+        "limit": 1,
+        "move": "i8f8",
+        "depth": 1,
+        "score": 99999,
+        "nodes": 18,
+        "passed": true
+      },
+      {
+        "title": "单车困毙",
+        "side": -1,
+        "limit": 1,
+        "move": "a1d1",
+        "depth": 1,
+        "score": 99999,
+        "nodes": 18,
+        "passed": true
+      },
+      {
+        "title": "顺炮 · 双车",
+        "side": 1,
+        "limit": 3,
+        "move": "c3f3",
+        "depth": 3,
+        "score": 99995,
+        "nodes": 3267,
+        "passed": true
+      },
+      {
+        "title": "顺炮 · 双车",
+        "side": -1,
+        "limit": 3,
+        "move": "g6d6",
+        "depth": 3,
+        "score": 99995,
+        "nodes": 3031,
+        "passed": true
+      },
+      {
+        "title": "顺炮 · 应将反杀",
+        "side": 1,
+        "limit": 3,
+        "move": "d0e1",
+        "depth": 4,
+        "score": 99995,
+        "nodes": 2611,
+        "passed": true
+      },
+      {
+        "title": "顺炮 · 应将反杀",
+        "side": -1,
+        "limit": 3,
+        "move": "f9e8",
+        "depth": 4,
+        "score": 99995,
+        "nodes": 2492,
+        "passed": true
+      }
+    ],
+    "defense": [
+      {
+        "source": "7688e76",
+        "game": 2,
+        "ply": 67,
+        "side": -1,
+        "move": "e9e8",
+        "nodes": 1709,
+        "score": -76,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 2,
+        "ply": 67,
+        "side": 1,
+        "move": "e0e1",
+        "nodes": 1657,
+        "score": -76,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 2,
+        "ply": 71,
+        "side": -1,
+        "move": "g4f4",
+        "nodes": 6725,
+        "score": -162,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 2,
+        "ply": 71,
+        "side": 1,
+        "move": "c5d5",
+        "nodes": 6739,
+        "score": -162,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 3,
+        "ply": 58,
+        "side": 1,
+        "move": "b5c7",
+        "nodes": 2194,
+        "score": -594,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 3,
+        "ply": 58,
+        "side": -1,
+        "move": "h4g2",
+        "nodes": 2017,
+        "score": -594,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 4,
+        "ply": 69,
+        "side": -1,
+        "move": "f3a3",
+        "nodes": 1706,
+        "score": -1510,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 4,
+        "ply": 69,
+        "side": 1,
+        "move": "d6i6",
+        "nodes": 1952,
+        "score": -1510,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 5,
+        "ply": 67,
+        "side": -1,
+        "move": "a5a0",
+        "nodes": 516,
+        "score": -370,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 5,
+        "ply": 67,
+        "side": 1,
+        "move": "i4i9",
+        "nodes": 458,
+        "score": -370,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 6,
+        "ply": 158,
+        "side": 1,
+        "move": "e1d2",
+        "nodes": 1815,
+        "score": -1258,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 6,
+        "ply": 158,
+        "side": -1,
+        "move": "e8f7",
+        "nodes": 1664,
+        "score": -1258,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 7,
+        "ply": 24,
+        "side": 1,
+        "move": "a0b0",
+        "nodes": 2629,
+        "score": -538,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 7,
+        "ply": 24,
+        "side": -1,
+        "move": "i9h9",
+        "nodes": 2426,
+        "score": -538,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 8,
+        "ply": 32,
+        "side": 1,
+        "move": "g5f5",
+        "nodes": 5033,
+        "score": -99994,
+        "passed": true
+      },
+      {
+        "source": "7688e76",
+        "game": 8,
+        "ply": 32,
+        "side": -1,
+        "move": "c4d4",
+        "nodes": 5870,
+        "score": -99994,
+        "passed": true
+      },
+      {
+        "source": "d9172c5",
+        "game": 5,
+        "ply": 57,
+        "side": -1,
+        "move": "c5e6",
+        "nodes": 3672,
+        "score": -871,
+        "passed": true
+      },
+      {
+        "source": "d9172c5",
+        "game": 5,
+        "ply": 57,
+        "side": 1,
+        "move": "g4e3",
+        "nodes": 3801,
+        "score": -871,
+        "passed": true
+      },
+      {
+        "source": "d9172c5",
+        "game": 7,
+        "ply": 51,
+        "side": -1,
+        "move": "f5g7",
+        "nodes": 5006,
+        "score": -239,
+        "passed": true
+      },
+      {
+        "source": "d9172c5",
+        "game": 7,
+        "ply": 51,
+        "side": 1,
+        "move": "d4c2",
+        "nodes": 5294,
+        "score": -239,
+        "passed": true
+      },
+      {
+        "source": "d9172c5",
+        "game": 7,
+        "ply": 53,
+        "side": -1,
+        "move": "g7e8",
+        "nodes": 3255,
+        "score": -764,
+        "passed": true
+      },
+      {
+        "source": "d9172c5",
+        "game": 7,
+        "ply": 53,
+        "side": 1,
+        "move": "c2e1",
+        "nodes": 2873,
+        "score": -764,
+        "passed": true
+      },
+      {
+        "source": "d9172c5",
+        "game": 8,
+        "ply": 36,
+        "side": 1,
+        "move": "h8e8",
+        "nodes": 2855,
+        "score": -1164,
+        "passed": true
+      },
+      {
+        "source": "d9172c5",
+        "game": 8,
+        "ply": 36,
+        "side": -1,
+        "move": "b1e1",
+        "nodes": 3128,
+        "score": -1164,
+        "passed": true
+      }
+    ]
+  }
+]

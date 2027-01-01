@@ -22,6 +22,8 @@ import { useRoom } from './room.ts'
 import './board.css'
 import './style.css'
 
+const createEngineWorker = () => new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })
+const searchEngine = new URLSearchParams(location.search).get('engine') ?? 'wasm'
 const titles: Record<string, string> = {
   new: '新对局',
   settings: '对弈设置',
@@ -174,7 +176,7 @@ function App() {
     !live.id && !local.result && ['ai', 'puzzle'].includes(local.mode) && turn(local) !== local.side
   useEffect(() => {
     if (!thinking) return
-    const w = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })
+    const w = createEngineWorker()
     const start = Date.now()
     let handle: number
     w.onmessage = ({ data }) => {
@@ -190,7 +192,7 @@ function App() {
       )
     }
     w.postMessage({
-      engine: new URLSearchParams(location.search).get('engine'),
+      engine: searchEngine,
       b: local.steps.at(-1)!.board,
       side: turn(local),
       level: local.level,
@@ -207,14 +209,14 @@ function App() {
   }, [thinking, local])
   useEffect(() => {
     if (!busy) return
-    const w = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })
+    const w = createEngineWorker()
     w.onmessage = ({ data }) => {
       suggest(data.line)
       setBusy(false)
       if (!data.line.length) say('当前局面无解，请悔棋重试')
     }
     w.postMessage({
-      engine: new URLSearchParams(location.search).get('engine'),
+      engine: searchEngine,
       b: board,
       side,
       level: 3,

@@ -209,3 +209,42 @@ mod tests {
         }
     }
 }
+
+#[cfg(all(test, target_arch = "x86_64", not(feature = "scalar")))]
+#[test]
+#[ignore = "run with --release --ignored --nocapture on a quiet host"]
+fn time_dot() {
+    use std::{hint::black_box, time::Instant};
+    const REPEATS: usize = 2048;
+    fn measure(kernel: fn(&Row) -> i32) -> (u128, i64) {
+        let start = Instant::now();
+        let mut sum = 0_i64;
+        for _ in 0..REPEATS {
+            for row in &MODEL.rows {
+                sum += black_box(kernel(black_box(row))) as i64;
+            }
+        }
+        (start.elapsed().as_nanos(), sum)
+    }
+    let mut scalar = vec![];
+    let mut sse2 = vec![];
+    for n in 0..11 {
+        let (a, b) = if n % 2 == 0 {
+            (measure(reference), measure(dot))
+        } else {
+            let b = measure(dot);
+            (measure(reference), b)
+        };
+        assert_eq!(a.1, b.1);
+        if n > 0 {
+            scalar.push(a.0);
+            sse2.push(b.0);
+        }
+    }
+    println!(
+        "{{\"callsPerRound\":{},\"scalarNs\":{:?},\"sse2Ns\":{:?}}}",
+        REPEATS * MODEL.rows.len(),
+        scalar,
+        sse2
+    );
+}

@@ -20,6 +20,11 @@ for (const [file, book, continuations] of [
   ['phase8-fairy-validation', validationOpenings, false],
   ['phase8-baseline-fairy', validationOpenings, false],
   ['phase8-vs-3bbe211', validationOpenings, false],
+  ['phase9-vs-057d9aa', validationOpenings, false],
+  ['phase9-wasm-vs-057d9aa', validationOpenings, false],
+  ['phase9-fairy', validationOpenings, false],
+  ['phase9-wasm-fairy', validationOpenings, false],
+  ['phase9-baseline-fairy', validationOpenings, false],
   ['arena-44b7a79', validationOpenings, false],
 ] as const) {
   test(file + ' games replay to the reported results, including continuations', () => {

@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { loadEngine } from '../src/wasm.ts'
 import { readProfile } from './profile.ts'
 // Compare with a trusted local search() module or a UCI Xiangqi executable.
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads'
@@ -12,6 +14,11 @@ import { pairedScore } from './pairs.ts'
 const [reference, time = '60', limit = '240', suite = 'classic', jobs = '1', weightsFile] =
   process.argv.slice(2)
 const { evaluator, candidateNetwork } = readProfile(weightsFile)
+// Optional native candidate. Keep the historical TS-only CLI unchanged.
+const native = process.env.YIJING_NATIVE
+const web = process.env.YIJING_WASM
+if ((native && web) || ((native || web) && weightsFile))
+  throw new Error('Select one Rust backend with the compiled default evaluator')
 const external = reference?.startsWith('uci:')
 const book =
   suite === 'validation' ? validationOpenings : suite === 'extended' ? matchOpenings : openings
@@ -32,6 +39,7 @@ const totals = { win: 0, draw: 0, loss: 0, unfinished: 0 }
 type GameRecord = Awaited<ReturnType<typeof playGame>>
 
 async function playGame(
+  candidate: typeof search | UciOpponent,
   baseline: typeof search | UciOpponent,
   opening: (typeof openings)[number],
   color: number,
@@ -43,6 +51,7 @@ async function playGame(
     if (next === game) throw new Error('Illegal move in ' + opening.name + ': ' + JSON.stringify(m))
     game = next
   }
+  if (candidate instanceof UciOpponent) await candidate.newGame()
   if (baseline instanceof UciOpponent) await baseline.newGame()
   for (const m of opening.history) apply(m)
   const elapsed = [0, 0],
@@ -50,7 +59,7 @@ async function playGame(
   for (let ply = 0; ply < maxPlies && !game.result; ply++) {
     const side = turn(game)
     const player = side === color ? 0 : 1
-    const engine = player === 0 ? search : baseline
+    const engine = player === 0 ? candidate : baseline
     const board = game.steps.at(-1)!.board.slice()
     const previous = game.steps.slice(-11, -1).map((step) => step.board.join())
     const start = performance.now()
@@ -94,24 +103,37 @@ async function playPairs(worker: number) {
   const baseline: typeof search | UciOpponent = external
     ? new UciOpponent(resolve(reference.slice(4)))
     : (await import(pathToFileURL(resolve(reference)).href)).search
+  const wasm = web ? loadEngine(new Uint8Array(readFileSync(web))) : undefined
+  const candidate: typeof search | UciOpponent = native
+    ? new UciOpponent(resolve(native))
+    : wasm
+      ? (board, side, _level, previous, budget) => wasm(board, side, 7, budget, false, previous).move
+      : search
   try {
+    const name =
+      candidate instanceof UciOpponent
+        ? await candidate.initialize()
+        : wasm
+          ? 'Yijing 0.9 WASM'
+          : undefined
     let id = reference
     if (baseline instanceof UciOpponent) id = 'uci:' + (await baseline.initialize())
     else {
       if (typeof baseline !== 'function') throw new Error('Reference must export search()')
       baseline(initial.slice(), 1, 2, [], timeMs)
     }
-    search(initial.slice(), 1, 2, [], timeMs, evaluator)
+    if (!(candidate instanceof UciOpponent)) candidate(initial.slice(), 1, 2, [], timeMs, evaluator)
     const games: GameRecord[] = []
     for (let i = worker; i < book.length; i += workers) {
       for (const color of i % 2 ? [-1, 1] : [1, -1]) {
-        const game = await playGame(baseline, book[i], color)
+        const game = await playGame(candidate, baseline, book[i], color)
         games.push(game)
         console.error(game.opening, color, game.result, game.reason)
       }
     }
-    return { games, id, model: candidateNetwork?.sha256 }
+    return { games, id, name, model: candidateNetwork?.sha256 }
   } finally {
+    if (candidate instanceof UciOpponent) candidate.close()
     if (baseline instanceof UciOpponent) baseline.close()
   }
 }
@@ -155,6 +177,7 @@ if (!isMainThread) {
     JSON.stringify(
       {
         node: process.version,
+        candidate: groups[0].name,
         reference: groups[0].id,
         candidateWeights: evaluator?.weights,
         candidateNetwork,

@@ -9,7 +9,7 @@ test('three-ply search avoids two-move forced losses in both orientations', () =
   const outcomes = defensiveTactics()
   assert.equal(outcomes.length, 24)
   for (const r of outcomes) assert.ok(r.passed, JSON.stringify(r))
-  assert.ok(outcomes.some((r) => r.defenseExtensions > 0))
+  assert.ok(outcomes.some((r) => (r.defenseExtensions ?? 0) > 0))
 })
 
 test('pruning margins preserve the full-depth choice in historical disagreements', () => {
