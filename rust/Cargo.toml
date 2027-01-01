@@ -11,3 +11,7 @@ crate-type = ["rlib", "cdylib"]
 lto = "thin"
 codegen-units = 1
 panic = "abort"
+
+[features]
+# Reference path for checking the native vector kernel.
+scalar = []

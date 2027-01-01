@@ -91,7 +91,10 @@ static MODEL: Model = {
         i += 1;
     }
     expect(&mut pos, b"]}");
-    assert!(pos == JSON.len() || (pos + 1 == JSON.len() && JSON[pos] == b'\n'));
+    while pos < JSON.len() {
+        assert!(JSON[pos].is_ascii_whitespace());
+        pos += 1;
+    }
     m
 };
 
@@ -146,12 +149,63 @@ impl Accumulator {
     }
 
     pub(super) fn red_score(&self) -> i32 {
-        let mut sum = 0;
-        for i in 0..HIDDEN {
-            let activation = self.0[i].clamp(0, 256) - self.0[i + HIDDEN].clamp(0, 256);
-            sum += activation * MODEL.output[i];
-        }
+        let sum = dot(&self.0);
         // 256 × 16 quantization scale. Round ties away from zero.
         sum.signum() * ((sum.abs() + 2048) / 4096).min(96)
+    }
+}
+
+#[cfg(any(test, not(target_arch = "x86_64"), feature = "scalar"))]
+#[inline]
+fn reference(row: &Row) -> i32 {
+    (0..HIDDEN)
+        .map(|i| {
+            let activation = row[i].clamp(0, 256) - row[i + HIDDEN].clamp(0, 256);
+            activation * MODEL.output[i]
+        })
+        .sum()
+}
+
+#[cfg(any(not(target_arch = "x86_64"), feature = "scalar"))]
+use reference as dot;
+
+// SSE2 is baseline on x86-64. Saturating narrowing before clipping is
+// exact, since [0,256] lies inside i16. |weight| <= 8192 and 16 terms
+// keep both the pairwise multiply-add and the final sum within i32.
+#[cfg(all(target_arch = "x86_64", not(feature = "scalar")))]
+#[inline]
+fn dot(row: &Row) -> i32 {
+    use std::arch::x86_64::*;
+    // SAFETY: each load reads four consecutive i32 values. Each pack
+    // reads eight, at offsets 0/8 in arrays of 16, or 0/8/16/24 in 32.
+    unsafe {
+        let pack = |p: *const i32| {
+            _mm_packs_epi32(_mm_loadu_si128(p.cast()), _mm_loadu_si128(p.add(4).cast()))
+        };
+        let clip = |v| _mm_min_epi16(_mm_max_epi16(v, _mm_setzero_si128()), _mm_set1_epi16(256));
+        let mut total = _mm_setzero_si128();
+        for i in [0, 8] {
+            let p = row.as_ptr().add(i);
+            let diff = _mm_sub_epi16(clip(pack(p)), clip(pack(p.add(HIDDEN))));
+            let weights = pack(MODEL.output.as_ptr().add(i));
+            total = _mm_add_epi32(total, _mm_madd_epi16(diff, weights));
+        }
+        let mut lanes = [0i32; 4];
+        _mm_storeu_si128(lanes.as_mut_ptr().cast(), total);
+        lanes.iter().sum()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn vector_matches_reference_before_rounding() {
+        for mut row in MODEL.rows {
+            for i in 0..row.len() {
+                row[i] = [i32::MIN, -1, 0, 255, 256, 257, 65536, i32::MAX][i % 8];
+                assert_eq!(dot(&row), reference(&row));
+            }
+        }
     }
 }

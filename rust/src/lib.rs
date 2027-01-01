@@ -15,3 +15,6 @@ fn now_ms() -> f64 {
 }
 
 pub mod eval;
+
+#[cfg(not(target_arch = "wasm32"))]
+pub mod smp;
