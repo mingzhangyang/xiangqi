@@ -1,6 +1,14 @@
 import { useState, useEffect, useRef } from 'react'
 import type { Game } from './game.ts'
-export type Room = { game: Game; side: number; joined: boolean; online: boolean; offset: number }
+import type { Offer } from './offers.ts'
+export type Room = {
+  offer?: Offer
+  game: Game
+  side: number
+  joined: boolean
+  online: boolean
+  offset: number
+}
 export function useRoom() {
   const [id, setId] = useState(new URLSearchParams(location.search).get('room') || '')
   const [status, setStatus] = useState('')
@@ -50,7 +58,8 @@ export function useRoom() {
     }
   }, [id])
   function send(message: object) {
-    if (socket.current?.readyState === 1) socket.current.send(JSON.stringify(message))
+    if (socket.current?.readyState === 1)
+      socket.current.send(JSON.stringify({ ...message, gameId: room?.game.id }))
   }
   return { id, room, enter, send, status }
 }

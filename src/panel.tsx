@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react'
 import {
   Swords,
+  GitBranch,
+  Handshake,
   ChevronDown,
   Clock3,
   ScrollText,
@@ -21,7 +23,8 @@ import {
   ArrowLeft,
   Target,
 } from 'lucide-react'
-import { type Game, clock, formatTime, turn, levels, modes } from './game.ts'
+import { useTimes } from './useTimes.ts'
+import { type Game, formatTime, turn, levels, modes } from './game.ts'
 import { sideName } from './engine.ts'
 import { puzzles } from './puzzles.ts'
 import { download } from './util.ts'
@@ -29,20 +32,24 @@ import type { Room } from './room.ts'
 
 export function Duel({
   g,
+  status,
+  studying,
   flip,
-  now,
+  offset,
   open,
   room,
   review,
 }: {
   g: Game
+  status: string
+  studying: boolean
   flip: boolean
-  now: number
+  offset?: number
   open: () => void
   room?: Room
   review: boolean
 }) {
-  const times = clock(g, now)
+  const times = useTimes(g, offset)
   const puzzle = g.mode === 'puzzle',
     human = room?.side ?? g.side
   function player(side: number) {
@@ -71,6 +78,9 @@ export function Duel({
             <i className={side > 0 ? 'red' : 'black'} />
             {sideName(side)}
             {waiting ? ' · 离线' : ''}
+            {active && !waiting && (
+              <span className="turn-label">{studying ? '实战行棋' : '行棋中'}</span>
+            )}
           </div>
         </div>
         <div className={'timer ' + (g.minutes && time <= 30000 ? 'low' : '')}>
@@ -88,21 +98,22 @@ export function Duel({
           {puzzle ? puzzles[g.puzzle!].title : modes[g.mode]}
           {!review && <ChevronDown size={16} />}
         </button>
-        <span className="limit">
-          {puzzle ? (
-            puzzles[g.puzzle!].limit + ' 步杀'
-          ) : (
-            <>
-              <Clock3 size={16} />
-              {g.minutes ? g.minutes + ' 分钟' : '不限时'}
-            </>
-          )}
+        <span className={status ? 'limit notice' : 'limit'} role="status">
+          {status ||
+            (puzzle ? (
+              puzzles[g.puzzle!].limit + ' 步杀'
+            ) : (
+              <>
+                <Clock3 size={16} />
+                {g.minutes ? g.minutes + ' 分钟' : '不限时'}
+              </>
+            ))}
         </span>
       </div>
       {player(flip ? 1 : -1)}
-      <div className="vs">
+      <div className="vs" aria-hidden>
         <i />
-        VS
+        <span>对</span>
         <i />
       </div>
       {player(flip ? -1 : 1)}
@@ -198,8 +209,12 @@ export function History({ g, index, go, playing, toggle }: HistoryProps) {
 }
 
 interface ActionsProps {
+  draw?: string
+  disableDraw: boolean
   disableUndo: boolean
   disableHint: boolean
+  allowStudy: boolean
+  disableStudy: boolean
   over: boolean
   room: boolean
   review: boolean
@@ -208,8 +223,12 @@ interface ActionsProps {
   run: (action: string) => void
 }
 export function Actions({
+  draw,
+  disableDraw,
   disableUndo,
   disableHint,
+  allowStudy,
+  disableStudy,
   over,
   room,
   review,
@@ -231,10 +250,24 @@ export function Actions({
             悔棋
           </button>
         )}
-        <button disabled={disableHint} onClick={() => run('hint')}>
-          <Lightbulb />
-          提示
-        </button>
+        {draw && (
+          <button disabled={disableDraw} onClick={() => run('draw')}>
+            <Handshake />
+            {draw}
+          </button>
+        )}
+        {!room && (
+          <button disabled={disableHint} onClick={() => run('hint')}>
+            <Lightbulb />
+            提示
+          </button>
+        )}
+        {allowStudy && (
+          <button disabled={disableStudy} title="从棋盘所示局面试走" onClick={() => run('study')}>
+            <GitBranch />
+            试走
+          </button>
+        )}
         <button onClick={() => run('flip')}>
           <FlipVertical2 />
           翻转

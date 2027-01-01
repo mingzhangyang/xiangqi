@@ -193,7 +193,7 @@
   inset: 2%;
   box-shadow: 0 0 0.7cqw #ff9c1d;
 }
-.target:empty::after {
+.target:not(:has(.piece))::after {
   inset: 37%;
   background: #ffd987;
   border: 0.25cqw solid #946222;
@@ -230,4 +230,33 @@
   70% {
     transform: scale(0.98);
   }
+}
+.arrow {
+  color: #83ffe2;
+}
+.arrow.threat {
+  color: #ff6747;
+  filter: drop-shadow(0 1px 1px #47150e);
+}
+.cell.exposed::after {
+  border-color: #ff684c;
+  border-style: dashed;
+  box-shadow: 0 0 0 0.2cqw #8f3014;
+}
+.cell.exposed:not(:has(.piece))::after {
+  border-radius: 2px;
+  background: #e24727;
+  transform: rotate(45deg);
+  border: 1px solid #fff7ec;
+}
+.app .board .cell.hovered::after {
+  inset: 6%;
+  background: #70ffd44a;
+  border: 0.45cqw solid var(--gold);
+}
+.origin {
+  position: absolute;
+}
+.target .origin {
+  display: none;
 }

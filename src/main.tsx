@@ -1,15 +1,7 @@
 import { createRoot } from 'react-dom/client'
-import { useEffect, useState, useRef } from 'react'
-import {
-  Swords,
-  BookOpen,
-  Target,
-  Volume2,
-  VolumeX,
-  Maximize,
-  Minimize,
-  Settings as Cog,
-} from 'lucide-react'
+import { useEffect, useState, useRef, useMemo } from 'react'
+import { Scene } from './Scene.tsx'
+import { useOpponent, useForecast } from './engineClient.ts'
 import { Forecast } from './Forecast.tsx'
 import { ChessBoard } from './Board.tsx'
 import { Duel, History, Actions } from './panel.tsx'
@@ -19,12 +11,26 @@ import { type Move, moves, checked, sideName, play } from './engine.ts'
 import { read, write, sound, archive } from './util.ts'
 import { puzzles } from './puzzles.ts'
 import { useRoom } from './room.ts'
+import { StudyPanel, PositionDetails } from './Study.tsx'
+import {
+  type Study,
+  openTree,
+  inspectPosition,
+  exposedTargets,
+  extend,
+  rewind,
+  choices,
+} from './study.ts'
+import { FocusTools } from './Focus.tsx'
 import './board.css'
 import './style.css'
+import './scene.css'
+import './workbench.css'
 
-const createEngineWorker = () => new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })
-const searchEngine = new URLSearchParams(location.search).get('engine') ?? 'wasm'
 const titles: Record<string, string> = {
+  draw: '提议和棋',
+  offer: '好友请求',
+  position: '局面详情',
   new: '新对局',
   settings: '对弈设置',
   puzzles: '残局挑战',
@@ -51,38 +57,62 @@ function App() {
   const hint = line[0]
   const [busy, setBusy] = useState(false)
   const [reversed, reverse] = useState(false)
-  const [full, setFull] = useState(false)
+  const [tree, setStudy] = useState<Study>()
+  const study = tree?.game
+  const [focus, setFocus] = useState(false)
+  const focusButton = useRef<HTMLButtonElement>(null)
   const [message, say] = useState('')
-  const [now, tick] = useState(Date.now)
   const [cursor, seek] = useState<number | null>(null),
     [playing, auto] = useState(false)
   const [pendingPuzzle, pickPuzzle] = useState(0)
   const [closed, dismiss] = useState('')
   const last = g.steps.length - 1,
     index = cursor === null ? last : Math.min(last, cursor)
-  const step = g.steps[index],
+  const step = study?.steps.at(-1) ?? g.steps[index],
     board = step.board,
-    side = index % 2 ? -1 : 1
+    side = study ? turn(study) : index % 2 ? -1 : 1
+  const analysis = useMemo(
+    () =>
+      study
+        ? inspectPosition(board, side, study.steps.length > index + 1 ? step.move : undefined)
+        : undefined,
+    [study, index, board, side],
+  )
   const puzzle = g.mode === 'puzzle'
   const mine = room?.side ?? g.side,
     flip = (mine === -1) !== reversed
   const waiting = g.mode === 'room' && (!room?.joined || !!live.status)
-  const canMove =
-    !preview &&
-    !review &&
-    cursor === null &&
-    !g.result &&
-    !waiting &&
-    !live.status &&
-    (g.mode === 'local' || side === mine)
-  const legal = selected >= 0 && canMove ? moves(board, side, selected) : []
+  const canMove = study
+    ? !study.result
+    : !preview &&
+      !review &&
+      cursor === null &&
+      !g.result &&
+      !waiting &&
+      !live.status &&
+      (g.mode === 'local' || side === mine)
+  const legal = useMemo(
+    () => (selected >= 0 && canMove ? moves(board, side, selected) : []),
+    [selected, canMove, board, side],
+  )
+  const exposed = useMemo(
+    () => (study && prefs.targets ? exposedTargets(board, legal) : undefined),
+    [study, legal, prefs.targets],
+  )
   const danger = checked(board, side)
   const active = !current.result && (current.steps.length > 1 || !!live.room)
   const resultOpen = !!current.result && !review && closed !== current.id && (!live.id || live.room)
+  const offer = live.room?.offer
+  const incoming = offer && offer.from !== live.room?.side
+  function answer(accept = false) {
+    live.send({ answer: accept ? 'accept' : 'decline', offerId: offer?.id })
+  }
   const dialog =
     live.id && (!live.room || live.status.includes('另一个页面') || live.status.includes('失效'))
       ? 'connect'
-      : modal || (resultOpen ? 'result' : '')
+      : incoming
+        ? 'offer'
+        : modal || (resultOpen ? 'result' : '')
   function reset() {
     select(-1)
     suggest([])
@@ -90,7 +120,20 @@ function App() {
     setBusy(false)
     say('')
   }
+  const undoDisabled =
+    !!review ||
+    cursor !== null ||
+    last < (g.mode === 'local' || turn(g) !== mine ? 1 : 2) ||
+    g.result?.reason === '双方议和' ||
+    g.result?.reason === '认输' ||
+    g.result?.reason === '超时'
+  function exitFocus() {
+    setFocus(false)
+    requestAnimationFrame(() => focusButton.current?.focus({ preventScroll: true }))
+  }
   function toLive() {
+    setStudy(undefined)
+    setFocus(false)
     reset()
     auto(false)
     seek(null)
@@ -104,6 +147,10 @@ function App() {
     reset()
   }
   function close() {
+    if (dialog === 'offer') {
+      answer()
+      return
+    }
     if (dialog === 'connect') {
       live.enter('')
       toLive()
@@ -116,6 +163,9 @@ function App() {
     setPrefs({ ...prefs, [k]: !prefs[k] })
   }
   useEffect(() => {
+    document
+      .querySelector('meta[name=theme-color]')
+      ?.setAttribute('content', prefs.night ? '#0c1624' : '#f7efde')
     write('prefs', prefs)
   }, [prefs])
   useEffect(() => {
@@ -129,28 +179,30 @@ function App() {
     }
   }, [current])
   useEffect(() => {
-    const fullscreen = () => setFull(!!document.fullscreenElement)
     const press = (e: KeyboardEvent) => {
       if (document.querySelector('dialog[open]')) return
-      if (e.key === 'Escape') reset()
+      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return
+      if (e.key === 'Escape') {
+        if (selected < 0 && !hint && !busy) {
+          if (focus) exitFocus()
+          if (study) setStudy(undefined)
+        }
+        reset()
+      }
+      if (study || focus) return
       if (e.key === 'ArrowLeft' && index) go(index - 1)
       if (e.key === 'ArrowRight' && index < last) go(index + 1)
     }
-    document.addEventListener('fullscreenchange', fullscreen)
     document.addEventListener('keydown', press)
     return () => {
-      document.removeEventListener('fullscreenchange', fullscreen)
       document.removeEventListener('keydown', press)
     }
-  }, [index, last])
+  }, [index, last, focus, study, selected, hint, busy])
   useEffect(() => {
-    const t = setInterval(() => {
-      const time = Date.now()
-      tick(time)
-      if (!live.id) setLocal((game) => timeout(game, time))
-    }, 300)
+    if (live.id || !local.since || local.result || !local.minutes) return
+    const t = setInterval(() => setLocal((game) => timeout(game)), 250)
     return () => clearInterval(t)
-  }, [live.id])
+  }, [live.id, local.since, local.minutes, local.result])
   useEffect(() => {
     if (message) {
       const t = setTimeout(() => say(''), 2450)
@@ -166,69 +218,37 @@ function App() {
   useEffect(() => {
     const prev = before.current
     before.current = current
+    if (prev.id !== current.id && live.room && prev.mode === 'room' && prev.result) {
+      toLive()
+      say('已交换先后手，红方先行')
+    }
+    if (current.result && !prev.result && (modal === 'draw' || modal === 'resign')) show('')
     if (prev.id === current.id && current.steps.length > prev.steps.length) {
       const m = current.steps.at(-1)!.move!
       if (prefs.sound) sound(!!prev.steps.at(-1)!.board[m.to])
-      if (!review) reset()
+      if (!review && !study) reset()
+      if (!review && prefs.haptic && (current.mode === 'local' || turn(prev) === mine))
+        navigator.vibrate?.(prev.steps.at(-1)!.board[m.to] ? 25 : 10)
     }
   }, [current])
-  const thinking =
-    !live.id && !local.result && ['ai', 'puzzle'].includes(local.mode) && turn(local) !== local.side
   useEffect(() => {
-    if (!thinking) return
-    const w = createEngineWorker()
-    const start = Date.now()
-    let handle: number
-    w.onmessage = ({ data }) => {
-      handle = window.setTimeout(
-        () => {
-          setLocal((old) => {
-            if (old !== local) return old
-            const next = makeMove(old, data.move)
-            return data.failed ? finish(next, -1, '未能在限定步数内取胜') : next
-          })
-        },
-        Math.max(40, 650 - (Date.now() - start)),
-      )
+    if (current.result && !review) {
+      if (modal === 'position') show('')
+      setStudy(undefined)
+      setFocus(false)
+      reset()
     }
-    w.postMessage({
-      engine: searchEngine,
-      b: local.steps.at(-1)!.board,
-      side: turn(local),
-      level: local.level,
-      previous: local.steps.slice(-11, -1).map((v) => v.board.join()),
-      remaining:
-        local.mode === 'puzzle'
-          ? puzzles[local.puzzle!].limit - Math.floor(local.steps.length / 2)
-          : undefined,
-    })
-    return () => {
-      clearTimeout(handle)
-      w.terminate()
-    }
-  }, [thinking, local])
-  useEffect(() => {
-    if (!busy) return
-    const w = createEngineWorker()
-    w.onmessage = ({ data }) => {
-      suggest(data.line)
-      setBusy(false)
-      if (!data.line.length) say('当前局面无解，请悔棋重试')
-    }
-    w.postMessage({
-      engine: searchEngine,
-      b: board,
-      side,
-      level: 3,
-      forecast: true,
-      previous: g.steps
-        .slice(0, index)
-        .slice(-10)
-        .map((step) => step.board.join()),
-      remaining: puzzle && side === 1 ? puzzles[g.puzzle!].limit - index / 2 : undefined,
-    })
-    return () => w.terminate()
-  }, [busy, board])
+  }, [current.result?.reason, review])
+  const thinking = useOpponent(local, setLocal, !!live.id)
+  useForecast({
+    busy,
+    game: g,
+    index: study ? study.steps.length - 1 : index,
+    study,
+    setBusy,
+    suggest,
+    say,
+  })
   async function start(options: Options) {
     if (options.mode === 'room') {
       const r = await fetch('/api/rooms', {
@@ -251,6 +271,14 @@ function App() {
   function loadPuzzle(i: number) {
     void start({ ...defaults, mode: 'puzzle', puzzle: i, minutes: 0 })
   }
+  function studyMove(move: Move) {
+    if (!tree) return
+    const next = extend(tree, move)
+    if (next === tree) return
+    if (prefs.sound) sound(!!board[move.to])
+    reset()
+    setStudy(next)
+  }
   function action(i: number) {
     if (prefs.sound) sound(false, true)
     if (preview) {
@@ -261,19 +289,20 @@ function App() {
       reset()
       return
     }
-    if (live.status) {
+    if (!study && live.status) {
       say(live.status)
       return
     }
-    if (review || cursor !== null) {
+    if (!study && (review || cursor !== null)) {
       say('正在回看棋谱')
       return
     }
-    if (g.result) {
+    if (study?.result) return
+    if (!study && g.result) {
       dismiss('')
       return
     }
-    if (waiting) {
+    if (!study && waiting) {
       show('invite')
       return
     }
@@ -295,11 +324,22 @@ function App() {
       say(checked(play(board, { from: selected, to: i }), side) ? '请注意将帅安全' : '此处不可落子')
       return
     }
+    if (study) return studyMove(move)
     reset()
     if (room) live.send({ move })
     else setLocal(makeMove(g, move))
   }
   function run(a: string) {
+    if (a === 'draw' && offer) {
+      answer()
+      return
+    }
+    if (a === 'study') {
+      reset()
+      auto(false)
+      setStudy(study ? undefined : line.slice(0, preview).reduce(extend, openTree(g, index)))
+      return
+    }
     if (a === 'exit') {
       toLive()
       return
@@ -336,95 +376,69 @@ function App() {
     }
     show(a)
   }
+  const allowStudy = !live.id || !!current.result
   const winner = g.result?.winner
   const resultText =
     winner === 0 ? '和棋' : puzzle ? (winner === 1 ? '破局成功' : '挑战未成') : sideName(winner!) + '胜'
   const status =
     message ||
-    (!review && live.status) ||
-    (busy
-      ? '正在分析…'
-      : hint
-        ? ''
-        : cursor !== null || review
-          ? ''
-          : g.result
-            ? resultText
-            : danger
-              ? '将军！' + sideName(side) + '应将'
-              : thinking
-                ? '玄策正在思考…'
-                : waiting
-                  ? '等待好友入座'
-                  : '')
+    (study
+      ? ''
+      : (!review && live.status) ||
+        (busy
+          ? '正在分析…'
+          : hint
+            ? ''
+            : cursor !== null || review
+              ? ''
+              : g.result
+                ? resultText
+                : danger
+                  ? '将军！' + sideName(side) + '应将'
+                  : thinking
+                    ? '玄策正在思考…'
+                    : waiting
+                      ? '等待好友入座'
+                      : ''))
   return (
-    <>
-      <div className="world" />
-      {prefs.motion && (
-        <div className="sparks" aria-hidden>
-          {Array.from({ length: 32 }, (_, i) => (
-            <i
-              key={i}
-              style={{
-                left: ((i * 97) % 101) + '%',
-                bottom: ((i * 43) % 53) + '%',
-                animationDelay: -i * 2.73 + 's',
-                animationDuration: 9 + (i % 9) + 's',
-              }}
-            />
-          ))}
-        </div>
-      )}
-      <header>
-        <div className="logo">
-          <img src="/mark.svg" alt="" />
-          弈境<span>象棋</span>
-        </div>
-        <nav>
-          <button
-            className={!puzzle && !review ? 'on' : ''}
-            onClick={() => (review ? toLive() : show('new'))}
-          >
-            <Swords />
-            对弈
-          </button>
-          <button className={puzzle && !review ? 'on' : ''} onClick={() => show('puzzles')}>
-            <Target />
-            残局挑战
-          </button>
-          <button className={review ? 'on' : ''} onClick={() => show('games')}>
-            <BookOpen />
-            棋谱库
-          </button>
-        </nav>
-        <div className="controls">
-          <button
-            className="icon"
-            title={prefs.sound ? '静音' : '开启声音'}
-            onClick={() => change('sound')}
-          >
-            {prefs.sound ? <Volume2 /> : <VolumeX />}
-          </button>
-          <button
-            className="icon expand"
-            title={full ? '退出全屏' : '全屏'}
-            onClick={async () => {
-              try {
-                if (full) await document.exitFullscreen()
-                else await document.documentElement.requestFullscreen()
-              } catch {
-                say('当前浏览器不支持全屏')
+    <div
+      className={[
+        'app',
+        prefs.night ? 'night' : 'day',
+        focus ? 'focused' : '',
+        study ? 'studying' : '',
+        hint && !study ? 'forecasting' : '',
+      ].join(' ')}
+    >
+      <Scene
+        prefs={prefs}
+        puzzle={puzzle}
+        review={!!review}
+        show={show}
+        toLive={toLive}
+        change={change}
+        say={say}
+        focusButton={focusButton}
+        enterFocus={
+          !study && !review && cursor === null
+            ? () => {
+                reset()
+                auto(false)
+                setFocus(true)
               }
-            }}
-          >
-            {full ? <Minimize /> : <Maximize />}
-          </button>
-          <button className="icon" title="设置" onClick={() => show('settings')}>
-            <Cog />
-          </button>
-        </div>
-      </header>
+            : undefined
+        }
+      />
       <main>
+        {focus && (
+          <FocusTools
+            game={g}
+            offset={room?.offset}
+            flip={flip}
+            exit={exitFocus}
+            undo={room || undoDisabled ? undefined : () => run('undo')}
+          />
+        )}
         <div className="stage">
           <ChessBoard
             board={line.slice(0, preview).reduce(play, board)}
@@ -433,59 +447,98 @@ function App() {
             numbers={prefs.numbers}
             flip={flip}
             action={action}
-            hint={preview ? undefined : hint}
+            hint={
+              preview || selected >= 0 || busy || study?.result ? undefined : (hint ?? analysis?.reply)
+            }
+            threat={!!analysis && !hint}
+            exposed={exposed}
             check={!preview && danger ? side : 0}
             legal={prefs.targets ? legal : []}
             canPick={(i) => canMove && board[i] * side > 0}
           />
-          {status && (
+          {status && (focus || study || !!hint) && (
             <div className="toast" role="status">
               {status}
             </div>
           )}
         </div>
-        <aside>
-          <Duel
-            g={review ? { ...g, since: 0, steps: g.steps.slice(0, index + 1) } : g}
-            flip={flip}
-            now={now + (room?.offset ?? 0)}
-            room={room}
-            review={!!review}
-            open={() => show(review ? 'games' : puzzle ? 'puzzles' : 'new')}
-          />
-          {hint ? (
-            <Forecast line={line} board={board} preview={preview} view={view} close={reset} />
-          ) : (
-            <History
-              g={g}
-              index={index}
-              go={go}
-              playing={playing}
-              toggle={() => (playing ? auto(false) : go(index === last ? 0 : index, true))}
+        {!focus && (
+          <aside>
+            <Duel
+              studying={!!study}
+              status={hint || study ? '' : status}
+              g={review ? { ...g, since: 0, steps: g.steps.slice(0, index + 1) } : g}
+              flip={flip}
+              offset={room?.offset}
+              room={room}
+              review={!!review}
+              open={() => show(review ? 'games' : puzzle ? 'puzzles' : 'new')}
             />
-          )}
-          <Actions
-            run={run}
-            disableUndo={
-              !!review ||
-              cursor !== null ||
-              last < (g.mode === 'local' || turn(g) !== mine ? 1 : 2) ||
-              g.result?.reason === '认输' ||
-              g.result?.reason === '超时'
-            }
-            disableHint={
-              !hint && (busy || !!room || (!review && !canMove) || (!!g.result && index === last))
-            }
-            over={!!g.result || waiting}
-            room={!!room}
-            review={!!review}
-            back={cursor !== null}
-            puzzle={puzzle}
-          />
-        </aside>
+            {tree && study && analysis ? (
+              <StudyPanel
+                game={study}
+                analysis={analysis}
+                root={index}
+                selected={selected >= 0}
+                hint={hint}
+                busy={busy}
+                run={run}
+                alternatives={choices(tree)}
+                seek={(i) => {
+                  reset()
+                  setStudy(rewind(tree, i))
+                }}
+                apply={studyMove}
+                timed={!!current.since && !!current.minutes}
+                targets={prefs.targets}
+              />
+            ) : (
+              <>
+                {hint ? (
+                  <Forecast line={line} board={board} preview={preview} view={view} close={reset} />
+                ) : (
+                  <History
+                    g={g}
+                    index={index}
+                    go={go}
+                    playing={playing}
+                    toggle={() => (playing ? auto(false) : go(index === last ? 0 : index, true))}
+                  />
+                )}
+                <Actions
+                  run={run}
+                  draw={
+                    !review && !g.result && (room || g.mode === 'local')
+                      ? offer
+                        ? '撤回'
+                        : '和棋'
+                      : undefined
+                  }
+                  disableDraw={waiting || (!!room && !room.online) || cursor !== null}
+                  disableUndo={undoDisabled}
+                  allowStudy={allowStudy}
+                  disableStudy={thinking && !review && cursor === null}
+                  disableHint={
+                    !hint &&
+                    (busy ||
+                      (live.id !== '' && !current.result) ||
+                      (!review && !canMove) ||
+                      (!!g.result && index === last))
+                  }
+                  over={!!g.result || waiting}
+                  room={!!room}
+                  review={!!review}
+                  back={cursor !== null}
+                  puzzle={puzzle}
+                />
+              </>
+            )}
+          </aside>
+        )}
       </main>
       {dialog && (
         <Modal key={dialog} close={close} name={titles[dialog] ?? resultText}>
+          {dialog === 'position' && analysis && <PositionDetails analysis={analysis} />}
           {dialog === 'new' && <NewGame initial={current} start={start} active={active} />}
           {dialog === 'settings' && <Settings prefs={prefs} change={change} />}
           {dialog === 'invite' && <Invite joined={!!room?.joined} />}
@@ -524,6 +577,47 @@ function App() {
               </button>
             </>
           )}
+          {dialog === 'offer' && offer && (
+            <>
+              <p>
+                {offer.type === 'draw'
+                  ? '好友提议和棋，同意后本局将以和棋结束。计时仍在继续。'
+                  : '好友邀请再来一局，将交换先后手并沿用本局时限。'}
+              </p>
+              <div className="options">
+                <button onClick={() => answer()}>拒绝</button>
+                <button className="on" onClick={() => answer(true)}>
+                  {offer.type === 'draw' ? '同意和棋' : '接受重赛'}
+                </button>
+              </div>
+            </>
+          )}
+          {dialog === 'draw' && (
+            <>
+              <p>
+                {room
+                  ? '向好友提议和棋，任一方落子即撤销提议。'
+                  : '请双方确认，同意后本局将以和棋结束。'}
+              </p>
+              <div className="options">
+                <button onClick={close}>继续对弈</button>
+                <button
+                  className="on"
+                  disabled={!!room && !room.online}
+                  onClick={() => {
+                    if (room) live.send({ offer: 'draw' })
+                    else {
+                      const valid = timeout(g)
+                      setLocal(valid.result ? valid : finish(g, 0, '双方议和'))
+                    }
+                    close()
+                  }}
+                >
+                  {room ? '发送提议' : '双方同意'}
+                </button>
+              </div>
+            </>
+          )}
           {dialog === 'resign' && (
             <>
               <p>{sideName(g.mode === 'local' ? turn(g) : mine)}认输后，本局将结束并保存棋谱。</p>
@@ -547,6 +641,26 @@ function App() {
               <p>
                 {g.result?.reason} · 共 {last} 手
               </p>
+              {!puzzle && (
+                <button
+                  className="gold rematch"
+                  disabled={!!room && !room.online}
+                  onClick={() => {
+                    if (room) {
+                      if (offer) answer()
+                      else live.send({ offer: 'rematch' })
+                    } else void start({ mode: g.mode, side: g.side, level: g.level, minutes: g.minutes })
+                  }}
+                >
+                  {room
+                    ? offer
+                      ? '等待回应 · 撤回邀请'
+                      : room.online
+                        ? '换先再来一局'
+                        : '好友已离线'
+                    : '再来一局'}
+                </button>
+              )}
               <div className="options">
                 <button
                   onClick={() => {
@@ -571,7 +685,7 @@ function App() {
           )}
         </Modal>
       )}
-    </>
+    </div>
   )
 }
 createRoot(document.getElementById('root')!).render(<App />)

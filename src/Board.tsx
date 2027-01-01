@@ -1,4 +1,4 @@
-import { memo, useRef, useState, type PointerEvent, type CSSProperties } from 'react'
+import { memo, useLayoutEffect, useRef, useState, type PointerEvent, type CSSProperties } from 'react'
 import { type Board, type Move, x, y, glyph, pieceName, sideName, K } from './engine.ts'
 
 const indices = Array.from({ length: 90 }, (_, i) => i)
@@ -89,6 +89,8 @@ interface Props {
   legal: Move[]
   check: number
   hint?: Move
+  threat?: boolean
+  exposed?: Set<number>
   action: (i: number) => void
   canPick: (i: number) => boolean
 }
@@ -101,12 +103,55 @@ export function ChessBoard({
   legal,
   check,
   hint,
+  threat,
+  exposed,
   action,
   canPick,
 }: Props) {
   const start = useRef<{ i: number; x: number; y: number; id: number } | null>(null)
-  const [drag, setDrag] = useState<{ i: number; x: number; y: number } | null>(null)
+  const [drag, setDrag] = useState<{ i: number; x: number; y: number; target: number } | null>(null)
   const display = (i: number) => (flip ? 89 - i : i)
+  const [tab, setTab] = useState(flip ? 19 : 70)
+  const surface = useRef<HTMLDivElement>(null)
+  const previous = useRef(board)
+  const dropped = useRef(-1)
+  useLayoutEffect(() => {
+    const prev = previous.current
+    previous.current = board
+    const dragged = dropped.current
+    dropped.current = -1
+    if (
+      !last ||
+      board === prev ||
+      last.to === dragged ||
+      prev[last.from] !== board[last.to] ||
+      !board[last.to] ||
+      board[last.from] ||
+      board.some((p, i) => i !== last.from && i !== last.to && p !== prev[i]) ||
+      matchMedia('(prefers-reduced-motion: reduce)').matches
+    )
+      return
+    const cell = surface.current?.querySelector<HTMLElement>(`[data-index="${last.to}"]`)
+    if (!cell?.animate) return
+    const a = display(last.from),
+      b = display(last.to)
+    const dx = (((x(a) - x(b)) * 100) / width) * 100
+    const dy = (((y(a) - y(b)) * 97.55556) / width) * 100
+    const animation = cell.animate(
+      [
+        { translate: `${dx}cqw ${dy}cqw`, zIndex: 8 },
+        { translate: '0 0', zIndex: 8 },
+      ],
+      { duration: Math.min(260, 135 + Math.hypot(dx, dy) * 1.75), easing: 'cubic-bezier(.22,.7,.3,1)' },
+    )
+    return () => animation.cancel()
+  }, [board, flip, last])
+  function hit(e: PointerEvent<HTMLDivElement>) {
+    const rect = e.currentTarget.getBoundingClientRect()
+    const file = Math.round((((e.clientX - rect.left) * width) / rect.width - 72) / 100)
+    const rank = Math.round((((e.clientY - rect.top) * height) / rect.height - 94) / 97.55556)
+    return file >= 0 && file < 9 && rank >= 0 && rank < 10 ? display(file + rank * 9) : -1
+  }
   function pointerMove(e: PointerEvent<HTMLDivElement>) {
     const a = start.current
     if (!a || a.id !== e.pointerId || !canPick(a.i)) return
@@ -114,31 +159,34 @@ export function ChessBoard({
       dy = e.clientY - a.y
     if (!drag && Math.hypot(dx, dy) < 6) return
     if (!drag && selected !== a.i) action(a.i)
-    setDrag({ i: a.i, x: dx, y: dy })
+    setDrag({ i: a.i, x: dx, y: dy, target: hit(e) })
   }
   function end(e: PointerEvent<HTMLDivElement>) {
     if (start.current?.id !== e.pointerId) return
     const a = start.current
     start.current = null
     setDrag(null)
+    const i = hit(e)
     if (!drag) {
-      action(a.i)
+      if (i === a.i) action(i)
       return
     }
-    const rect = e.currentTarget.getBoundingClientRect()
-    const file = Math.round((((e.clientX - rect.left) * width) / rect.width - 72) / 100)
-    const rank = Math.round((((e.clientY - rect.top) * height) / rect.height - 94) / 97.55556)
-    if (file >= 0 && file < 9 && rank >= 0 && rank < 10) {
-      const i = display(file + rank * 9)
-      if (i !== a.i) {
-        action(i)
-        return
-      }
-    }
-    action(-1)
+    if (i !== -1 && i !== a.i && !canPick(i)) {
+      dropped.current = i
+      action(i)
+    } else action(-1)
   }
+  const angle =
+    hint &&
+    Math.atan2(
+      (y(display(hint.to)) - y(display(hint.from))) * 0.9755556,
+      x(display(hint.to)) - x(display(hint.from)),
+    )
+  const offset = hint && board[hint.to] ? 45 : 0
   return (
     <div
+      ref={surface}
+      role="group"
       className="board"
       aria-label="中国象棋棋盘"
       onPointerMove={pointerMove}
@@ -163,20 +211,36 @@ export function ChessBoard({
             key={i}
             data-index={i}
             style={style}
+            tabIndex={tab === i ? 0 : -1}
+            onFocus={() => setTab(i)}
+            onKeyDown={(e) => {
+              const delta = { ArrowRight: 1, ArrowLeft: -1, ArrowUp: -9, ArrowDown: 9 }[e.key]
+              if (!delta) return
+              e.preventDefault()
+              e.stopPropagation()
+              const next = point + delta
+              if (next < 0 || next > 89 || Math.abs(x(next) - x(point)) > 1) return
+              surface.current
+                ?.querySelector<HTMLButtonElement>(`[data-index="${display(next)}"]`)
+                ?.focus()
+            }}
             onPointerDown={(e) => {
               if (!e.isPrimary || e.button !== 0) return
+              dropped.current = -1
               e.currentTarget.setPointerCapture(e.pointerId)
               start.current = { i, x: e.clientX, y: e.clientY, id: e.pointerId }
             }}
             onClick={(e) => {
               if (!e.detail) action(i)
             }}
-            aria-label={`${p ? sideName(Math.sign(p)) + pieceName(p) : '空位'} ${x(i) + 1}列${y(i) + 1}行`}
+            aria-label={`${p ? sideName(Math.sign(p)) + pieceName(p) : '空位'} ${x(i) + 1}列${y(i) + 1}行${dest ? '，可落子' : ''}${exposed?.has(i) ? '，落子后可被吃' : ''}`}
             aria-pressed={chosen}
             className={[
               'cell',
               chosen ? 'chosen' : '',
               dest ? 'target' : '',
+              exposed?.has(i) ? 'exposed' : '',
+              drag?.target === i && dest ? 'hovered' : '',
               landed ? 'landed' : '',
               moving ? 'moving' : '',
               check && p === K * check ? 'danger' : '',
@@ -197,7 +261,7 @@ export function ChessBoard({
         )
       })}
       {hint && (
-        <svg viewBox="0 0 944 1068" className="arrow">
+        <svg viewBox="0 0 944 1068" className={threat ? 'arrow threat' : 'arrow'} aria-hidden>
           <defs>
             <marker
               id="tip"
@@ -208,15 +272,15 @@ export function ChessBoard({
               refY="18"
               orient="auto"
             >
-              <path d="M0 0L32 18 0 36 6 18Z" fill="#83ffe2" />
+              <path d="M0 0L32 18 0 36 6 18Z" fill="currentColor" />
             </marker>
           </defs>
           <line
             x1={72 + x(display(hint.from)) * 100}
             y1={94 + y(display(hint.from)) * 97.55556}
-            x2={72 + x(display(hint.to)) * 100}
-            y2={94 + y(display(hint.to)) * 97.55556}
-            stroke="#83ffe2"
+            x2={72 + x(display(hint.to)) * 100 - offset * Math.cos(angle!)}
+            y2={94 + y(display(hint.to)) * 97.55556 - offset * Math.sin(angle!)}
+            stroke="currentColor"
             strokeWidth="8"
             strokeDasharray="0 42 1500 0"
             markerEnd="url(#tip)"

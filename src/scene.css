@@ -1,0 +1,285 @@
+/* 松风 · daylight palette */
+.day {
+  color-scheme: light;
+  color: #202e2c;
+  --gold: #146458;
+  --muted: #616e66;
+  --line: 1px solid #57452829;
+  --paper: #fffaf0;
+  --wash: #26605610;
+  --accent: #ab3523;
+}
+.night {
+  --paper: #122034;
+  --wash: #f8dfb410;
+  --accent: #ff9882;
+}
+.day .world {
+  background: #f6efdd url(/pines.webp) center / 100% 100% no-repeat;
+}
+.day header {
+  background: linear-gradient(180deg, #fffaf0d9, #fffaf091);
+  border-color: #6b4a2426;
+}
+.day .logo {
+  color: #183f39;
+}
+.day .logo img {
+  filter: brightness(0) saturate(100%) invert(21%) sepia(12%) saturate(1528%) hue-rotate(119deg);
+}
+.day .logo span {
+  background: #b43724;
+  border-color: #9c3828;
+  color: #fff1d7;
+}
+.day nav button {
+  color: #42493e;
+}
+.day nav button.on {
+  color: var(--gold);
+  background: linear-gradient(0deg, #185e5010, transparent);
+}
+.day nav .on::before,
+.day nav .on::after {
+  background: var(--gold);
+  box-shadow: none;
+}
+.day .icon,
+.day .tool-row button,
+.day .replay button,
+.day .mode svg:last-child {
+  color: #31423c;
+}
+.day .icon:hover:enabled,
+.day .tool-row button:hover:enabled,
+.day .replay button:hover:enabled {
+  background: var(--wash);
+}
+.day .panel,
+.day dialog {
+  background: linear-gradient(125deg, #fffdf5fa, #f9f4e8f0);
+  border: 1px solid #fdf9ed;
+  box-shadow:
+    0 0 0 1px #704e2c29,
+    0 9px 28px #4b392322;
+}
+.day .section-head h3,
+.day .mode {
+  font-family: var(--serif);
+  font-weight: bold;
+}
+.day .limit,
+.day .count,
+.day .empty,
+.day dialog p,
+.day .plan p {
+  color: var(--muted);
+}
+.day .portrait {
+  box-shadow:
+    0 0 0 2px var(--paper),
+    0 0 0 3px #aa9170;
+}
+.day .active .portrait {
+  box-shadow:
+    0 0 0 2px var(--paper),
+    0 0 0 4px var(--gold);
+}
+.day .name small {
+  background: #2760510c;
+  color: #246054;
+  border-color: #225b4d45;
+}
+.day .timer {
+  color: #353d3b;
+}
+.day .active .timer {
+  color: var(--gold);
+  font-weight: 600;
+}
+.day .timer b {
+  box-shadow: none;
+}
+.day .timer.low,
+.day .steps button:nth-child(2),
+.day .low {
+  color: var(--accent);
+}
+.day .side i {
+  box-shadow: none !important;
+}
+.day .red {
+  background: #bc3b26;
+}
+.day .vs {
+  color: #957d5a;
+}
+.day .vs i {
+  background: linear-gradient(90deg, #88643705, #88643765);
+}
+.day .empty div {
+  background: url(/skiff.webp) center/100% auto no-repeat;
+  filter: none;
+  mix-blend-mode: multiply;
+  mask-image: linear-gradient(90deg, transparent, #000 10% 90%, transparent);
+}
+.day .gold {
+  background: linear-gradient(115deg, #174740, #246656 54%, #17493e);
+  border-color: #123e36;
+  color: #fff7e4 !important;
+  box-shadow:
+    inset 0 1px #ffffff38,
+    inset 0 -2px #082d2345,
+    0 4px 10px #1e41342b;
+}
+.day dialog {
+  background: var(--paper);
+  box-shadow: 0 20px 80px #35281550;
+}
+.day dialog::backdrop {
+  background: #252a2366;
+}
+.day .options button,
+.day .list > button,
+.day .list > div,
+.day input,
+.day .plan button {
+  color: inherit;
+  background: #947e5307;
+}
+.day .options .on,
+.day .list > *:hover,
+.day .steps .current,
+.day .steps button:hover,
+.day .plan .on {
+  background: #215e5014;
+  color: var(--gold);
+  border-color: #2564549c;
+}
+.day .switch i {
+  background: #bdb9ae;
+}
+.day .switch[aria-checked='true'] i {
+  background: var(--gold);
+}
+.day .toast {
+  background: #183f38;
+  color: #fff5df;
+  border-color: #e4c58b;
+  box-shadow: 0 4px 16px #2e241b3d;
+}
+
+/* Lacquer edge, maple field and incised lines */
+.day .board {
+  color: #593416;
+  background: linear-gradient(128deg, #cca16c, #70411d 23%, #e6bc80 46%, #7c421c 73%, #b97839);
+  box-shadow:
+    0 0 0 1px #633618,
+    0 0.38cqw 0 1px #864e26,
+    0 0.68cqw 0 1px #50280e,
+    0 0.95cqw 0.5cqw #42230c66,
+    0 2cqw 4.5cqw #43321b47;
+}
+.day .board::before {
+  inset: 0.55%;
+  background:
+    linear-gradient(120deg, #fff5d78a, #ffe8ba8c 47%, #f4d39c68),
+    url(/maple.webp) center / cover;
+  box-shadow:
+    0 0 0 0.14cqw #784722,
+    0 0 0 0.3cqw #efc083,
+    inset 0 0 0.55cqw 0.15cqw #7136108a,
+    inset 0 0 4cqw #87461654;
+  border-radius: 1.9%;
+}
+.day .board::after {
+  display: none;
+}
+.day .grid {
+  filter: drop-shadow(0 0.13cqw 0.04cqw #fff0c4);
+}
+.day .river {
+  fill: #613714;
+}
+.day .coords {
+  opacity: 1;
+  fill: #512d10;
+  font-size: 22px;
+  font-weight: 600;
+}
+.day .piece {
+  width: 86%;
+  box-shadow:
+    0 0.2cqw 0.18cqw #fffa inset,
+    0 -0.32cqw 0.24cqw #351d1059 inset,
+    0 0.38cqw 0 var(--rim),
+    0 0.52cqw 0.14cqw #442209da,
+    0 0.72cqw 0.82cqw #46230d8a,
+    0.2cqw 0.35cqw 0.46cqw #39251273;
+}
+.day .onyx {
+  background: linear-gradient(145deg, #738078, #172522 34%, #30413d 51%, #141e1b 77%);
+  --face: radial-gradient(ellipse at 40% 0, #48554f, #1e2d2b 52%, #101916 87%);
+  --rim: #131915;
+  --ink: #d7b784;
+  color: #ffe4b5;
+}
+.day .ivory {
+  --face: radial-gradient(ellipse at 38% 27%, #fffcec 10%, #fff2d3 60%, #edc286 96%);
+  background: linear-gradient(145deg, #fffeef, #e4b474 43%, #ffe7b5 54%, #d59a53);
+  --ink: #ba5d3b;
+  --rim: #ad6733;
+  color: #b51f14;
+}
+.day .piece::after {
+  inset: 9%;
+  border-width: 0.2cqw;
+}
+.day .piece span {
+  font-size: 5.95cqw;
+}
+.day .chosen .piece,
+.day .moving .piece,
+.day .suggest .piece {
+  filter: drop-shadow(0 0 0.45cqw #124e42);
+}
+.day .landed:not(.target)::after,
+.day .chosen::after,
+.day .suggest::after,
+.day .target::after,
+.day .origin {
+  border-color: #006559;
+  box-shadow: 0 0 0 0.18cqw #fffcdf;
+}
+.day .origin,
+.day .target:not(:has(.piece))::after {
+  background: #0e6a5c;
+  border: 0.28cqw solid #fff8de;
+  box-shadow: 0 0 0 0.2cqw #005747;
+}
+.day .origin {
+  background: #17675d42;
+  border-color: #0a695c;
+  box-shadow: none;
+}
+.day .cell.exposed::after {
+  border-color: #ac2516;
+  box-shadow: 0 0 0 0.15cqw #fff9dd;
+}
+.day .cell.exposed:not(:has(.piece))::after {
+  background: #b6280d;
+  border-color: #fff9dd;
+}
+.day .arrow {
+  color: #00685b;
+  filter: drop-shadow(0 0.2cqw 0.1cqw #fffbe7);
+}
+.day .arrow.threat {
+  color: #bc3016;
+}
+@media (max-aspect-ratio: 6/5) {
+  .day .world {
+    background-size: cover;
+    background-position: 7% center;
+  }
+}

@@ -5,8 +5,10 @@ import { randomUUID } from 'node:crypto'
 import { WebSocketServer, WebSocket } from 'ws'
 import { type Game, create, makeMove, turn, timeout, finish } from './src/game.ts'
 
+import { negotiate, type Offer } from './src/offers.ts'
+
 type Seat = { token: string; side: number; ws?: WebSocket }
-type Room = { game: Game; seats: Seat[]; updated: number }
+type Room = { game: Game; offer?: Offer; seats: Seat[]; updated: number }
 const rooms = new Map<string, Room>()
 const types: Record<string, string> = {
   '.svg': 'image/svg+xml',
@@ -64,6 +66,7 @@ function publish(room: Room) {
       s.ws.send(
         JSON.stringify({
           game: room.game,
+          offer: room.offer,
           side: s.side,
           token: s.token,
           now: Date.now(),
@@ -104,8 +107,19 @@ wss.on('connection', (ws) => {
         publish(room)
         return
       }
-      if (!room || seat.ws !== ws || room.seats.length < 2 || room.game.result) return
+      if (!room || seat.ws !== ws || room.seats.length < 2 || data.gameId !== room.game.id) return
       let game = timeout(room.game)
+      if (game === room.game && (data.offer || data.answer)) {
+        if (!room.seats.every((s) => s.ws?.readyState === WebSocket.OPEN)) return
+        const next = negotiate(room, seat.side, data)
+        if (next === room) return
+        if (next.game.id !== game.id) for (const player of room.seats) player.side = -player.side
+        room.game = next.game
+        room.offer = next.offer
+        room.updated = Date.now()
+        publish(room)
+        return
+      }
       if (!game.result) {
         if (data.resign) game = finish(game, -seat.side, '认输')
         else if (data.move && turn(game) === seat.side) {
@@ -114,6 +128,7 @@ wss.on('connection', (ws) => {
         }
       }
       if (game === room.game) return
+      room.offer = undefined
       room.game = game
       room.updated = Date.now()
       publish(room)
@@ -125,6 +140,7 @@ wss.on('connection', (ws) => {
     clearTimeout(limit)
     if (room && seat?.ws === ws) {
       seat.ws = undefined
+      room.offer = undefined
       room.updated = Date.now()
       publish(room)
     }
@@ -138,6 +154,7 @@ setInterval(() => {
     }
     const game = timeout(room.game)
     if (game !== room.game) {
+      room.offer = undefined
       room.game = game
       publish(room)
     }

@@ -15,6 +15,9 @@ html = html
 for (const [file, type] of Object.entries({
   'mark.svg': 'image/svg+xml',
   'night.webp': 'image/webp',
+  'pines.webp': 'image/webp',
+  'maple.webp': 'image/webp',
+  'skiff.webp': 'image/webp',
   'heroes.webp': 'image/webp',
   'river.webp': 'image/webp',
   'brush.ttf': 'font/ttf',

@@ -1,0 +1,640 @@
+/* Group the clocks, timeline and tools into one reading surface. */
+.focus-trigger {
+  font-size: 15px;
+  gap: 7px;
+  height: 40px;
+}
+.focus-trigger span {
+  white-space: nowrap;
+}
+.tool-row button {
+  flex: 1;
+}
+.turn-label {
+  color: var(--gold);
+  font-size: 12px;
+  letter-spacing: 0.5px;
+}
+.vs span {
+  font: 13px var(--serif);
+}
+.vs i::after {
+  display: none;
+}
+.toast {
+  top: 3%;
+  transform: translate(-50%, 0);
+  font-size: 14px;
+}
+.app .low {
+  color: var(--accent);
+}
+@media (min-width: 861px), (min-width: 550px) and (max-height: 520px) {
+  aside {
+    background: linear-gradient(130deg, #132336f7, #0c1727ef 80%);
+    box-shadow:
+      0 0 0 1px #acbed34d,
+      0 10px 32px #02091538;
+    backdrop-filter: blur(21px);
+    border-radius: 18px;
+    padding: 0 var(--inset) var(--inset);
+    gap: 0;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .day aside {
+    background: linear-gradient(120deg, #fffdf6f7, #fbf6eaf0);
+    box-shadow:
+      0 0 0 1px #6a522c24,
+      inset 0 1px #fff,
+      0 12px 36px #4335212e;
+  }
+  .app aside .panel {
+    padding: 0;
+    background: none;
+    border: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+    border-radius: 0;
+  }
+  .app .history {
+    border-top: var(--line);
+  }
+  .app .tool-row {
+    border-top: var(--line);
+    margin-top: 9px;
+  }
+  .replay {
+    margin: 0 -5px;
+  }
+  .actions {
+    gap: 8px;
+  }
+  .gold.new {
+    border-radius: 10px;
+  }
+  .player {
+    padding: 0 3px;
+  }
+  .duel .section-head {
+    margin-bottom: 4px;
+  }
+  .duel {
+    margin-bottom: 5px;
+  }
+  .icon {
+    width: 36px;
+    height: 36px;
+  }
+  .day aside .empty div {
+    width: 115%;
+  }
+}
+@media (min-width: 550px) and (max-height: 520px) {
+  aside {
+    border-radius: 12px;
+    padding-bottom: 7px;
+  }
+  .duel .section-head,
+  .duel {
+    margin-bottom: 0;
+  }
+  .turn-label,
+  .focus-trigger span,
+  .vs span {
+    display: none;
+  }
+  .actions {
+    align-items: center;
+  }
+  .app .tool-row {
+    border-top: 0;
+    margin: 0;
+    height: 46px;
+  }
+  .actions .gold {
+    height: 40px;
+  }
+  .focus-trigger {
+    font-size: 13px;
+  }
+  .controls {
+    gap: 3px;
+  }
+  .icon {
+    width: 30px;
+    height: 30px;
+  }
+}
+@media (max-width: 860px) and (min-height: 521px), (max-width: 549px) {
+  .turn-label,
+  .focus-trigger span {
+    display: none;
+  }
+  .focus-trigger {
+    width: 32px;
+  }
+  .vs span {
+    font-size: 12px;
+  }
+  .icon {
+    height: 38px;
+  }
+  .controls {
+    gap: 2px;
+  }
+  .forecasting .history,
+  .studying .history {
+    order: 3;
+  }
+  .forecasting .actions,
+  .studying .actions {
+    order: 4;
+  }
+  .forecasting main,
+  .studying main {
+    padding-bottom: 10px;
+  }
+  .forecasting .forecast {
+    height: 167px;
+    --head: 37px;
+  }
+  .forecasting .plan {
+    gap: 4px;
+  }
+  .forecasting .plan button {
+    padding: 3px 0;
+    font-size: 13px;
+  }
+  .forecasting .plan p {
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .forecasting .replay {
+    height: 39px;
+  }
+  .actions .gold {
+    width: 27%;
+  }
+}
+@media (max-width: 730px) {
+  .theme,
+  .expand {
+    display: none;
+  }
+}
+@media (max-width: 600px) and (min-height: 521px), (max-width: 549px) {
+  .focus-trigger {
+    font-size: 14px;
+    width: 30px;
+  }
+  .icon {
+    width: 30px;
+  }
+  .tool-row button {
+    font-size: 12px;
+  }
+  nav {
+    gap: 2.5vw;
+  }
+  .actions .gold svg {
+    display: none;
+  }
+  .studying .stage,
+  .forecasting .stage {
+    width: min(100%, max(285px, (100dvh - 430px) * 0.883895));
+  }
+  .studying .duel,
+  .forecasting .duel {
+    --avatar: 32px;
+    padding-bottom: 7px;
+  }
+  .studying main,
+  .forecasting main {
+    gap: 8px;
+    padding-top: 7px;
+  }
+  .studying .tool-row,
+  .forecasting .tool-row {
+    height: 58px;
+  }
+  .controls {
+    gap: 0;
+  }
+  .toast {
+    font-size: 12px;
+  }
+}
+@media (max-width: 354px) {
+  header {
+    padding: 0 6px;
+  }
+  nav {
+    gap: 6px;
+  }
+  nav button {
+    font-size: 13px;
+  }
+  .duel {
+    padding-inline: 8px;
+  }
+  .player {
+    column-gap: 5px;
+  }
+  .name,
+  .identity {
+    gap: 4px;
+  }
+  .actions .gold {
+    font-size: 13px;
+  }
+}
+
+/* Study and position inspector */
+.studying .stage {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+  border-radius: 2.5%;
+}
+.studying .history {
+  min-width: 0;
+}
+.study-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-evenly;
+  border-top: var(--line);
+  min-height: 0;
+  overflow: auto;
+}
+.branch {
+  display: flex;
+  gap: 6px;
+  overflow: auto;
+  scrollbar-width: thin;
+  flex: none;
+}
+.branch button {
+  font-size: 13px;
+  padding: 6px 9px;
+  border: var(--line);
+  border-radius: 6px;
+  flex: none;
+}
+.branch button:disabled {
+  color: var(--gold);
+  background: var(--wash);
+  opacity: 1;
+}
+.insight {
+  font-size: 14px;
+  line-height: 1.6;
+}
+.insight button {
+  color: var(--gold);
+  display: flex;
+  margin-top: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 5px 10px;
+  background: var(--wash);
+  border-radius: 6px;
+}
+.evaluation {
+  font-size: 13px;
+  justify-content: space-between;
+  color: var(--muted);
+  min-height: 32px;
+}
+.evaluation span {
+  background: #384743;
+  flex: 1;
+  height: 6px;
+  border-radius: 6px;
+  overflow: hidden;
+  display: flex;
+  box-shadow: 0 0 0 1px #89958855;
+  position: relative;
+}
+.evaluation span:after {
+  content: '';
+  width: 2px;
+  height: 100%;
+  background: var(--paper);
+  position: absolute;
+  left: 50%;
+}
+.evaluation i {
+  background: #d3553d;
+  transition: width 0.2s;
+}
+.terms > div {
+  padding: 8px 0;
+  display: flex;
+  justify-content: space-between;
+  border-bottom: var(--line);
+  font-size: 14px;
+}
+.terms strong {
+  color: var(--gold);
+}
+@media (max-width: 860px) and (min-height: 521px), (max-width: 549px) {
+  .studying .history {
+    height: 174px;
+    --head: 39px;
+  }
+  .study-content {
+    justify-content: space-evenly;
+  }
+  .insight,
+  .insight button {
+    font-size: 13px;
+  }
+  .insight button {
+    margin-top: 1px;
+    padding: 2px 6px;
+  }
+  .studying .actions .gold {
+    font-size: 13px;
+  }
+}
+@media (min-width: 550px) and (max-height: 520px) {
+  .study-content {
+    justify-content: start;
+  }
+  .insight,
+  .insight button,
+  .branch button,
+  .evaluation {
+    font-size: 12px;
+  }
+  .insight button {
+    margin: 0;
+  }
+  .branch button,
+  .insight button {
+    padding: 3px 5px;
+  }
+  .insight {
+    margin-block: 4px;
+  }
+  .studying .duel .section-head {
+    display: none;
+  }
+}
+
+/* Distraction-free play independent of the Fullscreen API. */
+.focused header,
+.focused .sparks {
+  display: none;
+}
+.focused main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: min(94vw, max(270px, (100dvh - 112px) * 0.883895), 920px);
+  min-height: 100dvh;
+  left: 0;
+  gap: 22px;
+  padding: 12px 0;
+}
+.focused .stage {
+  width: 100%;
+  order: 1;
+  margin: 0;
+}
+.focus-tools {
+  order: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  min-height: 56px;
+  width: 100%;
+  padding: 0 6px;
+  gap: 4px;
+}
+.focus-tools > span,
+.focus-tools button {
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  min-height: 40px;
+}
+.focus-tools .active {
+  color: var(--gold);
+  font-weight: 700;
+}
+.focus-tools strong {
+  font: 600 20px/1 Arial;
+  font-variant-numeric: tabular-nums;
+}
+.focus-tools i {
+  width: 10px;
+  height: 10px;
+  border-radius: 100%;
+}
+.focus-tools button {
+  min-width: 36px;
+}
+@media (max-width: 600px) and (min-height: 521px), (max-width: 549px) {
+  .focused main {
+    width: 96vw;
+  }
+  .focus-tools button span {
+    display: none;
+  }
+  .focus-tools > span {
+    font-size: 12px;
+    gap: 5px;
+  }
+  .focus-tools strong {
+    font-size: 16px;
+  }
+}
+@media (min-aspect-ratio: 3/2) and (max-height: 540px) {
+  .focused main {
+    flex-direction: row;
+    width: max-content;
+  }
+  .focused .stage {
+    width: calc((100dvh - 32px) * 0.883895);
+  }
+  .focus-tools {
+    flex-direction: column;
+    width: 141px;
+    padding: 10px;
+    gap: 10px;
+  }
+  .focus-tools button span {
+    display: inline;
+  }
+}
+.branch {
+  position: relative;
+}
+.branch .variation {
+  border-style: dashed;
+  color: var(--gold);
+}
+.evaluation b {
+  font-weight: 500;
+}
+.app aside .history,
+.app aside .tool-row {
+  border-top: var(--line);
+}
+.app .plan {
+  min-height: 0;
+  overflow: auto;
+}
+@media (min-width: 550px) and (max-height: 520px) {
+  .app aside .tool-row {
+    border-top: none;
+  }
+}
+@media (min-width: 601px) and (max-width: 860px) and (min-height: 521px) {
+  .studying .stage,
+  .forecasting .stage {
+    width: min(100%, max(320px, (100dvh - 458px) * 0.883895));
+  }
+  .studying main,
+  .forecasting main {
+    padding: 10px 0;
+    gap: 10px;
+  }
+}
+@media (max-width: 600px) and (min-height: 521px) and (max-height: 805px),
+  (max-width: 549px) and (max-height: 805px) {
+  .studying .duel .section-head,
+  .forecasting .duel .section-head {
+    display: none;
+  }
+  .studying .duel,
+  .forecasting .duel {
+    padding-top: 6px;
+  }
+  .studying .stage,
+  .forecasting .stage {
+    width: min(100%, max(285px, (100dvh - 378px) * 0.883895));
+  }
+  .studying .history {
+    height: 159px;
+    --head: 32px;
+  }
+  .studying .study-content {
+    justify-content: start;
+    gap: 3px;
+    padding-top: 4px;
+  }
+  .branch button {
+    padding: 4px 6px;
+  }
+}
+@media (max-width: 860px) and (min-height: 521px), (max-width: 549px) {
+  .app:not(.studying, .forecasting) .history {
+    height: clamp(149px, calc(100dvh - 270px - min(108.61vw, 667.5px)), 235px);
+    --head: 38px;
+  }
+  .history .empty {
+    padding-bottom: 4px;
+  }
+  .history .empty div {
+    height: 100%;
+    background-size: contain;
+  }
+  .replay {
+    height: 42px;
+  }
+  .app:not(.studying, .forecasting) main {
+    padding-bottom: 10px;
+  }
+}
+@media (max-width: 600px) and (min-height: 521px), (max-width: 549px) {
+  .app:not(.studying, .forecasting) .history {
+    height: clamp(144px, calc(100dvh - 268px - 108.61vw), 235px);
+  }
+  .history .empty {
+    font-size: 13px;
+  }
+}
+.dialog .gold.rematch {
+  margin: 0 0 12px;
+}
+.app .limit.notice {
+  color: var(--gold);
+  font-size: 13px;
+  text-align: right;
+}
+@media (min-width: 550px) and (max-height: 350px) {
+  .duel .player {
+    height: 36px;
+  }
+  .duel .portrait {
+    --avatar: 26px;
+  }
+  .tool-row button {
+    gap: 2px;
+  }
+  .app .replay {
+    height: 28px;
+  }
+  .app aside .tool-row {
+    height: 42px;
+  }
+  .app .empty {
+    letter-spacing: 0;
+  }
+  .app .study-content {
+    gap: 1px;
+  }
+  .app .insight {
+    margin-block: 0;
+  }
+  .app .insight button {
+    padding: 1px 4px;
+  }
+  .app .evaluation {
+    min-height: 22px;
+  }
+}
+@media (max-width: 549px) and (max-height: 690px) {
+  .app:is(.studying, .forecasting) header,
+  .app:is(.studying, .forecasting) .portrait,
+  .app:is(.studying, .forecasting) .name small {
+    display: none;
+  }
+  .app:is(.studying, .forecasting) .player {
+    display: flex;
+    gap: 6px;
+  }
+  .app:is(.studying, .forecasting) .player:last-child {
+    justify-content: start;
+  }
+  .app:is(.studying, .forecasting) .stage {
+    width: min(100%, max(250px, (100dvh - 301px) * 0.883895));
+  }
+  .app:is(.studying, .forecasting) main {
+    min-height: 100dvh;
+  }
+  .app:is(.studying, .forecasting) .tool-row {
+    height: 51px;
+  }
+  .app:is(.studying, .forecasting) .duel {
+    padding-block: 5px;
+  }
+  .app:not(.studying, .forecasting, .focused) .stage {
+    width: min(100%, max(275px, (100dvh - 241px) * 0.883895));
+  }
+}
+@media (max-width: 549px) and (max-height: 610px) {
+  :root {
+    --bar: 48px;
+  }
+  .app:not(.studying, .forecasting) .tool-row {
+    height: 56px;
+  }
+}

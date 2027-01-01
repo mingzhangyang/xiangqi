@@ -33,6 +33,7 @@ export function Modal({
   }, [])
   return (
     <dialog
+      aria-label={name}
       ref={ref}
       onCancel={(e) => {
         e.preventDefault()
@@ -255,15 +256,17 @@ export function Settings({
   return (
     <>
       {Object.entries({
+        night: '月夜山居 · 深色主题',
         sound: '落子音效',
+        ...('vibrate' in navigator ? { haptic: '落子振动' } : {}),
         numbers: '棋盘路数',
         targets: '合法落点',
-        motion: '背景流萤',
+        ...(prefs.night ? { motion: '背景流萤' } : {}),
       }).map(([k, name]) => (
         <button
           key={k}
           role="switch"
-          aria-checked={prefs[k]}
+          aria-checked={!!prefs[k]}
           className="switch"
           onClick={() => change(k)}
         >

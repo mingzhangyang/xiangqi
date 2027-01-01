@@ -802,7 +802,7 @@ input {
     height: 50%;
   }
 }
-@media (max-width: 860px) and (min-height: 521px), (max-width: 620px) {
+@media (max-width: 860px) and (min-height: 521px), (max-width: 549px) {
   :root {
     --bar: 60px;
     --space: 12px;
@@ -981,7 +981,7 @@ input {
     padding: 6px 12px;
   }
 }
-@media (max-width: 600px) {
+@media (max-width: 600px) and (min-height: 521px), (max-width: 549px) {
   :root {
     --bar: 54px;
     --space: 10px;
@@ -1129,7 +1129,7 @@ input {
     display: none;
   }
 }
-@media (max-width: 860px) and (min-height: 521px), (max-width: 620px) {
+@media (max-width: 860px) and (min-height: 521px), (max-width: 549px) {
   .forecast {
     height: 198px;
   }
@@ -1167,14 +1167,14 @@ input {
     height: 55px;
   }
 }
-@media (min-width: 621px) and (max-height: 520px) {
+@media (min-width: 550px) and (max-height: 520px) {
   :root {
     --bar: 42px;
     --panel: 280px;
     --space: 7px;
     --gap: 14px;
     --inset: 13px;
-    --bh: max(284px, min(100dvh - 60px, (100vw - 324px) * 1.13));
+    --bh: max(254px, min(100dvh - 60px, (100vw - 324px) * 1.13));
   }
   header {
     padding: 0 15px;
@@ -1313,7 +1313,7 @@ input {
     padding: 5px 10px;
   }
 }
-@media (min-width: 621px) and (max-height: 380px) {
+@media (min-width: 550px) and (max-height: 380px) {
   .empty div,
   .plan p {
     display: none;
