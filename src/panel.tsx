@@ -104,21 +104,23 @@ export function Duel({
               ? '观战'
               : room?.matched
                 ? '匹配对弈'
-                : modes[g.mode]}
+                : room?.visibility === 2
+                  ? '公开棋桌'
+                  : modes[g.mode]}
           {!review && <ChevronDown size={16} />}
         </button>
         <span className={status ? 'limit notice' : 'limit'} role="status">
           {status ||
-            (room?.watching
-              ? '延迟 15 秒 · ' + room.viewers + ' 人'
-              : room?.watch && room.viewers
-                ? room.viewers + ' 人观战'
-                : '') ||
             (!g.result && room?.deadline
               ? '对方离线 · ' +
                 Math.max(0, Math.ceil((room.deadline - Date.now() - room.offset) / 1000)) +
                 ' 秒'
               : '') ||
+            (room?.watching
+              ? '延迟 15 秒 · ' + room.viewers + ' 人'
+              : room?.watch && room.viewers
+                ? room.viewers + ' 人观战'
+                : '') ||
             (puzzle ? (
               puzzles[g.puzzle!].limit + ' 步杀'
             ) : (

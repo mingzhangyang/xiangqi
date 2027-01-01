@@ -188,3 +188,30 @@
 .shared-position {
   flex: none;
 }
+.dialog .finish-caption {
+  margin: -10px 0 4px;
+}
+.courtesy {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border-bottom: var(--line);
+  padding: 0 0 6px;
+}
+.courtesy button {
+  min-height: 40px;
+  color: var(--accent);
+  font: 600 15px var(--serif);
+  letter-spacing: 0.09em;
+}
+.courtesy button:before {
+  content: '';
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  background: currentColor;
+  transform: rotate(45deg);
+}
+.dialog .courtesy + .together {
+  margin-top: 0;
+}

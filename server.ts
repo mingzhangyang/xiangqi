@@ -61,6 +61,7 @@ const queue = matchmaking((a, b) => {
   for (const x of [a, b]) x.send({ found: t.id })
 })
 const { rooms, save, remove } = openStore()
+const studying = new WeakMap<WebSocket, string>()
 const sockets = new Map<Seat, WebSocket>()
 function identity(req: IncomingMessage) {
   const token = req.headers.cookie?.match(/(?:^|; *)yj_session=([a-f0-9]{64})(?:;|$)/)?.[1]
@@ -68,7 +69,10 @@ function identity(req: IncomingMessage) {
 }
 function sameSite(req: IncomingMessage) {
   try {
-    return new URL(req.headers.origin!).host === req.headers.host
+    const origin = new URL(req.headers.origin!)
+    return process.env.YIJING_ORIGIN
+      ? origin.origin === process.env.YIJING_ORIGIN
+      : origin.host === req.headers.host && ['http:', 'https:'].includes(origin.protocol)
   } catch {
     return false
   }
@@ -94,8 +98,11 @@ const server = createServer(async (req, res) => {
   res.setHeader('Cache-Control', 'no-store')
   const path = req.url?.split('?')[0]
   const user = identity(req)
-  if (path === '/' && !user) {
-    const secure = req.headers['x-forwarded-proto'] === 'https' ? '; Secure' : ''
+  if ((path === '/' || path === '/index.html') && !user) {
+    const secure =
+      req.headers['x-forwarded-proto'] === 'https' || process.env.YIJING_ORIGIN?.startsWith('https://')
+        ? '; Secure'
+        : ''
     res.setHeader(
       'Set-Cookie',
       'yj_session=' +
@@ -103,6 +110,11 @@ const server = createServer(async (req, res) => {
         '; HttpOnly; SameSite=Lax; Path=/; Max-Age=2592000' +
         secure,
     )
+  }
+  if (path === '/api/seat') {
+    return res
+      .writeHead(200, { 'Content-Type': 'application/json' })
+      .end(JSON.stringify({ active: user ? (active(user)?.id ?? '') : '' }))
   }
   if (path === '/api/hall' && user) {
     const publicGames = [...rooms.values()]
@@ -213,6 +225,7 @@ function snapshot(t: Table, s: Seat) {
     rev: t.rev,
     side: s.side,
     shared: t.shared,
+    together: !!other && studying.get(sockets.get(other)!) === t.game.id,
     now: Date.now(),
     joined: !!other,
     online: !!other && sockets.has(other),
@@ -325,8 +338,20 @@ wss.on('connection', (ws, req) => {
     if (!seat || sockets.get(seat) !== ws) return
     if (data.ping) return emit(ws, { pong: data.ping, now: Date.now() })
     if (data.sync) return snapshot(room, seat)
-    if (room.game.result && room.seats.some((s) => active(s.user) || queue.has(s.user)))
-      return reject(ws, '棋手已有进行中的对局。')
+    if (
+      room.game.result &&
+      (data.offer || data.answer) &&
+      room.seats.some((s) => active(s.user) || queue.has(s.user))
+    )
+      return emit(ws, { info: '棋友已有其他对局或正在匹配。' })
+    if (typeof data.together === 'boolean') {
+      if (!room.game.result || data.gameId !== room.game.id) return
+      if (data.together) studying.set(ws, data.gameId)
+      else studying.delete(ws)
+      const other = room.seats.find((s) => s !== seat)
+      if (other) emit(sockets.get(other), { present: data.together })
+      return
+    }
     if (data.study) {
       if (!room.game.result || data.gameId !== room.game.id) return
       const next = revise(room.game, room.shared, seat.side, data.study)
@@ -362,8 +387,16 @@ wss.on('connection', (ws, req) => {
       emit(ws, { info: '已致意 · ' + data.note, mark: data.note === '好棋' ? ply : undefined })
       return
     }
-    if (apply(room, seat, data)) publish(room)
-    else snapshot(room, seat)
+    const pendingOffer = room.offer
+    if (apply(room, seat, data)) {
+      publish(room)
+      if (data.answer === 'decline' && pendingOffer && pendingOffer.from !== seat.side) {
+        emit(sockets.get(room.seats.find((s) => s !== seat)!), { info: '对方婉拒了提议' })
+      }
+    } else {
+      emit(ws, { info: '操作未生效 · 已同步棋局' })
+      snapshot(room, seat)
+    }
   })
   ws.on('close', () => {
     if (ticket) queue.leave(ticket)
@@ -376,8 +409,8 @@ wss.on('connection', (ws, req) => {
     if (!room || !seat || sockets.get(seat) !== ws) return
     sockets.delete(seat)
     seat.away = Date.now()
+    if (room.offer) room.rev++
     room.offer = undefined
-    room.rev++
     publish(room)
   })
 })

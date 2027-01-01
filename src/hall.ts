@@ -8,7 +8,6 @@ export type HallData = {
 export function pace({ minutes, increment }: Rules) {
   return minutes ? minutes + ' 分钟' + (increment ? ' + ' + increment + ' 秒' : '') : '不限时'
 }
-export const greetings = ['请多指教', '好棋', '承让', '后会有期'] as const
 export function availableNotes(ended: boolean, ply: number, myTurn: boolean) {
   return ended
     ? ['承让', '后会有期']

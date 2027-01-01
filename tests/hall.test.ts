@@ -129,3 +129,59 @@ test('shared analysis has a separate cursor and never changes the game', () => {
   assert.deepEqual(revise(t.game, next, 1, { seq: 2, depth: 0 })!.line, [])
   assert.equal(JSON.stringify(t.game), snapshot)
 })
+
+test('concurrent queue pairs commit once despite crossed cancellation, timeouts and retries', () => {
+  const matched: string[] = []
+  const queue = matchmaking((a, b) => matched.push(a.user + b.user))
+  const players: Ticket[] = Array.from('abcdefgh', (user) => ({
+    user,
+    minutes: 15,
+    increment: 3,
+    send() {},
+  }))
+  for (const p of players) assert.ok(queue.join(p))
+  const [a, b, c, d, e, f, g, h] = players
+  const ids = players.map((p) => p.pair!.id)
+  queue.ready(a, ids[0])
+  queue.ready(c, ids[2])
+  queue.ready(f, ids[5])
+  queue.leave(a)
+  queue.leave(b)
+  queue.ready(b, ids[1])
+  queue.ready(d, ids[3])
+  queue.ready(d, ids[3])
+  queue.ready(h, ids[7])
+  queue.ready(g, ids[6])
+  queue.tick(Date.now() + 6000)
+  assert.deepEqual(matched, ['cd', 'gh'])
+  assert.ok(!queue.has(e.user))
+  assert.ok(queue.has(f.user))
+  assert.ok(queue.join(e))
+  queue.ready(e, ids[4])
+  queue.ready(f, f.pair!.id)
+  assert.equal(matched.length, 2)
+  queue.ready(e, e.pair!.id)
+  assert.deepEqual(matched, ['cd', 'gh', 'fe'])
+})
+
+test('increment only rewards accepted moves and a return before grace prevents forfeiture', () => {
+  const t = start()
+  t.increment = 3
+  const [red, black] = t.seats
+  black.away = 400
+  const c = { gameId: t.game.id, rev: t.rev, move: { from: 70, to: 67 } }
+  assert.ok(apply(t, red, c, 1200))
+  assert.equal(apply(t, red, c, 1201), false)
+  assert.deepEqual(t.game.steps[1].clock, [302000, 300000])
+  assert.equal(settle(t, 400 + grace - 1), false)
+  black.away = undefined
+  assert.equal(settle(t, 400 + grace), false)
+})
+
+test('private tables have no audience stream and expire without taking another seat', () => {
+  const t = table('host', 0, -1, 500)
+  assert.equal(sit(t, 'host'), undefined)
+  assert.equal(expired(t, 3600499), false)
+  assert.equal(expired(t, 3600500), true)
+  assert.equal(record(start()), undefined)
+})

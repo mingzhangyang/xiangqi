@@ -33,7 +33,13 @@ export function StudyPanel({
   timed,
   targets,
 }: {
-  together?: { last: number; jump: (root: number) => void; author: string; online: boolean }
+  together?: {
+    last: number
+    jump: (root: number) => void
+    author: string
+    online: boolean
+    together: boolean
+  }
   game: Game
   alternatives: Game[]
   root: number
@@ -71,7 +77,9 @@ export function StudyPanel({
           <span className="count">
             {together
               ? together.online
-                ? '同步 · ' + together.author
+                ? together.together
+                  ? '同步 · ' + together.author
+                  : '静候棋友'
                 : '对方离线'
               : timed
                 ? '实战计时中'

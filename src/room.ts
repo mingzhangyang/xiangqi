@@ -7,6 +7,7 @@ export const network =
   location.protocol !== 'file:' &&
   !import.meta.env.DEV
 export type Room = {
+  together?: boolean
   shared?: Shared
   watching?: boolean
   visibility?: number
@@ -53,6 +54,7 @@ export function useRoom() {
             ? '?room=' + encodeURIComponent(next)
             : ''),
     )
+    announce('')
     setStatus('')
     fail(false)
     setId(next)
@@ -79,6 +81,8 @@ export function useRoom() {
         return
       }
       setStatus(received ? '正在重连…' : '正在连接棋室…')
+      if (received) attempt = Math.max(1, attempt)
+      offset = undefined
       const ws = connect()
       socket.current = ws
       last = Date.now()
@@ -92,6 +96,10 @@ export function useRoom() {
           alive = false
           fail(true)
           setStatus(data.error)
+          return
+        }
+        if (data.present !== undefined) {
+          setRoom((r) => r && { ...r, together: data.present })
           return
         }
         if (data.variation) {
@@ -176,4 +184,50 @@ export function useRoom() {
     else announce('未发送，请等待同步')
   }
   return { muted, id, room, enter, send, status, fatal, notice }
+}
+
+// A new tab should offer recovery without silently taking the seat.
+// Storage events carry no room identifiers or authentication data.
+export function useActiveSeat(id: string, room?: Room) {
+  const [current, remember] = useState('')
+  const playing = room?.joined && !room.watching && !room.game.result
+  useEffect(() => {
+    if (!network) return
+    if (playing || room?.game.result) {
+      try {
+        localStorage.setItem('yj_seat_event', String(Date.now()))
+      } catch {}
+    }
+    if (playing) {
+      remember('')
+      return
+    }
+    let disposed = false,
+      sequence = 0
+    async function check() {
+      const n = ++sequence
+      try {
+        const response = await fetch('/api/seat')
+        if (!response.ok) return
+        const { active } = await response.json()
+        if (!disposed && n === sequence) remember(active)
+      } catch {
+        /* Leave the local board usable if the service is unreachable. */
+      }
+    }
+    function sync(e: StorageEvent) {
+      if (e.key === 'yj_seat_event') void check()
+    }
+    void check()
+    const timer = window.setInterval(check, 15000)
+    window.addEventListener('storage', sync)
+    window.addEventListener('focus', check)
+    return () => {
+      disposed = true
+      clearInterval(timer)
+      window.removeEventListener('storage', sync)
+      window.removeEventListener('focus', check)
+    }
+  }, [id, playing, room?.game.id, !!room?.game.result])
+  return !playing && current !== id ? current : ''
 }

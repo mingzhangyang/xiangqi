@@ -16,9 +16,11 @@ import { read } from './util.ts'
 
 export function Modal({
   name,
+  fixed,
   close,
   children,
 }: {
+  fixed?: boolean
   name: string
   close: () => void
   children: ReactNode
@@ -44,9 +46,11 @@ export function Modal({
       <div className="dialog">
         <div className="modal-title">
           <h2>{name}</h2>
-          <button className="icon" aria-label="关闭" onClick={close}>
-            <X />
-          </button>
+          {!fixed && (
+            <button className="icon" aria-label="关闭" onClick={close}>
+              <X />
+            </button>
+          )}
         </div>
         {children}
       </div>

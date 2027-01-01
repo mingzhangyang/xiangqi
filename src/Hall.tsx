@@ -10,9 +10,8 @@ type Props = {
   room?: Room
   enter: (id: string) => void
   start: (o: Options & Rules) => Promise<void>
-  close: () => void
 }
-export function Hall({ room, enter, start, close }: Props) {
+export function Hall({ room, enter, start }: Props) {
   const [data, load] = useState<HallData>()
   const [error, fail] = useState('')
   const [code, type] = useState('')
@@ -48,9 +47,19 @@ export function Hall({ room, enter, start, close }: Props) {
   }, [])
   useEffect(() => {
     if (!search) return
+    function offline() {
+      socket.current?.close()
+      socket.current = null
+      setSearch('')
+      fail('网络已断开，已停止匹配。恢复后请检查是否已入座。')
+    }
+    window.addEventListener('offline', offline)
     const now = Date.now()
     const timer = setInterval(() => count(Date.now() - now), 1000)
-    return () => clearInterval(timer)
+    return () => {
+      clearInterval(timer)
+      window.removeEventListener('offline', offline)
+    }
   }, [!!search])
   function match() {
     const ws = connect()
@@ -64,6 +73,7 @@ export function Hall({ room, enter, start, close }: Props) {
       if (socket.current !== ws) return
       const msg = JSON.parse(e.data)
       if (msg.found) {
+        socket.current = null
         enter(msg.found)
         return
       }
@@ -337,7 +347,16 @@ export function Invitation({ room, id }: { room: Room; id: string }) {
       </p>
       <code>{id.match(/.{4}/g)?.join(' ')}</code>
       <ShareLink url={location.origin + location.pathname + '?room=' + id} label="邀请链接" />
-      <p>房间号与二维码仅发给对手，空席保留一小时。</p>
+      <p>
+        {room.visibility === 2
+          ? '公开观战 · 延迟 15 秒'
+          : room.visibility === 1
+            ? '凭专属链接观战'
+            : '不开放观战'}{' '}
+        · 空席保留一小时
+        <br />
+        房间号与二维码仅发给对手
+      </p>
     </div>
   )
 }

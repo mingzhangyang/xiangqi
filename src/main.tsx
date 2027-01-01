@@ -24,7 +24,7 @@ import {
 import { type Move, moves, checked, sideName, play } from './engine.ts'
 import { read, write, sound, archive } from './util.ts'
 import { puzzles } from './puzzles.ts'
-import { useRoom } from './room.ts'
+import { useRoom, useActiveSeat } from './room.ts'
 import { StudyPanel, PositionDetails } from './Study.tsx'
 import {
   type Study,
@@ -53,6 +53,7 @@ import './training.css'
 import { useReview } from './useReview.ts'
 
 const titles: Record<string, string> = {
+  resume: '棋局进行中',
   salute: '棋礼',
   watch: '分享观战',
   hall: '在线棋馆',
@@ -71,6 +72,7 @@ const titles: Record<string, string> = {
 }
 function App() {
   const live = useRoom()
+  const resume = useActiveSeat(live.id, live.room)
   const [restored] = useState<Game>(() => read('active', create()))
   const [local, setLocal] = useState<Game>(() => timeout(restored))
   const [review, inspect] = useState<Game>()
@@ -159,7 +161,7 @@ function App() {
   )
   const danger = checked(board, side)
   const active = !current.result && (current.steps.length > 1 || !!live.room)
-  const allowStudy = !live.id || !!live.room?.game.result
+  const allowStudy = !resume && (!live.id || !!live.room?.game.result)
   const controller = useReview(
     g,
     allowStudy && last > 0 && !!(g.result || review),
@@ -179,6 +181,12 @@ function App() {
     controller.pause()
     practice(id)
   }
+  const present = !!synced && !learn && !editing && !live.status
+  useEffect(() => {
+    if (!present) return
+    live.send({ together: true })
+    return () => live.send({ together: false })
+  }, [present, g.id])
   const inReport = reportIndex !== undefined && !study && controller.available
   function openReport() {
     edit(undefined)
@@ -212,11 +220,13 @@ function App() {
   const dialog =
     live.id && (!live.room || live.fatal)
       ? 'connect'
-      : incoming
-        ? 'offer'
-        : modal === 'new' && live.room?.joined && !current.result
-          ? 'hall'
-          : modal || (resultOpen ? 'result' : '')
+      : resume
+        ? 'resume'
+        : incoming
+          ? 'offer'
+          : modal === 'new' && live.room?.joined && !current.result
+            ? 'hall'
+            : modal || (resultOpen ? 'result' : '')
   function reset() {
     select(-1)
     suggest([])
@@ -254,6 +264,7 @@ function App() {
     reset()
   }
   function close() {
+    if (dialog === 'resume') return
     if (dialog === 'offer') {
       answer()
       return
@@ -346,7 +357,7 @@ function App() {
       say('已交换先后手，红方先行')
     }
     if (current.result && !prev.result && !review) leaveTraining()
-    if (current.result && !prev.result && (modal === 'draw' || modal === 'resign')) show('')
+    if (current.result && !prev.result && ['draw', 'resign', 'salute', 'watch'].includes(modal)) show('')
     if (prev.id === current.id && current.steps.length > prev.steps.length) {
       const m = current.steps.at(-1)!.move!
       if (prefs.sound) sound(!!prev.steps.at(-1)!.board[m.to])
@@ -369,7 +380,10 @@ function App() {
       say('双方已就座 · 红方先行')
     }
   }, [live.room?.joined])
-  const thinking = useOpponent(local, setLocal, !!live.id)
+  useEffect(() => {
+    if (resume) toLive()
+  }, [resume])
+  const thinking = useOpponent(local, setLocal, !!live.id || !!resume)
   useForecast({
     busy,
     game: g,
@@ -715,6 +729,7 @@ function App() {
                             jump: (root) => discuss({ root }),
                             author: synced.by === mine ? '我' : (room?.opponent ?? '棋友'),
                             online: !!room?.online,
+                            together: !!room?.together,
                           }
                         : undefined
                     }
@@ -785,7 +800,20 @@ function App() {
         </>
       )}
       {dialog && (
-        <Modal key={dialog} close={close} name={titles[dialog] ?? resultText}>
+        <Modal
+          key={dialog}
+          fixed={dialog === 'resume'}
+          close={close}
+          name={titles[dialog] ?? resultText}
+        >
+          {dialog === 'resume' && (
+            <>
+              <p>此浏览器有一盘棋尚未结束。回座会接管原页面，棋钟仍在继续。</p>
+              <button className="gold" onClick={() => enter(resume)}>
+                回到棋桌
+              </button>
+            </>
+          )}
           {dialog === 'position' && analysis && <PositionDetails analysis={analysis} edit={editor} />}
           {dialog === 'save' && tree && (
             <SaveStudy
@@ -849,7 +877,7 @@ function App() {
               </button>
             </>
           )}
-          {dialog === 'hall' && <Hall enter={enter} room={live.room} start={start} close={close} />}
+          {dialog === 'hall' && <Hall enter={enter} room={live.room} start={start} />}
           {dialog === 'invite' && room && !room.joined && <Invitation room={room} id={live.id} />}
           {dialog === 'puzzles' && (
             <PuzzleList
@@ -951,11 +979,12 @@ function App() {
           )}
           {dialog === 'result' && (
             <>
-              <p>
+              <p className={room ? 'finish-caption' : ''}>
+                {room && !room.watching ? '与 ' + room.opponent + ' · ' : ''}
                 {g.result?.reason} · 共 {last} 手
               </p>
               {room && !room.watching && (
-                <div className="options">
+                <div className="courtesy">
                   {['承让', '后会有期'].map((note) => (
                     <button key={note} disabled={!room.online} onClick={() => live.send({ note })}>
                       {note}
@@ -965,14 +994,18 @@ function App() {
               )}
               {room && !room.watching && last > 0 && (
                 <>
-                  <button className="together" onClick={joinStudy}>
+                  <button aria-label="共同复盘" className="together" onClick={joinStudy}>
                     <strong>共同复盘</strong>
                     <span>
-                      {room.shared
-                        ? '继续第 ' + room.shared.root + ' 手后的变化'
-                        : !prefs.quiet && room.praise?.length
-                          ? '从好棋 · ' + g.steps[room.praise.at(-1)!].label + ' 看起'
-                          : '一起摆变化'}
+                      {room.together
+                        ? '棋友在席 · 一起摆棋'
+                        : room.shared
+                          ? room.shared.root
+                            ? '继续第 ' + room.shared.root + ' 手后的变化'
+                            : '继续开局变化'
+                          : !prefs.quiet && room.praise?.length
+                            ? '从「' + g.steps[room.praise.at(-1)!].label + '」看起'
+                            : '一起摆变化'}
                     </span>
                   </button>
                 </>
@@ -1023,10 +1056,10 @@ function App() {
                   onClick={() => {
                     close()
                     if (puzzle) loadPuzzle(winner === 1 ? (g.puzzle! + 1) % puzzles.length : g.puzzle!)
-                    else show('new')
+                    else show(room ? 'hall' : 'new')
                   }}
                 >
-                  {puzzle ? (winner === 1 ? '下一关' : '重新挑战') : '新对局'}
+                  {puzzle ? (winner === 1 ? '下一关' : '重新挑战') : room ? '回棋馆' : '新对局'}
                 </button>
               </div>
             </>
