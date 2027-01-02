@@ -129,10 +129,13 @@ def friends(visit):
     cell(b, 7).tap()
     cell(b, 24).tap()
     a.wait_for_selector('[data-index="24"].landed')
+    # Each seat may send one offer every 500 ms.
     for answer in ['拒绝', '同意和棋']:
+        a.wait_for_timeout(600)
         button(a, '和棋').click()
         button(a, '发送提议').click()
         button(b, answer).click()
+    a.wait_for_timeout(600)
     button(a, '换先再来一局').click()
     button(b, '接受重赛').click()
     b.wait_for_selector('dialog', state='detached')

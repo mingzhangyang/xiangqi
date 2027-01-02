@@ -95,6 +95,11 @@ def recovery():
     expect(a.locator('.limit')).to_contain_text('离线')
     b.context.set_offline(False)
     expect(b.locator('.limit')).to_contain_text('已重连')
+    # A second drop must replace the previous notice, then announce recovery again.
+    b.context.set_offline(True)
+    expect(b.locator('.limit')).to_contain_text('断开',timeout=1500)
+    b.context.set_offline(False)
+    expect(b.locator('.limit')).to_contain_text('已重连')
     play(b,a,7,24)
     stop(server,hard=True)
     expect(a.locator('.limit')).to_contain_text('重连')
@@ -106,6 +111,8 @@ def recovery():
     expect(button(c,'修习')).to_be_disabled()
     click(c,'回到棋桌')
     expect(a.locator('dialog')).to_contain_text('另一个页面')
+    # Workers reject the old page before the new one receives its first frame.
+    c.wait_for_function('window.state')
     old=c.evaluate("({gameId:state.game.id,rev:state.rev})")
     play(c,b,82,65)
     # Old revisions must not affect the game, even for resignation.
