@@ -46,7 +46,10 @@ export function useRoom() {
   )
   const [status, setStatus] = useState('')
   const [fatal, fail] = useState(false)
-  const [notice, announce] = useState('')
+  // A new object restarts the timer even when the same text repeats.
+  const [current, setNotice] = useState({ text: '' })
+  const notice = current.text
+  const announce = (text: string) => setNotice({ text })
   const [room, setRoom] = useState<Room>()
   const socket = useRef<WebSocket | null>(null)
   function enter(next: string) {
@@ -68,10 +71,10 @@ export function useRoom() {
     setRoom(undefined)
   }
   useEffect(() => {
-    if (!notice) return
+    if (!current.text) return
     const t = setTimeout(() => announce(''), 2600)
     return () => clearTimeout(t)
-  }, [notice])
+  }, [current])
   useEffect(() => {
     if (!id) return
     let alive = true,
@@ -140,6 +143,8 @@ export function useRoom() {
       }
       ws.onclose = (e) => {
         if (!alive || socket.current !== ws) return
+        // Notices outrank the connection status, so an old one must not hide it.
+        announce('')
         if (e.code === 4000) {
           alive = false
           fail(true)
@@ -153,6 +158,7 @@ export function useRoom() {
     function offline() {
       if (!alive) return
       socket.current?.close()
+      announce('')
       setStatus('网络已断开')
     }
     function resume() {

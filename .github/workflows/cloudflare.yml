@@ -2,7 +2,8 @@ name: Yijing Workers
 
 on:
   push:
-    branches: [app/yijing-2030]
+    branches: [main]
+  pull_request:
   workflow_dispatch:
     inputs:
       target:
@@ -20,7 +21,6 @@ env:
 
 jobs:
   verify:
-    if: github.ref == 'refs/heads/app/yijing-2030'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -40,11 +40,19 @@ jobs:
       - run: python -m pip install playwright && python -m playwright install --with-deps chromium
       - run: YIJING_CF=1 python tests/online_browser.py
       - run: python tests/online_browser.py
+      # cf:dry rebuilds dist, so create the single-file copy afterwards.
       - run: npm run offline
+      - name: Check play, research and practice in Chromium
+        run: |
+          YIJING_DB="$RUNNER_TEMP/hall.sqlite" node server.ts &
+          trap "kill $!" EXIT
+          curl -fsS -o /dev/null --retry 20 --retry-connrefused --retry-delay 1 http://localhost:3000
+          python tests/browser.py
+          python tests/training_browser.py
 
   deploy:
     needs: verify
-    if: github.event_name == 'workflow_dispatch' || vars.YIJING_AUTO_STAGING == 'true'
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.YIJING_AUTO_STAGING == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 12
     environment: ${{ inputs.target || 'staging' }}

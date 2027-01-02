@@ -104,7 +104,7 @@ npm run cf:deploy
 ```
 
 - `yijing-staging` 和 `yijing` 分别拥有自己的棋馆、棋桌和域名。首次发布由 `v1` 迁移建立 Hall、ChessRoom 两类 SQLite Durable Objects。后续保留已发布的迁移标签，变更类名时追加迁移。原 Node 棋桌不会自动迁入。换域名也会改变 Cookie 和浏览器本地存储，建议待对局结束、导出棋谱后再切换。
-- [GitHub Actions](.github/workflows/cloudflare.yml) 在 `app/yijing-2030` 推送时默认只验证。为 GitHub 的 staging、production 两个 Environment 分别设置以上同名 Secrets，建议给 production 添加审批和分支限制。仓库变量 `YIJING_AUTO_STAGING=true` 可开启验证通过后自动部署测试版。设置 `YIJING_STAGING_URL` 可在部署后运行私密棋室验收。正式版只允许手动选择 production。GitHub 网页手动运行要求工作流已经位于默认分支，未满足时从应用分支用本地命令发布即可。
+- [GitHub Actions](.github/workflows/cloudflare.yml) 在 `main` 推送和拉取请求中默认只验证，只有 `main` 可以发布。为 GitHub 的 staging、production 两个 Environment 分别设置以上同名 Secrets，建议给 production 添加审批和分支限制。仓库变量 `YIJING_AUTO_STAGING=true` 可开启验证通过后自动部署测试版。设置 `YIJING_STAGING_URL` 可在部署后运行私密棋室验收。正式版只允许手动选择 production。在 GitHub 网页手动运行时分支选择 `main`。
 - 邀请前请用未登录 Cloudflare 的独立浏览器确认 HTTPS 和 WSS 均可达。个人云预览有访问权限限制。面向公网时建议限制建房和连接频率，避免在代理与日志中保留 Cookie、房号或观战查询串。详见[数据流、额度与故障边界](docs/product.md#4e-云上棋馆)。
 
 ## 离线版
