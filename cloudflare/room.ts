@@ -3,7 +3,7 @@ import { type Table, retention, expired, settle, sit } from '../service/table.ts
 import { nextAlarm, releaseStamp } from '../service/alarms.ts'
 import { type Broadcast, record } from '../service/gallery.ts'
 import { audienceFrame, playerFrame, command } from '../service/protocol.ts'
-import { type Env, hall, frame, respond, send, reject, refused } from './runtime'
+import { type Env, hall, frame, respond, send, reject, deny } from './runtime'
 import type { IndexUpdate } from './hall'
 
 type Peer = {
@@ -182,18 +182,18 @@ export class ChessRoom extends DurableObject<Env> {
       const watch = req.headers.get('X-Yijing-Watch') ?? undefined
       const lobby = hall(this.env)
       const t = structuredClone(this.current ?? (await lobby.seed(id, user)))
-      if (!t || expired(t, Date.now())) return refused('该棋室不存在或已失效。')
+      if (!t || expired(t, Date.now())) return deny('该棋室不存在或已失效。')
       const finished = settle(t)
       let first = false
       const b = watch ? t.casts?.find((b) => b.key === watch) : undefined
       if (watch) {
         if (!b || t.seats.some((s) => s.user === user) || (b.ended && b.ended + retention <= Date.now()))
-          return refused('观战链接不可用。')
+          return deny('观战链接不可用。')
       } else {
         let seat = t.seats.find((s) => s.user === user)
         if (!seat) {
-          if (t.seats.length !== 1) return refused('棋室已满，请使用原浏览器回座。')
-          if (!this.player(t.seats[0].user)) return refused('房主暂未就座，请稍后刷新。')
+          if (t.seats.length !== 1) return deny('棋室已满，请使用原浏览器回座。')
+          if (!this.player(t.seats[0].user)) return deny('房主暂未就座，请稍后刷新。')
           seat = sit(t, user)!
           first = true
         }

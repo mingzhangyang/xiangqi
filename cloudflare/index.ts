@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto'
 import { options } from '../service/protocol.ts'
-import { type Env, hall, refused } from './runtime'
+import { type Env, admit, hall, refused } from './runtime'
 export { Hall } from './hall'
 export { ChessRoom } from './room'
 
@@ -62,13 +62,14 @@ async function handle(req: Request, env: Env): Promise<Response> {
   if (ws) {
     // Never forward client-supplied identity headers or a cleartext session cookie to an object.
     const headers = new Headers({ Upgrade: 'websocket', 'X-Yijing-User': user })
-    if (url.searchParams.get('queue') === '1') return lobby.fetch('https://internal/queue', { headers })
+    if (url.searchParams.get('queue') === '1')
+      return admit(lobby.fetch('https://internal/queue', { headers }))
     const key = url.searchParams.get('watch')
     const id = key ? await lobby.watch(key, user) : url.searchParams.get('room')
     if (!id || !/^[A-F0-9]{12}$/.test(id)) return refused('该棋室不存在或已失效。')
     if (!(await lobby.canEnter(user, id))) return refused('该棋室已失效或已有进行中的对局。')
     if (key) headers.set('X-Yijing-Watch', key)
-    return env.ROOMS.getByName(id).fetch('https://internal/' + id, { headers })
+    return admit(env.ROOMS.getByName(id).fetch('https://internal/' + id, { headers }))
   }
   if (path === '/api/seat' && req.method === 'GET') return json({ active: await lobby.active(user) })
   if (path === '/api/hall' && req.method === 'GET') {

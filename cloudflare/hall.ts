@@ -1,5 +1,5 @@
 import { DurableObject } from 'cloudflare:workers'
-import { type Env, frame, send, reject, respond, refused } from './runtime'
+import { type Env, frame, send, reject, respond, deny } from './runtime'
 import { table, sit, grace, retention, inviteLifetime, type Table } from '../service/table.ts'
 import { alias, delay } from '../service/gallery.ts'
 import { matchmaking, type Ticket, type Rules } from '../service/queue.ts'
@@ -197,7 +197,7 @@ export class Hall extends DurableObject<Env> {
   }
   fetch(req: Request) {
     const user = req.headers.get('X-Yijing-User')!
-    if (!this.free(user)) return refused('请先返回进行中的对局或取消原匹配。')
+    if (!this.free(user)) return deny('请先返回进行中的对局或取消原匹配。')
     const [client, ws] = Object.values(new WebSocketPair())
     ws.serializeAttachment({ user, queuedAt: Date.now() })
     this.ctx.acceptWebSocket(ws)

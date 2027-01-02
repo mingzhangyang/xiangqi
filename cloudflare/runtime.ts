@@ -20,6 +20,18 @@ export function reject(ws: WebSocket, error: string) {
   send(ws, { error })
   ws.close(4000)
 }
+// For objects. A socket accepted with the standard API keeps its object in memory,
+// and billed, until the client closes it. Objects only give the reason, and the
+// Worker holds the socket which tells the browser.
+export function deny(reason: string) {
+  return Response.json({ error: reason }, { status: 409 })
+}
+export async function admit(answer: Promise<Response>) {
+  const response = await answer
+  if (response.webSocket) return response
+  const { error } = (await response.json()) as { error: string }
+  return refused(error)
+}
 export function refused(reason: string) {
   const [client, server] = Object.values(new WebSocketPair())
   server.accept()
