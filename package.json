@@ -15,7 +15,14 @@
     "start": "node server.ts",
     "offline": "npm run build && node offline.mjs",
     "format": "prettier --write engine tools src tests server.ts offline.mjs",
-    "wasm": "node tools/wasm.mjs"
+    "wasm": "node tools/wasm.mjs",
+    "cf:check": "tsc -p cloudflare/tsconfig.json",
+    "cf:build": "npm run cf:check && npm run build",
+    "cf:dev": "npm run cf:build && wrangler dev --local --env staging",
+    "cf:dry": "npm run cf:build && wrangler deploy --env staging --dry-run && wrangler deploy --env production --dry-run",
+    "cf:staging": "npm run cf:build && wrangler deploy --env staging",
+    "cf:deploy": "npm run cf:build && wrangler deploy --env production",
+    "cf:smoke": "python tests/online_browser.py --smoke"
   },
   "keywords": [],
   "author": "",
@@ -29,12 +36,14 @@
     "ws": "^8.23.4"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261229.1",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@types/ws": "^8.18.2",
     "prettier": "^3.10.3",
     "tsx": "^4.23.18",
     "typescript": "^7.1.2",
-    "vite": "^8.4.6"
+    "vite": "^8.4.6",
+    "wrangler": "^4.177.0"
   }
 }
