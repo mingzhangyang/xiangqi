@@ -1,21 +1,35 @@
-"""Run after npm run build. Uses an isolated local Node service and database."""
+"""Run after npm run build. Runs a local Node or Workers service in a temporary directory."""
 import os
+import sys
 import json
 import sqlite3
 import subprocess
+import signal
+from pathlib import Path
 import tempfile
 import time
 from urllib.request import urlopen
 from browser import button, cell, snap, sync_playwright, expect
 
+cloudflare = os.getenv('YIJING_CF') == '1'
 port = os.getenv('YIJING_TEST_PORT', '3142')
-url = 'http://127.0.0.1:' + port
+remote = ''
+if '--smoke' in sys.argv:
+    remote = os.getenv('YIJING_STAGING_URL', '').rstrip('/')
+    if not remote.startswith(('https://','http://127.0.0.1:', 'http://localhost:')):
+        raise SystemExit('Set YIJING_STAGING_URL to your HTTPS staging origin or localhost')
+url = remote or 'http://127.0.0.1:' + port
 
 
 def start():
-    server = subprocess.Popen(['node', 'server.ts'], env=dict(os.environ, PORT=port,
-                              YIJING_DB=folder + '/test.sqlite'))
-    for _ in range(80):
+    cmd = ['node', 'server.ts']
+    if cloudflare:
+        cmd = ['node_modules/.bin/wrangler', 'dev', '--local', '--env', 'staging',
+               '--ip', '127.0.0.1', '--port', port, '--persist-to', folder]
+    server = subprocess.Popen(cmd, start_new_session=True,
+                              env=dict(os.environ, PORT=port, WRANGLER_SEND_METRICS='false',
+                                       YIJING_DB=folder + '/test.sqlite'))
+    for _ in range(200):
         if server.poll() is not None:
             raise RuntimeError('server failed')
         try:
@@ -24,8 +38,13 @@ def start():
                     return server
         except OSError:
             time.sleep(.1)
-    server.terminate()
+    stop(server)
     raise RuntimeError('not ready')
+
+
+def stop(proc, hard=False):
+    os.killpg(proc.pid, signal.SIGKILL if hard else signal.SIGTERM)
+    proc.wait(timeout=10)
 
 
 def visit(w=1440, h=900, dest=url, context=None):
@@ -36,6 +55,7 @@ def visit(w=1440, h=900, dest=url, context=None):
           super(...args)
           window.connection=this
           this.addEventListener('message',e=>{
+             if(e.data==='pong')return
              const frame=JSON.parse(e.data)
              if(frame.game)window.state=frame
           })
@@ -76,12 +96,11 @@ def recovery():
     b.context.set_offline(False)
     expect(b.locator('.limit')).to_contain_text('已重连')
     play(b,a,7,24)
-    server.kill()
-    server.wait()
+    stop(server,hard=True)
     expect(a.locator('.limit')).to_contain_text('重连')
     server=start()
-    expect(a.locator('.limit')).to_contain_text('已重连')
-    expect(b.locator('.limit')).to_contain_text('已重连')
+    for p in [a,b]:
+        expect(p.locator('.limit')).to_contain_text('已重连', timeout=16000)
     c=visit(context=a.context)
     button(c,'回到棋桌').wait_for()
     expect(button(c,'修习')).to_be_disabled()
@@ -153,7 +172,8 @@ def matching():
 
 def gallery():
     a=visit()
-    for label in ['棋馆','邀请好友','红先','公开']: click(a,label)
+    access='凭链接' if remote else '公开'
+    for label in ['棋馆','邀请好友','红先',access]: click(a,label)
     snap(a,'create')
     click(a,'创建棋室')
     button(a,'复制邀请链接').wait_for()
@@ -165,7 +185,13 @@ def gallery():
     expect(a.locator('dialog')).to_have_count(0)
     c=visit(390,844)
     click(c,'棋馆')
-    c.locator('.hall-row').filter(has_text='观战').click()
+    key=a.evaluate('state.watch')
+    if remote:
+        assert key and key not in c.request.get(url+'/api/hall').text()
+        # Only open our own private game on a shared staging service.
+        c.goto(url+'/?watch='+key)
+    else:
+        c.locator('.hall-row').filter(has_text='观战').click()
     expect(c.locator('.mode')).to_contain_text('观战')
     assert '?watch=' in c.url and a.url.split('=')[-1] not in c.url
     expect(button(c,'认输')).to_have_count(0)
@@ -219,8 +245,101 @@ def gallery():
     play(b,a,82,65)
     expect(c.locator('dialog')).to_contain_text('认输',timeout=20000)
     expect(button(c,'换先再来一局')).to_have_count(0)
+    click(a,'认输')
+    click(a,'确认认输')
+    expect(b.locator('dialog')).to_contain_text('认输')
     for p in [a,b,c]: p.close()
     print('Gallery passed', flush=True)
+
+
+def replace_invitation():
+    host=visit()
+    for label in ['新对局','好友对弈','创建棋室']:
+        click(host,label)
+    button(host,'复制邀请链接').wait_for()
+    old=host.url
+    payload={'side':1,'minutes':5,'increment':0,'visibility':0}
+    def invite(data):
+        return host.request.post(url+'/api/rooms',headers={'Origin':url},data=data)
+    assert invite(dict(payload,side=2)).status==400
+    assert invite(dict(payload,extra='x'*1024)).status==400
+    replacement=invite(payload)
+    assert replacement.status==201
+    expect(host.locator('dialog')).to_contain_text('失效')
+    visitor=visit(dest=old)
+    expect(visitor.locator('dialog')).to_contain_text('失效')
+    rows=host.request.get(url+'/api/hall').json()['recent']
+    assert [r['id'] for r in rows]==[replacement.json()['id']]
+    host.close()
+    visitor.close()
+    print('Invitation replacement passed',flush=True)
+
+
+def concurrent_admission():
+    # One identity races for two invitations managed by different room objects.
+    a,b,guest=visit(),visit(390,844),visit()
+    for host in [a,b]:
+        for label in ['新对局','好友对弈','创建棋室']:
+            click(host,label)
+        button(host,'复制邀请链接').wait_for()
+    ids=[p.url.split('=')[-1] for p in [a,b]]
+    frames=guest.evaluate("""async ids=>{
+        window.races=[]
+        return Promise.all(ids.map(id=>new Promise((resolve,reject)=>{
+            const ws=new WebSocket('/live?room='+id)
+            races.push(ws)
+            const timer=setTimeout(()=>reject(new Error('seat timeout')),12000)
+            ws.onopen=()=>ws.send(JSON.stringify({id}))
+            ws.onmessage=e=>{
+                const m=JSON.parse(e.data)
+                if(m.error||m.joined){clearTimeout(timer);resolve(m)}
+            }
+        })))
+    }""",ids)
+    assert sum(bool(m.get('joined')) for m in frames)==1
+    assert sum(bool(m.get('error')) for m in frames)==1
+    i=next(i for i,m in enumerate(frames) if m.get('joined'))
+    assert guest.request.get(url+'/api/seat').json()['active']==ids[i]
+    winner=[a,b][i]
+    click(winner,'认输')
+    click(winner,'确认认输')
+    expect(winner.locator('dialog')).to_contain_text('认输')
+    assert not guest.request.get(url+'/api/seat').json()['active']
+    for p in [a,b,guest]: p.close()
+    print('Concurrent admission passed',flush=True)
+
+
+def queue_race():
+    a,b=visit(),visit()
+    # Use a pending pair to force crossed cancel and stale ready frames.
+    for page in [a,b]:
+        page.evaluate("""()=>{
+          window.enterQueue=()=>{
+            const ws=new WebSocket('/live?queue=1')
+            ws.events=[]
+            ws.onopen=()=>ws.send(JSON.stringify({queue:{minutes:30,increment:0}}))
+            ws.onmessage=e=>ws.events.push(JSON.parse(e.data))
+            return ws
+          }
+          window.first=enterQueue()
+        }""")
+        page.wait_for_function('first.events.some(m=>m.waiting)')
+        if page==a:
+            page.evaluate('window.duplicate=enterQueue()')
+            page.wait_for_function('duplicate.events.some(m=>m.error)')
+    for page in [a,b]:
+        page.wait_for_function('first.events.some(m=>m.check)')
+    for page in [a,b]:
+        page.evaluate("""()=>{
+          first.send(JSON.stringify({cancel:true}))
+          first.send(JSON.stringify({ready:first.events.find(m=>m.check).check}))
+        }""")
+    for page in [a,b]:
+        page.wait_for_function('first.events.some(m=>m.cancelled)')
+        assert not page.evaluate('first.events.some(m=>m.found)')
+        assert not page.request.get(url+'/api/seat').json()['active']
+        page.close()
+    print('Queue race passed',flush=True)
 
 
 def timeout_after_restart():
@@ -239,33 +358,66 @@ def timeout_after_restart():
     assert key and key not in b.request.get(url+'/api/hall').text()
     snap(b,'small')
     snap(a,'landscape')
+    c=visit()
+    for label in ['新对局','好友对弈','创建棋室']:
+        click(c,label)
+    button(c,'复制邀请链接').wait_for()
+    waiting=c.url.split('=')[-1]
     # Age the isolated fixture instead of sleeping through a 15-minute clock.
-    server.terminate()
-    server.wait()
+    stop(server)
     code=a.url.split('=')[-1]
-    with sqlite3.connect(folder+'/test.sqlite') as db:
-        row=db.execute('SELECT body FROM rooms WHERE id=?',(code,)).fetchone()
-        body=json.loads(row[0])
-        body['game']['since']-=901000
-        db.execute('UPDATE rooms SET body=? WHERE id=?',(json.dumps(body),code))
+    if cloudflare:
+        changed = set()
+        expires = int(time.time()*1000)+12000
+        for path in Path(folder).rglob('*.sqlite'):
+            with sqlite3.connect(path) as db:
+                if db.execute("SELECT 1 FROM sqlite_master WHERE name='desks'").fetchone():
+                    db.execute("UPDATE desks SET expires=? WHERE id=?", (expires,waiting))
+                if not db.execute("SELECT 1 FROM sqlite_master WHERE name='snapshots'").fetchone():
+                    continue
+                row = db.execute("SELECT body FROM snapshots WHERE kind='current' AND part=0").fetchone()
+                if not row:
+                    continue
+                body = json.loads(row[0])
+                if body['id'] == code:
+                    body['game']['since'] = expires-900000
+                elif body['id'] == waiting:
+                    body['updated'] = expires-3600000
+                else:
+                    continue
+                db.execute("UPDATE snapshots SET body=? WHERE kind='current' AND part=0",
+                           (json.dumps(body),))
+                changed.add(body['id'])
+        assert changed=={code,waiting}
+    else:
+        with sqlite3.connect(folder+'/test.sqlite') as db:
+            row=db.execute('SELECT body FROM rooms WHERE id=?',(code,)).fetchone()
+            body=json.loads(row[0])
+            body['game']['since']-=901000
+            db.execute('UPDATE rooms SET body=? WHERE id=?',(json.dumps(body),code))
+            body=json.loads(db.execute('SELECT body FROM rooms WHERE id=?',(waiting,)).fetchone()[0])
+            body['updated']-=3601000
+            db.execute('UPDATE rooms SET body=? WHERE id=?',(json.dumps(body),waiting))
     server=start()
     for p in [a,b]:
-        expect(p.locator('dialog')).to_contain_text('超时',timeout=12000)
+        expect(p.locator('dialog')).to_contain_text('超时',timeout=24000)
         assert p.evaluate('state.game.result.winner')==-1
         p.close()
-    print('Timeout passed',flush=True)
+    expect(c.locator('dialog')).to_contain_text('失效',timeout=16000)
+    assert not c.request.get(url+'/api/hall').json()['recent']
+    c.close()
+    print('Timeout and expiry passed',flush=True)
 
 with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     errors=[]
     browser=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM'))
-    server=start()
+    server=None if remote else start()
     try:
-        gallery()
-        matching()
-        recovery()
-        timeout_after_restart()
+        # Do not join a real person's queue, stop a remote server, or edit remote data.
+        for check in ([gallery] if remote else [gallery,matching,replace_invitation,concurrent_admission,queue_race,recovery,timeout_after_restart]):
+            if remote or not os.getenv('YIJING_CHECK') or check.__name__ in os.environ['YIJING_CHECK'].split(','):
+                check()
         assert not errors, errors
     finally:
-        server.terminate()
-        server.wait()
+        if server: stop(server)
         browser.close()

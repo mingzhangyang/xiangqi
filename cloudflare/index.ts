@@ -72,8 +72,8 @@ async function handle(req: Request, env: Env): Promise<Response> {
   }
   if (path === '/api/seat' && req.method === 'GET') return json({ active: await lobby.active(user) })
   if (path === '/api/hall' && req.method === 'GET') {
-    const data = await lobby.list(user)
-    const active = data.recent.find((g) => !g.result && g.opponent !== '等待入座')
+    const { data, activeId } = await lobby.list(user)
+    const active = data.recent.find((g) => g.id === activeId)
     if (active) active.ply = await env.ROOMS.getByName(active.id).ply()
     return json(data)
   }

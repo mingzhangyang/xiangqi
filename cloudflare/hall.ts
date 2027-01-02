@@ -166,9 +166,9 @@ export class Hall extends DurableObject<Env> {
       .exec('SELECT desk FROM streams WHERE key=? AND expires>?', key, Date.now())
       .toArray()[0]?.desk as string | undefined
   }
-  list(user: string): HallData {
+  list(user: string): { data: HallData; activeId?: string } {
     const now = Date.now()
-    const recent = this.sql
+    const rows = this.sql
       .exec<Row>(
         'SELECT * FROM desks WHERE (host=? OR guest=?) AND expires>? ORDER BY (guest IS NOT NULL AND result IS NULL) DESC, updated DESC LIMIT 8',
         user,
@@ -176,14 +176,15 @@ export class Hall extends DurableObject<Env> {
         now,
       )
       .toArray()
-      .map((r) => ({
-        id: r.id,
-        minutes: r.minutes,
-        increment: r.increment,
-        ply: r.ply,
-        result: r.result ?? undefined,
-        opponent: r.guest ? alias(r.host === user ? r.guest : r.host) : '等待入座',
-      }))
+    const activeId = rows.find((r) => r.guest && !r.result)?.id
+    const recent = rows.map((r) => ({
+      id: r.id,
+      minutes: r.minutes,
+      increment: r.increment,
+      ply: r.ply,
+      result: r.result ?? undefined,
+      opponent: r.guest ? alias(r.host === user ? r.guest : r.host) : '等待入座',
+    }))
     const publicGames = this.sql
       .exec<{ key: string; names: string; viewers: number; minutes: number; increment: number }>(
         'SELECT key,names,viewers,minutes,increment FROM streams JOIN desks ON desks.id=streams.desk WHERE public=1 AND until>? AND desks.expires>? LIMIT 100',
@@ -192,7 +193,7 @@ export class Hall extends DurableObject<Env> {
       )
       .toArray()
       .map((r) => ({ ...r, names: JSON.parse(r.names) }))
-    return { name: alias(user), recent, publicGames }
+    return { activeId, data: { name: alias(user), recent, publicGames } }
   }
   fetch(req: Request) {
     const user = req.headers.get('X-Yijing-User')!

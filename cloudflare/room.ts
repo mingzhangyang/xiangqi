@@ -32,7 +32,8 @@ export class ChessRoom extends DurableObject<Env> {
     this.current = this.read('current')
     this.pending = this.read('pending')
     ctx.blockConcurrencyWhile(async () => {
-      if (this.pending) await this.flush()
+      const replay = !!this.pending
+      if (replay) await this.flush()
       const t = this.current
       if (!t) return
       let changed = false
@@ -47,7 +48,8 @@ export class ChessRoom extends DurableObject<Env> {
         t.rev++
         this.save(t)
       }
-      this.schedule(t)
+      // Do not replace an alarm which is waking a hibernated room.
+      if (changed || replay) this.schedule(t)
     })
   }
   private read(kind: string): Table | undefined {
@@ -158,15 +160,16 @@ export class ChessRoom extends DurableObject<Env> {
     if (Number.isFinite(next)) void this.ctx.storage.setAlarm(next)
     else void this.ctx.storage.deleteAlarm()
   }
-  private clear() {
+  private async clear() {
     this.current = this.pending = undefined
     for (const ws of this.sockets()) reject(ws, '该棋室已失效。')
-    this.sql.exec('DELETE FROM snapshots')
-    void this.ctx.storage.deleteAlarm()
+    // Drop the entire per-room database, including idle SQL metadata.
+    await this.ctx.storage.deleteAlarm()
+    await this.ctx.storage.deleteAll()
   }
   cancel() {
     return this.ctx.blockConcurrencyWhile(async () => {
-      if (this.current?.seats.length === 1) this.clear()
+      if (!this.current || this.current.seats.length === 1) await this.clear()
     })
   }
   ply() {
