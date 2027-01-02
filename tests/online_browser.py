@@ -282,6 +282,37 @@ def replace_invitation():
     print('Invitation replacement passed',flush=True)
 
 
+def hall_refresh():
+    p=visit()
+    p.clock.install()
+    p.evaluate("""()=>{
+        window.away=false
+        Object.defineProperty(document,'hidden',{configurable:true,get:()=>away})
+        window.show=visible=>{away=!visible;document.dispatchEvent(new Event('visibilitychange'))}
+    }""")
+    calls=[]
+    p.on('request',lambda r: calls.append(r) if r.url.endswith('/api/hall') else None)
+    def after(n, action):
+        calls.clear()
+        action()
+        p.wait_for_timeout(300)
+        assert len(calls)==n,(len(calls),n)
+    after(1,lambda: click(p,'棋馆'))
+    after(1,lambda: p.clock.run_for(12500))
+    after(0,lambda: p.evaluate('show(false)'))
+    after(0,lambda: p.clock.run_for(60000))
+    after(1,lambda: p.evaluate('show(true)'))
+    # A failed refresh, such as one before the network is back, clears after the next success.
+    p.route('**/api/hall',lambda route: route.abort())
+    after(1,lambda: p.clock.run_for(12500))
+    expect(p.get_by_role('alert')).to_contain_text('无法连接棋馆')
+    p.unroute('**/api/hall')
+    after(1,lambda: p.clock.run_for(12500))
+    expect(p.get_by_role('alert')).to_have_count(0)
+    p.close()
+    print('Hall refresh passed',flush=True)
+
+
 def concurrent_admission():
     # One identity races for two invitations managed by different room objects.
     a,b,guest=visit(),visit(390,844),visit()
@@ -421,7 +452,7 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     server=None if remote else start()
     try:
         # Do not join a real person's queue, stop a remote server, or edit remote data.
-        for check in ([gallery] if remote else [gallery,matching,replace_invitation,concurrent_admission,queue_race,recovery,timeout_after_restart]):
+        for check in ([gallery] if remote else [gallery,matching,replace_invitation,hall_refresh,concurrent_admission,queue_race,recovery,timeout_after_restart]):
             if remote or not os.getenv('YIJING_CHECK') or check.__name__ in os.environ['YIJING_CHECK'].split(','):
                 check()
         assert not errors, errors

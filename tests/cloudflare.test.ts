@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { apply, table, sit, settle, grace, retention, inviteLifetime } from '../service/table.ts'
 import { record, delay } from '../service/gallery.ts'
 import { nextAlarm, releaseStamp } from '../service/alarms.ts'
@@ -88,4 +89,12 @@ test('both transports restrict configuration and separate snapshots by role', ()
   for (const key of ['watch', 'rev', 'offer', 'shared', 'praise', 'deadline', 'seats', 'together'])
     assert.ok(!(key in view))
   for (const id of ['abcdef', '012345']) assert.ok(!JSON.stringify([view, p]).includes('"' + id + '"'))
+})
+
+test('objects never hold a standard socket, which would stop them from hibernating', () => {
+  for (const name of ['hall', 'room']) {
+    const source = readFileSync(new URL(`../cloudflare/${name}.ts`, import.meta.url), 'utf8')
+    assert.match(source, /ctx\.acceptWebSocket\(/)
+    assert.doesNotMatch(source, /\brefused\b|\.accept\(|\bset(Timeout|Interval)\(/)
+  }
 })

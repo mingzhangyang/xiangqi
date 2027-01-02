@@ -11,6 +11,7 @@ type Props = {
   enter: (id: string) => void
   start: (o: Options & Rules) => Promise<void>
 }
+const unreachable = '无法连接棋馆，请检查网络和本站 Cookie。'
 export function Hall({ room, enter, start }: Props) {
   const [data, load] = useState<HallData>()
   const [error, fail] = useState('')
@@ -32,15 +33,22 @@ export function Hall({ room, enter, start }: Props) {
         const r = await fetch('/api/hall', { signal: ac.signal })
         if (!r.ok) throw Error()
         load(await r.json())
+        fail((e) => (e === unreachable ? '' : e))
       } catch {
-        if (!ac.signal.aborted) fail('无法连接棋馆，请检查网络和本站 Cookie。')
+        if (!ac.signal.aborted) fail(unreachable)
       }
     }
+    // A hall left open in a background tab should not keep asking the server.
+    function refresh() {
+      if (!document.hidden) void fetchHall()
+    }
     void fetchHall()
-    const timer = setInterval(fetchHall, 12000)
+    const timer = setInterval(refresh, 12000)
+    document.addEventListener('visibilitychange', refresh)
     return () => {
       ac.abort()
       clearInterval(timer)
+      document.removeEventListener('visibilitychange', refresh)
       socket.current?.close()
       socket.current = null
     }
