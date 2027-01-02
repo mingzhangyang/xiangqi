@@ -1,0 +1,77 @@
+name: Yijing Workers
+
+on:
+  push:
+    branches: [app/yijing-2030]
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 发布环境
+        type: choice
+        options: [staging, production]
+        default: staging
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  WRANGLER_SEND_METRICS: 'false'
+
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/app/yijing-2030'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - run: npm test
+      - run: npm run cf:dry
+      - run: python -m pip install playwright && python -m playwright install --with-deps chromium
+      - run: YIJING_CF=1 python tests/online_browser.py
+      - run: python tests/online_browser.py
+      - run: npm run offline
+
+  deploy:
+    needs: verify
+    if: github.event_name == 'workflow_dispatch' || vars.YIJING_AUTO_STAGING == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    environment: ${{ inputs.target || 'staging' }}
+    concurrency:
+      group: yijing-workers-${{ inputs.target || 'staging' }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run cf:build
+      - name: Deploy the selected environment
+        env:
+          TARGET: ${{ inputs.target || 'staging' }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: ./node_modules/.bin/wrangler deploy --env "$TARGET"
+      - name: Check the private invitation on staging
+        if: inputs.target != 'production' && vars.YIJING_STAGING_URL != ''
+        env:
+          YIJING_STAGING_URL: ${{ vars.YIJING_STAGING_URL }}
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+          npm run cf:smoke

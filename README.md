@@ -65,7 +65,7 @@ npm run build
 npm start
 ```
 
-打开 http://localhost:3000 。可用 `PORT` 指定端口。`npm run dev` 只启动前端，不展示棋馆。联机需从仓库根目录运行完整 Node 服务，前端和服务端一起更新。只上传 dist 无法联机。
+打开 http://localhost:3000 。可用 `PORT` 指定端口。`npm run dev` 只启动前端，不展示棋馆。联机可选下方 Node 服务或 [Cloudflare Workers](#cloudflare-workers-部署)，前端和服务端一起更新。只上传 dist 无法联机。
 
 ### 部署与隐私
 
@@ -73,6 +73,39 @@ npm start
 - 默认 `data/hall.sqlite`，可用 `YIJING_DB` 指定文件。需对数据库及同目录 WAL 文件有写权限。备份请使用 SQLite 在线备份或停服后复制完整数据目录。不要多进程共享实例。服务恢复后棋钟计入停机时间，队列、连接与未答复提议不恢复。最多同时保留 500 间棋室。空桌保留一小时，终局桌保留一天，过期自动清理。
 - 本机保存个人设置、棋谱、训练记录和匿名 Cookie。Cookie 为 HttpOnly，有效期 30 天，清除后无法取回原席位。服务器保存身份摘要、房间设置、棋步与用时、结果、断线时间、获赞手数、共研变化以及已开放的延迟观战数据。匿名代号只用于辨认，可能重复。无账号、好友关系或跨设备同步。不要把邀请当成观战链接。
 - 联机专项回归使用 Python Playwright。构建后运行 `CHROMIUM=/usr/bin/chromium python tests/online_browser.py`，脚本启动独立服务与临时数据库。可省去 CHROMIUM 使用 Playwright 安装的 Chromium。完整回归步骤见产品文档。
+
+### Cloudflare Workers 部署
+
+在 Node 服务和 Workers 部署中任选其一。Workers 由一个域名提供界面、API 和 WebSocket，使用两个 SQLite Durable Object 类，无需常驻 Node 进程、D1、KV 或独立数据库。Node 24 用于构建和运行 Wrangler。
+
+```sh
+npm ci
+npm run cf:dry
+npm run cf:dev
+```
+
+`cf:dry` 分别预打包 staging 与 production，不发布。开发服务默认在 http://127.0.0.1:8787 ，本地状态在 `.wrangler/state`。开发端口包含本地调试接口，请勿直接暴露到公网。测试请使用两个独立浏览器身份。
+
+首次发布需有可用的 Cloudflare 账号、已设置的 workers.dev 子域和部署权限。核对 `wrangler.jsonc` 中的服务名，防止覆盖同名服务。先在自己的电脑运行以下命令，也可在受保护的部署环境提供 `CLOUDFLARE_ACCOUNT_ID` 和仅限该账号的 `CLOUDFLARE_API_TOKEN`，授权编辑 Workers 脚本及读取必要的账号与子域信息。不要将令牌放在前端、提交记录或聊天消息里。
+
+```sh
+npx wrangler login
+npx wrangler whoami
+npm run cf:staging
+```
+
+把命令输出的测试域名填入下方变量。验收命令使用 Python Playwright，桌面棋手邀请手机棋手，第三个浏览器凭链接观战。测试不会进入匹配队列。通过后再发布正式版。
+
+```sh
+python -m pip install playwright
+python -m playwright install chromium
+YIJING_STAGING_URL=https://yijing-staging.example.workers.dev npm run cf:smoke
+npm run cf:deploy
+```
+
+- `yijing-staging` 和 `yijing` 分别拥有自己的棋馆、棋桌和域名。首次发布由 `v1` 迁移建立 Hall、ChessRoom 两类 SQLite Durable Objects。后续保留已发布的迁移标签，变更类名时追加迁移。原 Node 棋桌不会自动迁入。换域名也会改变 Cookie 和浏览器本地存储，建议待对局结束、导出棋谱后再切换。
+- [GitHub Actions](.github/workflows/cloudflare.yml) 在 `app/yijing-2030` 推送时默认只验证。为 GitHub 的 staging、production 两个 Environment 分别设置以上同名 Secrets，建议给 production 添加审批和分支限制。仓库变量 `YIJING_AUTO_STAGING=true` 可开启验证通过后自动部署测试版。设置 `YIJING_STAGING_URL` 可在部署后运行私密棋室验收。正式版只允许手动选择 production。GitHub 网页手动运行要求工作流已经位于默认分支，未满足时从应用分支用本地命令发布即可。
+- 邀请前请用未登录 Cloudflare 的独立浏览器确认 HTTPS 和 WSS 均可达。个人云预览有访问权限限制。面向公网时建议限制建房和连接频率，避免在代理与日志中保留 Cookie、房号或观战查询串。详见[数据流、额度与故障边界](docs/product.md#4e-云上棋馆)。
 
 ## 离线版
 
