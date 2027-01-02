@@ -90,7 +90,7 @@
 
 ## 可复现验证
 
-Node 24 下运行 `npm ci`、`npm test`、`npm run offline`，然后 `npm start`。在另一终端运行以下可选浏览器回归。独立 Python 环境安装 Playwright 即可，无须改变前端依赖。
+Node 24 下运行 `npm ci`、`npm test`、`npm run offline`，然后 `npm start`。`npm run build` 和 `npm run cf:dry` 会清空 `dist/`，之后需要重新运行 `npm run offline`。在另一终端运行以下可选浏览器回归。独立 Python 环境安装 Playwright 即可，无须改变前端依赖。
 
 ```sh
 python -m pip install playwright
