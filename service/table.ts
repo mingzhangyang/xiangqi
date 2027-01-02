@@ -43,19 +43,29 @@ export function sit(t: Table, user: string, now = Date.now()) {
   touch(t, now)
   return seat
 }
+export const retention = 86400000
+export const inviteLifetime = 3600000
+function flagAt(g: Game) {
+  return g.minutes ? g.since + g.steps.at(-1)!.clock[turn(g) === 1 ? 0 : 1] : Infinity
+}
+export function deadline(t: Table) {
+  const g = t.game
+  if (g.result) return t.updated + retention
+  if (t.seats.length < 2) return t.updated + inviteLifetime
+  return Math.min(flagAt(g), ...t.seats.map((s) => (s.away ?? Infinity) + grace))
+}
 // Resolve the earliest elapsed deadline, even on a late tick or a cold restart.
 export function settle(t: Table, now = Date.now()) {
   const g = t.game
   if (g.result || t.seats.length !== 2) return false
+  const end = deadline(t)
+  if (now < end) return false
   const side = turn(g)
-  const flag = g.minutes ? g.since + g.steps.at(-1)!.clock[side === 1 ? 0 : 1] : Infinity
   const first = t.seats.slice().sort((a, b) => (a.away ?? Infinity) - (b.away ?? Infinity))[0]
   const lost = (first.away ?? Infinity) + grace
-  const end = Math.min(flag, lost)
-  if (now < end) return false
   const both = t.seats.every((s) => s.away !== undefined && s.away <= end)
   t.game =
-    flag <= lost
+    flagAt(g) <= lost
       ? finish(g, -side, '超时', end)
       : finish(g, both ? 0 : -first.side, both ? '双方离线' : '断线超时', end)
   t.offer = undefined
@@ -63,7 +73,7 @@ export function settle(t: Table, now = Date.now()) {
   return true
 }
 export function expired(t: Table, now: number) {
-  return now - t.updated >= (t.game.result ? 86400000 : t.seats.length === 1 ? 3600000 : Infinity)
+  return (!!t.game.result || t.seats.length === 1) && now >= deadline(t)
 }
 export type Command = {
   gameId: string

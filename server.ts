@@ -1,17 +1,15 @@
-import { revise } from './src/shared.ts'
+import { options, audienceFrame, playerFrame, command } from './service/protocol.ts'
 import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { extname } from 'node:path'
 import { randomBytes, createHash } from 'node:crypto'
 import type { IncomingMessage } from 'node:http'
 import { WebSocketServer, WebSocket } from 'ws'
-import { type Table, type Seat, apply, table, settle, sit, expired, grace } from './service/table.ts'
+import { type Table, type Seat, table, settle, sit, expired } from './service/table.ts'
 import { openStore } from './service/store.ts'
 
 import { matchmaking, type Ticket } from './service/queue.ts'
-import { alias, delay, project, type Broadcast } from './service/gallery.ts'
-import { availableNotes } from './src/hall.ts'
-import { turn } from './src/game.ts'
+import { alias, delay, type Broadcast } from './service/gallery.ts'
 
 const viewers = new Map<Broadcast, Map<string, WebSocket>>()
 const sent = new WeakMap<Broadcast, string>()
@@ -26,18 +24,8 @@ function relay(b: Broadcast, force = false) {
     b.times.findLastIndex((t) => t <= now - delay) + '/' + !!(b.ended && b.ended <= now - delay)
   if (!force && sent.get(b) === stamp) return
   sent.set(b, stamp)
-  const game = project(b, now)
-  for (const ws of group.values())
-    emit(ws, {
-      game,
-      now,
-      side: 0,
-      watching: true,
-      names: b.names,
-      viewers: group.size,
-      joined: true,
-      delay,
-    })
+  const frame = audienceFrame(b, group.size, now)
+  for (const ws of group.values()) emit(ws, frame)
 }
 function attendance(t: Table, b: Broadcast) {
   if (t.casts?.[0] === b) for (const s of t.seats) emit(sockets.get(s), { count: audience(b) })
@@ -160,14 +148,9 @@ const server = createServer(async (req, res) => {
         raw += chunk
         if (raw.length > 1024) throw Error()
       }
-      ;({ minutes, side, increment = 0, visibility = 0 } = JSON.parse(raw))
-      if (
-        ![0, 1, 2].includes(visibility) ||
-        !(minutes ? [0, 3] : [0]).includes(increment) ||
-        ![1, -1, 0].includes(side) ||
-        ![0, 5, 15, 30].includes(minutes)
-      )
-        throw Error()
+      const config = options(JSON.parse(raw))
+      if (!config) throw Error()
+      ;({ minutes, side, increment, visibility } = config)
     } catch {
       return res.writeHead(400).end()
     }
@@ -212,25 +195,15 @@ function retire(t: Table) {
 }
 function snapshot(t: Table, s: Seat) {
   const other = t.seats.find((o) => o !== s)
-  emit(sockets.get(s), {
-    game: t.game,
-    matched: t.matched,
-    visibility: t.visibility,
-    watch: t.casts?.[0]?.key,
-    viewers: audience(t.casts?.[0]),
-    praise: t.praise,
-    increment: t.increment,
-    opponent: other ? alias(other.user) : undefined,
-    offer: t.offer,
-    rev: t.rev,
-    side: s.side,
-    shared: t.shared,
-    together: !!other && studying.get(sockets.get(other)!) === t.game.id,
-    now: Date.now(),
-    joined: !!other,
-    online: !!other && sockets.has(other),
-    deadline: other?.away ? other.away + grace : undefined,
-  })
+  emit(
+    sockets.get(s),
+    playerFrame(
+      t,
+      s,
+      audience(t.casts?.[0]),
+      !!other && studying.get(sockets.get(other)!) === t.game.id,
+    ),
+  )
 }
 function publish(t: Table) {
   save(t)
@@ -257,6 +230,7 @@ wss.on('connection', (ws, req) => {
       at = Date.now()
     }
     if (--budget < 0) return reject(ws, '操作过快，请刷新。')
+    if (raw.toString() === 'ping') return ws.send('pong')
     let data
     try {
       data = JSON.parse(raw.toString())
@@ -344,59 +318,19 @@ wss.on('connection', (ws, req) => {
       room.seats.some((s) => active(s.user) || queue.has(s.user))
     )
       return emit(ws, { info: '棋友已有其他对局或正在匹配。' })
-    if (typeof data.together === 'boolean') {
-      if (!room.game.result || data.gameId !== room.game.id) return
-      if (data.together) studying.set(ws, data.gameId)
+    const change = command(room, seat, data)
+    if (change.together !== undefined) {
+      if (change.together) studying.set(ws, room.game.id)
       else studying.delete(ws)
+    }
+    if (change.publish) publish(room)
+    else if (change.persist) save(room)
+    if (change.self) emit(ws, change.self)
+    if (change.other) {
       const other = room.seats.find((s) => s !== seat)
-      if (other) emit(sockets.get(other), { present: data.together })
-      return
+      if (other) emit(sockets.get(other), change.other)
     }
-    if (data.study) {
-      if (!room.game.result || data.gameId !== room.game.id) return
-      const next = revise(room.game, room.shared, seat.side, data.study)
-      if (!next) {
-        emit(ws, { info: '变化已更新或达到 24 手上限' })
-        return snapshot(room, seat)
-      }
-      room.shared = next
-      save(room)
-      for (const player of room.seats) emit(sockets.get(player), { variation: next })
-      return
-    }
-    if (data.note) {
-      const g = room.game,
-        ply = g.steps.length - 1,
-        other = room.seats.find((s) => s !== seat)
-      const now = Date.now()
-      if (
-        !other ||
-        !sockets.has(other) ||
-        data.gameId !== g.id ||
-        data.rev !== room.rev ||
-        !availableNotes(!!g.result, ply, turn(g) === seat.side).includes(data.note)
-      )
-        return
-      if (seat.lastNote && now - seat.lastNote < 8000) return emit(ws, { info: '稍候再致意' })
-      seat.lastNote = now
-      if (data.note === '好棋') {
-        room.praise = [...new Set([...(room.praise ?? []), ply])]
-        save(room)
-      }
-      emit(sockets.get(other), { note: data.note, ply })
-      emit(ws, { info: '已致意 · ' + data.note, mark: data.note === '好棋' ? ply : undefined })
-      return
-    }
-    const pendingOffer = room.offer
-    if (apply(room, seat, data)) {
-      publish(room)
-      if (data.answer === 'decline' && pendingOffer && pendingOffer.from !== seat.side) {
-        emit(sockets.get(room.seats.find((s) => s !== seat)!), { info: '对方婉拒了提议' })
-      }
-    } else {
-      emit(ws, { info: '操作未生效 · 已同步棋局' })
-      snapshot(room, seat)
-    }
+    if (change.refresh) snapshot(room, seat)
   })
   ws.on('close', () => {
     if (ticket) queue.leave(ticket)
